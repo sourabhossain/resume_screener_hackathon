@@ -33,6 +33,19 @@ services:
       timeout: 5s
       retries: 5
 
+  volume-permissions:
+    build:
+      context: .
+      target: app
+    user: root
+    network_mode: none
+    restart: "no"
+    logging: *default-logging
+    command: ["sh", "-c", "find /app/media /app/logs ! -user app -exec chown app:app {} +"]
+    volumes:
+      - media_data:/app/media
+      - logs_data:/app/logs
+
   web:
     build:
       context: .
@@ -50,6 +63,8 @@ services:
     env_file:
       - .env
     depends_on:
+      volume-permissions:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     environment: *app-env
@@ -80,6 +95,8 @@ services:
     env_file:
       - .env
     depends_on:
+      volume-permissions:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     environment: *app-env
@@ -106,6 +123,8 @@ services:
     env_file:
       - .env
     depends_on:
+      volume-permissions:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     environment: *app-env
@@ -130,6 +149,8 @@ services:
     env_file:
       - .env
     depends_on:
+      volume-permissions:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     environment: *app-env
@@ -155,6 +176,8 @@ services:
     env_file:
       - .env
     depends_on:
+      volume-permissions:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     environment: *app-env
