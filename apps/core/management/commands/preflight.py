@@ -20,6 +20,8 @@ REQUIRED_TASKS = (
     'apps.core.tasks.batch_screen_resumes',
     'apps.core.tasks.verify_resume_links_task',
     'apps.core.tasks.draft_job_description_task',
+    'apps.core.tasks.find_talent_matches_task',
+    'apps.core.tasks.screen_talent_match_task',
     'apps.core.tasks.close_expired_jobs',
     'apps.core.tasks.release_stale_screenings',
     'apps.core.tasks.clear_expired_sessions',

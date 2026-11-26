@@ -6,6 +6,7 @@ from apps.sei_assessment import instruments as sei_instruments
 
 from .form_utils import (AriaInvalidMixin, clean_applicant_name, clean_label_text, clean_person_text,
                          clean_phone_text)
+from . import sources
 from .models import Job, Resume
 
 
@@ -205,7 +206,7 @@ class ResumeForm(AriaInvalidMixin, FileValidationMixin, FileSaveMixin, forms.Mod
 
     class Meta:
         model = Resume
-        fields = ['candidate_name', 'email', 'phone', 'file']
+        fields = ['candidate_name', 'email', 'phone', 'file', 'source', 'source_detail']
         widgets = {
             'candidate_name': forms.TextInput(attrs={
                 'class': 'form-input',
@@ -229,17 +230,32 @@ class ResumeForm(AriaInvalidMixin, FileValidationMixin, FileSaveMixin, forms.Mod
                 'class': 'form-input-file',
                 'accept': '.pdf,.docx'
             }),
+            'source': forms.Select(attrs={'class': 'form-input'}),
+            'source_detail': forms.TextInput(attrs={
+                'class': 'form-input',
+                'placeholder': 'Referrer name or employee ID, event, etc.',
+            }),
         }
         labels = {
             'candidate_name': 'Candidate Name',
             'email': 'Email Address',
             'phone': 'Phone Number',
             'file': 'Resume File',
+            'source': 'Source',
+            'source_detail': 'Source details',
         }
 
-    def __init__(self, *args, require_contact=False, require_readable=False, **kwargs):
+    def __init__(self, *args, require_contact=False, require_readable=False, with_source=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.require_readable = require_readable
+        if with_source:
+            self.fields['source'].choices = sources.RECRUITER_CHOICES
+            self.fields['source'].required = False
+            self.fields['source'].initial = sources.RECRUITER
+            self.fields['source_detail'].required = False
+        else:
+            del self.fields['source']
+            del self.fields['source_detail']
         self.fields['email'].required = False
         self.fields['phone'].required = False
         # The model field is blank=True for flexibility, but a submitted
@@ -272,6 +288,9 @@ class ResumeForm(AriaInvalidMixin, FileValidationMixin, FileSaveMixin, forms.Mod
 
     def clean(self):
         data = super().clean()
+        if 'source' in self.fields:
+            data['source'], data['source_detail'] = sources.for_recruiter(
+                data.get('source'), data.get('source_detail'))
         if self.fields['email'].required and not (data.get('email') or '').strip():
             self.add_error('email', 'This field is required.')
         phone_required = self.fields['phone'].required

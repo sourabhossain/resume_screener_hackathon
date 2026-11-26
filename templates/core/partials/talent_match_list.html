@@ -1,0 +1,124 @@
+<div id="talent-match-list" aria-live="polite"
+     {% if running %}
+     hx-get="{% url 'core:talent_matches' job.slug %}?view={{ view }}&amp;partial=1"
+     hx-trigger="every 5s"
+     hx-target="this"
+     hx-swap="outerHTML"
+     hx-select="unset"
+     {% endif %}>
+    <div class="mb-5 flex flex-wrap gap-2" role="tablist">
+        {% for tab in views %}
+        <a href="{% url 'core:talent_matches' job.slug %}?view={{ tab.key }}" role="tab" aria-selected="{% if tab.key == view %}true{% else %}false{% endif %}"
+           class="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition
+                  {% if tab.key == view %}border-primary-500 bg-primary-50 text-primary-700 dark:border-primary-600 dark:bg-primary-950/40 dark:text-primary-300
+                  {% else %}border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800{% endif %}">
+            {{ tab.label }}
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ tab.count }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if running %}
+    <div class="mb-5 flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-800 dark:border-primary-900/60 dark:bg-primary-950/30 dark:text-primary-300">
+        <svg class="h-4 w-4 shrink-0 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+        AI is scoring past candidates against this job. This list updates by itself.
+    </div>
+    {% endif %}
+
+    {% if matches %}
+    <div class="space-y-4">
+        {% for m in matches %}
+        <article class="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark sm:p-6" x-data="{ why: false }">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div class="min-w-0">
+                    <a href="{% url 'core:resume_detail' m.resume.uuid %}" class="text-base font-bold text-zinc-900 transition hover:text-primary-600 dark:text-white dark:hover:text-primary-400">{{ m.resume.candidate_name|title }}</a>
+                    {% if m.resume.email %}<p class="text-xs text-zinc-500 dark:text-zinc-400">{{ m.resume.email }}</p>{% endif %}
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                        Applied for <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ m.resume.job.title }}</span>
+                        on {{ m.resume.created_at|date:"M j, Y" }}
+                        {% if m.resume.final_score is not None %}· scored {{ m.resume.final_score|floatformat:"0" }} there{% endif %}
+                    </p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    {% if m.status == 'completed' %}
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-bold
+                        {% if m.tier == 'top' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400
+                        {% elif m.tier == 'mid' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
+                        {% else %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400{% endif %}"
+                        title="AI score for this job">{{ m.final_score|floatformat:"0" }}</span>
+                    {% elif m.status == 'failed' %}
+                    <span class="inline-flex items-center rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" title="{{ m.error }}">Could not score</span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        <svg class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        Scoring
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if m.status == 'completed' %}
+            {% if m.matched_skills %}
+            <div class="mt-4 flex flex-wrap gap-1.5">
+                {% for skill in m.matched_skills|slice:":10" %}
+                <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">{{ skill }}</span>
+                {% endfor %}
+                {% for skill in m.missing_skills|slice:":5" %}
+                <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500 line-through dark:bg-zinc-800 dark:text-zinc-400" title="Missing">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if m.reasoning %}
+            <button type="button" @click="why = !why" :aria-expanded="why" class="mt-3 text-sm font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
+                <span x-text="why ? 'Hide AI reasoning' : 'Show AI reasoning'">Show AI reasoning</span>
+            </button>
+            <p x-show="why" style="display:none" class="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">{{ m.reasoning }}</p>
+            {% endif %}
+            {% elif m.status == 'failed' and m.error %}
+            <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">{{ m.error }}</p>
+            {% endif %}
+
+            <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                {% if m.added_resume %}
+                <a href="{% url 'core:resume_detail' m.added_resume.uuid %}" class="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white">Open in pipeline</a>
+                {% else %}
+                {% if m.status == 'completed' and job.status == 'active' and not m.dismissed_at %}
+                <form method="post" action="{% url 'core:talent_match_add' m.pk %}" hx-boost="false">
+                    {% csrf_token %}
+                    <input type="hidden" name="view" value="{{ view }}">
+                    <button type="submit" class="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Add to pipeline
+                    </button>
+                </form>
+                {% endif %}
+                <form method="post" action="{% url 'core:talent_match_dismiss' m.pk %}" hx-boost="false">
+                    {% csrf_token %}
+                    <input type="hidden" name="view" value="{{ view }}">
+                    {% if m.dismissed_at %}
+                    <input type="hidden" name="restore" value="1">
+                    <button type="submit" class="inline-flex items-center rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">Restore</button>
+                    {% else %}
+                    <button type="submit" class="inline-flex items-center rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">Dismiss</button>
+                    {% endif %}
+                </form>
+                {% endif %}
+                <a href="{% url 'core:resume_detail' m.resume.uuid %}" class="ml-auto text-sm font-semibold text-zinc-500 transition hover:text-primary-600 dark:text-zinc-400 dark:hover:text-primary-400">Earlier application</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
+        <p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
+            {% if view == 'suggested' %}{% if any_matches %}No past candidates scored {{ threshold }} or more for this job.{% else %}No past candidates have been matched yet.{% endif %}
+            {% elif view == 'lower' %}No lower-scoring matches.
+            {% elif view == 'added' %}Nobody has been added from these matches yet.
+            {% else %}No dismissed matches.{% endif %}
+        </p>
+        {% if view == 'suggested' and not any_matches %}
+        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Use Find matches to score candidates from earlier jobs against this one.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

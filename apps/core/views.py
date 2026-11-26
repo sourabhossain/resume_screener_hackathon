@@ -21,8 +21,9 @@ from django.db import connection
 from django.conf import settings
 from django_ratelimit.decorators import ratelimit
 from config.client_ip import client_ip
-from .models import Job, Resume
-from .services import jd_archetypes
+from . import sources
+from .models import Job, Resume, TalentMatch
+from .services import jd_archetypes, talent_match
 from .forms import JobForm, ResumeForm, ResumeEditForm
 from .form_utils import form_errors_to_messages, clean_person_text
 from .utils import candidate_initial, compute_file_hash
@@ -265,6 +266,7 @@ def job_create(request):
             job = form.save(commit=False)
             job.owner = request.user
             job.save()
+            talent_match.on_job_saved(job, was_active=False)
             messages.success(request, 'Job created successfully!')
             return redirect('core:job_detail', slug=job.slug)
         else:
@@ -336,6 +338,8 @@ def job_detail(request, slug):
                 {'value': value, 'label': label, 'tone': Resume.RECRUITER_STATUS_TONES.get(value, 'zinc')}
                 for value, label in Resume.RECRUITER_STATUS_CHOICES
             ],
+            'talent_matches': talent_match.summary(job),
+            'tracked_links': sources.tracked_links(request, job),
             'total_count': download_counts['total'],
             'shortlisted_count': download_counts['shortlisted'],
             'interview_count': download_counts['interview'],
@@ -348,10 +352,12 @@ def job_detail(request, slug):
 @login_required
 def job_edit(request, slug):
     job = get_object_or_404(Job, slug=slug)
+    was_active = job.status == 'active'
     if request.method == 'POST':
         form = JobForm(request.POST, request.FILES, instance=job)
         if form.is_valid():
             form.save()
+            talent_match.on_job_saved(job, was_active=was_active)
             messages.success(request, 'Job updated successfully!')
             return redirect('core:job_detail', slug=job.slug)
         else:
@@ -449,7 +455,7 @@ def resume_create(request, job_slug):
         return redirect('core:job_detail', slug=job_slug)
 
     if request.method == 'POST':
-        form = ResumeForm(request.POST, request.FILES)
+        form = ResumeForm(request.POST, request.FILES, with_source=True)
         if form.is_valid():
             uploaded_file = request.FILES.get('file')
             file_hash = compute_file_hash(uploaded_file) if uploaded_file else ''
@@ -475,7 +481,7 @@ def resume_create(request, job_slug):
         else:
             form_errors_to_messages(request, form)
     else:
-        form = ResumeForm()
+        form = ResumeForm(with_source=True)
     return render(request, 'core/resume_form.html', {'form': form, 'job': job, 'title': 'Add Resume'})
 
 
@@ -883,13 +889,17 @@ def resume_bulk_create(request, job_slug):
     if request.method == 'POST':
         files = request.FILES.getlist('files')
 
+        bulk_context = {'job': job, 'source_choices': sources.RECRUITER_CHOICES}
         if not files:
             messages.error(request, 'Please select at least one file.')
-            return render(request, 'core/resume_bulk_form.html', {'job': job})
+            return render(request, 'core/resume_bulk_form.html', bulk_context)
 
         if len(files) > 20:
             messages.error(request, 'Maximum 20 files per upload.')
-            return render(request, 'core/resume_bulk_form.html', {'job': job})
+            return render(request, 'core/resume_bulk_form.html', bulk_context)
+
+        source, source_detail = sources.for_recruiter(
+            request.POST.get('source'), request.POST.get('source_detail'))
 
         from apps.core.services.screening_queue import queue_screening
 
@@ -932,6 +942,8 @@ def resume_bulk_create(request, job_slug):
                 file_name=safe_basename[:255],
                 file_type=ext,
                 file_hash=file_hash,
+                source=source,
+                source_detail=source_detail,
                 screening_status='processing',
             )
             resume.file.save(safe_basename, file, save=True)
@@ -945,7 +957,7 @@ def resume_bulk_create(request, job_slug):
 
         return redirect('core:job_detail', slug=job_slug)
 
-    return render(request, 'core/resume_bulk_form.html', {'job': job})
+    return render(request, 'core/resume_bulk_form.html', {'job': job, 'source_choices': sources.RECRUITER_CHOICES})
 
 
 @login_required
@@ -1034,7 +1046,9 @@ def careers_list(request):
     if request.headers.get('HX-Request') and not request.headers.get('HX-Boosted'):
         return render(request, 'careers/_search_response.html', context)
 
-    return render(request, 'careers/job_list.html', context)
+    response = render(request, 'careers/job_list.html', context)
+    sources.remember(response, sources.from_query(request))
+    return response
 
 
 # Bangladeshi mobile carriers put many subscribers behind one address, so a
@@ -1078,6 +1092,8 @@ def careers_apply(request, slug):
             'applications_open': False,
             'other_jobs': other_jobs,
         })
+
+    tracked = sources.as_params(sources.from_query(request) or sources.remembered(request))
 
     if request.method == 'POST':
         # require_contact: applicants must give an email so recruiters can reply.
@@ -1132,6 +1148,7 @@ def careers_apply(request, slug):
                 resume = form.save(commit=False)
                 resume.job = job
                 resume.file_hash = file_hash
+                resume.source, resume.source_detail = sources.for_application(request)
                 resume.screening_status = 'processing'
                 resume.save()
 
@@ -1150,11 +1167,15 @@ def careers_apply(request, slug):
     else:
         form = ResumeForm(require_contact=True)
 
-    return render(request, 'careers/apply.html', {
+    response = render(request, 'careers/apply.html', {
         'job': job,
         'form': form,
         'applications_open': True,
+        'tracked_source': tracked,
     })
+    if request.method == 'GET':
+        sources.remember(response, sources.from_query(request))
+    return response
 
 
 def careers_thanks(request, slug):
@@ -1502,7 +1523,7 @@ def job_export_csv(request, slug):
         .only('candidate_name', 'email', 'phone', 'tier', 'recommendation', 'recruiter_status',
               'final_score', 'skills_score', 'experience_score', 'education_score',
               'certification_score', 'achievement_score', 'experience_years', 'verification_score',
-              'screening_status', 'score_manually_edited', 'created_at')
+              'screening_status', 'score_manually_edited', 'created_at', 'source', 'source_detail')
         .order_by('-final_score', '-created_at')
     )
 
@@ -1519,7 +1540,7 @@ def job_export_csv(request, slug):
             'Recruiter Status', 'Final Score', 'Skills Score', 'Experience Score',
             'Education Score', 'Certification Score', 'Achievement Score',
             'Experience Years', 'Verification Score', 'Screening Status',
-            'Manually Edited', 'Applied On',
+            'Manually Edited', 'Applied On', 'Source',
         ]
         yield header
         for r in resumes.iterator(chunk_size=2000):
@@ -1541,6 +1562,7 @@ def job_export_csv(request, slug):
                 r.get_screening_status_display(),
                 'Yes' if r.score_manually_edited else 'No',
                 timezone.localtime(r.created_at).strftime('%Y-%m-%d'),
+                cell(r.source_label),
             ]
 
     class Echo:
@@ -1792,3 +1814,91 @@ def resume_seen_update(request, uuid):
         return render(request, 'core/partials/seen_status_cell.html',
                       {'resume': resume})
     return redirect('core:resume_detail', uuid=uuid)
+
+
+TALENT_MATCH_VIEWS = [
+    ('suggested', 'Suggested'),
+    ('lower', 'Lower scores'),
+    ('added', 'Added to pipeline'),
+    ('dismissed', 'Dismissed'),
+]
+
+
+def _talent_match_view(raw):
+    return raw if raw in dict(TALENT_MATCH_VIEWS) else 'suggested'
+
+
+def _talent_match_redirect(job, view):
+    from django.urls import reverse
+    return redirect(f"{reverse('core:talent_matches', args=[job.slug])}?view={_talent_match_view(view)}")
+
+
+@login_required
+def talent_matches(request, slug):
+    job = get_object_or_404(Job, slug=slug)
+    view = _talent_match_view(request.GET.get('view'))
+    threshold = settings.AI_SCREENING_CONFIG['MID_TIER_THRESHOLD']
+    running_q = Q(status__in=[TalentMatch.PENDING, TalentMatch.PROCESSING])
+    base = (TalentMatch.objects
+            .filter(job=job, resume__is_deleted=False, resume__job__is_deleted=False)
+            .select_related('resume__job', 'added_resume'))
+    open_matches = base.filter(dismissed_at__isnull=True, added_resume__isnull=True)
+    groups = {
+        'suggested': open_matches.filter(running_q | Q(status=TalentMatch.COMPLETED, final_score__gte=threshold)),
+        'lower': open_matches.filter(Q(status=TalentMatch.FAILED)
+                                     | Q(status=TalentMatch.COMPLETED, final_score__lt=threshold)),
+        'added': base.filter(added_resume__isnull=False),
+        'dismissed': base.filter(dismissed_at__isnull=False, added_resume__isnull=True),
+    }
+    context = {
+        'job': job,
+        'view': view,
+        'views': [{'key': key, 'label': label, 'count': groups[key].count()} for key, label in TALENT_MATCH_VIEWS],
+        'matches': list(groups[view]),
+        'running': open_matches.filter(running_q).exists(),
+        'threshold': threshold,
+        'max_candidates': settings.TALENT_MATCH.get('MAX_CANDIDATES', 15),
+        'max_age_days': settings.TALENT_MATCH.get('MAX_AGE_DAYS', 365),
+        'any_matches': base.exists(),
+    }
+    if request.GET.get('partial'):
+        return render(request, 'core/partials/talent_match_list.html', context)
+    return render(request, 'core/talent_matches.html', context)
+
+
+@login_required
+@require_POST
+@ratelimit(key='user', rate='10/h', method='POST', block=False)
+def talent_match_refresh(request, slug):
+    job = get_object_or_404(Job, slug=slug)
+    if getattr(request, 'limited', False):
+        messages.error(request, 'Too many refreshes. Try again in a little while.')
+    elif not job.description:
+        messages.error(request, 'Add a job description first, so past candidates can be matched against it.')
+    elif talent_match.schedule(job, force=True):
+        messages.success(request, 'Looking for past candidates who fit this job. Scores appear here as they finish.')
+    return _talent_match_redirect(job, request.POST.get('view'))
+
+
+@login_required
+@require_POST
+def talent_match_add(request, pk):
+    match = get_object_or_404(TalentMatch.objects.select_related('job'), pk=pk, job__is_deleted=False)
+    try:
+        resume = talent_match.add_to_pipeline(match.pk, request.user)
+    except talent_match.TalentMatchError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, f'{resume.candidate_name.title()} was added to the pipeline.')
+    return _talent_match_redirect(match.job, request.POST.get('view'))
+
+
+@login_required
+@require_POST
+def talent_match_dismiss(request, pk):
+    match = get_object_or_404(TalentMatch.objects.select_related('job'), pk=pk, job__is_deleted=False)
+    if match.added_resume_id:
+        messages.error(request, 'This candidate is already in the pipeline.')
+    else:
+        talent_match.set_dismissed(match, request.user, request.POST.get('restore') != '1')
+    return _talent_match_redirect(match.job, request.POST.get('view'))

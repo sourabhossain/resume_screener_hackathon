@@ -24,6 +24,8 @@ app.conf.task_routes = {
     'apps.core.tasks.release_stale_screenings': {'queue': 'notifications'},
     'apps.core.tasks.clear_expired_sessions': {'queue': 'notifications'},
     'apps.core.tasks.draft_job_description_task': {'queue': 'screening'},
+    'apps.core.tasks.find_talent_matches_task': {'queue': 'screening'},
+    'apps.core.tasks.screen_talent_match_task': {'queue': 'screening'},
     'apps.employee_form.tasks.send_employee_form_invite': {'queue': 'notifications'},
     'apps.reference_checks.tasks.send_reference_check_request': {'queue': 'notifications'},
     'apps.sei_assessment.tasks.send_assessment_invite': {'queue': 'notifications'},

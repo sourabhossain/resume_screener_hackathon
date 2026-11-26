@@ -29,6 +29,10 @@ urlpatterns = [
     path('jobs/<slug:slug>/', views.job_detail, name='job_detail'),
     path('jobs/<slug:slug>/edit/', views.job_edit, name='job_edit'),
     path('jobs/<slug:slug>/delete/', views.job_delete, name='job_delete'),
+    path('jobs/<slug:slug>/talent-matches/', views.talent_matches, name='talent_matches'),
+    path('jobs/<slug:slug>/talent-matches/refresh/', views.talent_match_refresh, name='talent_match_refresh'),
+    path('talent-matches/<int:pk>/add/', views.talent_match_add, name='talent_match_add'),
+    path('talent-matches/<int:pk>/dismiss/', views.talent_match_dismiss, name='talent_match_dismiss'),
 
     # Resume URLs — opaque uuid instead of the numeric id
     path('jobs/<slug:job_slug>/resumes/search/', views.pipeline_search, name='pipeline_search'),

@@ -5,12 +5,16 @@ from django import forms as dj_forms
 from rest_framework import serializers
 
 from .forms import FileValidationMixin
+from . import sources
 from .models import Job, Resume
 
 
 
 class ResumeSerializer(serializers.ModelSerializer):
     """Serializer for Resume with computed display fields."""
+    source = serializers.ChoiceField(choices=sources.RECRUITER_CHOICES, required=False)
+    source_detail = serializers.CharField(max_length=100, required=False, allow_blank=True)
+
     tier_display = serializers.CharField(source='get_tier_display', read_only=True)
     recommendation_display = serializers.CharField(source='get_recommendation_display', read_only=True)
     screening_status_display = serializers.CharField(source='get_screening_status_display', read_only=True)
@@ -38,6 +42,7 @@ class ResumeSerializer(serializers.ModelSerializer):
             'reasoning',
             'extracted_links', 'verification_results', 'verification_status',
             'verification_status_display', 'verification_score', 'verified_at',
+            'source', 'source_detail',
             'created_at', 'updated_at'
         ]
         read_only_fields = [
@@ -64,6 +69,17 @@ class ResumeSerializer(serializers.ModelSerializer):
             return clean_person_text(value, required=True)
         except dj_forms.ValidationError as exc:
             raise serializers.ValidationError(exc.messages)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if 'source' in attrs:
+            attrs['source'], attrs['source_detail'] = sources.for_recruiter(
+                attrs['source'], attrs.get('source_detail', ''))
+        elif 'source_detail' in attrs:
+            attrs['source_detail'] = sources.clean_detail(attrs['source_detail'])
+        elif self.instance is None:
+            attrs['source'] = sources.RECRUITER
+        return attrs
 
 
 class JobListSerializer(serializers.ModelSerializer):

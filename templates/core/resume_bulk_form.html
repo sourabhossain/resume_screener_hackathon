@@ -115,6 +115,25 @@
                 </ul>
             </div>
 
+            <div class="grid gap-4 border-t border-zinc-100 px-5 py-5 dark:border-zinc-800 sm:grid-cols-2 sm:px-6">
+                <div>
+                    <label for="id_bulk_source" class="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">Source</label>
+                    <div class="select-picker" x-data="selectPicker()" @keydown.escape.stop="close(true)" @click.outside="close(false)">
+                        <select name="source" id="id_bulk_source" class="form-input">
+                            {% for value, label in source_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% include 'core/partials/select_picker.html' %}
+                    </div>
+                </div>
+                <div>
+                    <label for="id_bulk_source_detail" class="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">Source details</label>
+                    <input type="text" name="source_detail" id="id_bulk_source_detail" maxlength="100" class="form-input" placeholder="Referrer, event, etc.">
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 sm:col-span-2">Applies to every file in this upload. Details are kept for Referral and Other only.</p>
+            </div>
+
             <div class="flex flex-col-reverse gap-3 border-t border-zinc-100 px-5 py-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <a href="{% url 'core:job_detail' job.slug %}" class="inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
                     Cancel

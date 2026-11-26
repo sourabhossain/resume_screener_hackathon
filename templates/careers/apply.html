@@ -155,6 +155,10 @@
 
         <form method="post" enctype="multipart/form-data" hx-boost="false" class="mt-5 space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
             {% csrf_token %}
+            {% if tracked_source %}
+            <input type="hidden" name="src" value="{{ tracked_source.src }}">
+            {% if tracked_source.ref %}<input type="hidden" name="ref" value="{{ tracked_source.ref }}">{% endif %}
+            {% endif %}
 
             <div>
                 <label for="{{ form.candidate_name.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">Full name <span class="text-red-500">*</span></label>

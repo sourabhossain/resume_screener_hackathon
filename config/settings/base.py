@@ -336,6 +336,12 @@ AI_SCREENING_CONFIG = {
     'JOB_TYPE_CONFIDENCE_THRESHOLD': 0.4,
 }
 
+TALENT_MATCH = {
+    'AUTO_ON_ACTIVATE': os.environ.get('TALENT_MATCH_AUTO', 'true').lower() in ('1', 'true', 'yes'),
+    'MAX_CANDIDATES': int(os.environ.get('TALENT_MATCH_MAX_CANDIDATES', '15')),
+    'MAX_AGE_DAYS': int(os.environ.get('TALENT_MATCH_MAX_AGE_DAYS', '365')),
+}
+
 # Per-family final-score weights. Each vector is
 # (skill, experience, education, certification, achievement) and MUST sum to 1.0.
 # Keys must match apps.core.services.job_families.JOB_FAMILIES.

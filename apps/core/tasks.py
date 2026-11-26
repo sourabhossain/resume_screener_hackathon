@@ -326,3 +326,57 @@ def send_application_received_email(resume_id: int) -> str:
         return 'failed'
     logger.info('application_received_email.sent resume=%s', resume_id)
     return 'sent'
+
+
+@shared_task(bind=True, max_retries=2, soft_time_limit=120, time_limit=150, acks_late=True)
+def find_talent_matches_task(self, job_id: int):
+    from apps.core.models import Job, TalentMatch
+    from apps.core.services import talent_match
+    from apps.core.services.ai_screener import JobTypeDetectionError, detect_job_type_with_reason
+    from apps.core.utils import queue_task
+
+    job = Job.objects.filter(pk=job_id).first()
+    if job is None or not job.description:
+        return {'queued': 0}
+    matches = talent_match.find_matches(job)
+    if not matches:
+        return {'queued': 0}
+    try:
+        job_type, reason = detect_job_type_with_reason(job.description)
+    except JobTypeDetectionError as exc:
+        raise self.retry(exc=exc, countdown=60)
+    ids = [m.pk for m in matches]
+    if not job_type:
+        TalentMatch.objects.filter(pk__in=ids).update(
+            status=TalentMatch.FAILED, error=(reason or 'The job family could not be detected.')[:300],
+            updated_at=timezone.now())
+        return {'queued': 0}
+    queued = sum(queue_task(screen_talent_match_task, pk, job_type) for pk in ids)
+    return {'queued': queued}
+
+
+@shared_task(bind=True, max_retries=2, soft_time_limit=180, time_limit=210, acks_late=True)
+def screen_talent_match_task(self, match_id: int, job_type: str = ''):
+    from apps.core.models import TalentMatch
+    from apps.core.services import talent_match
+    from apps.core.services.ai_screener import screen_resume
+
+    match = TalentMatch.objects.select_related('job', 'resume').filter(pk=match_id).first()
+    if match is None or match.added_resume_id or match.status == TalentMatch.COMPLETED:
+        return {'skipped': match_id}
+    TalentMatch.objects.filter(pk=match_id).update(status=TalentMatch.PROCESSING, updated_at=timezone.now())
+    try:
+        result = screen_resume(match.resume.raw_text, match.job.description,
+                               resume_id=match.resume_id, job_type=job_type)
+    except SoftTimeLimitExceeded:
+        talent_match.record_result(match, {'error': 'Matching timed out. Refresh to try again.'})
+        return {'error': 'timeout'}
+    except Exception as exc:
+        if self.request.retries < self.max_retries:
+            TalentMatch.objects.filter(pk=match_id).update(status=TalentMatch.PENDING, updated_at=timezone.now())
+            raise self.retry(exc=exc, countdown=60)
+        logger.exception('talent_match.failed match=%s', match_id)
+        talent_match.record_result(match, {'error': f'Matching failed: {exc}'})
+        return {'error': str(exc)}
+    talent_match.record_result(match, result)
+    return {'match': match_id, 'status': match.status, 'score': match.final_score}

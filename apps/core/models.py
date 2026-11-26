@@ -7,6 +7,8 @@ from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.text import slugify
 
+from . import sources
+
 
 class SoftDeleteManager(models.Manager):
     """Manager that filters out soft-deleted objects by default."""
@@ -261,6 +263,9 @@ class Resume(SoftDeleteModel):
     # SHA-256 of the uploaded file — used to detect duplicate submissions for the same job.
     file_hash = models.CharField(max_length=64, blank=True, db_index=True)
 
+    source = models.CharField(max_length=20, choices=sources.CHOICES, blank=True, db_index=True)
+    source_detail = models.CharField(max_length=100, blank=True)
+
     # Link Verification
     extracted_links = models.JSONField(default=list, blank=True)
     verification_results = models.JSONField(default=dict, blank=True)
@@ -506,6 +511,10 @@ class Resume(SoftDeleteModel):
             self.tier = 'low'
             self.recommendation = 'reject'
 
+    @property
+    def source_label(self) -> str:
+        return sources.label(self.source, self.source_detail)
+
     def save(self, *args, **kwargs):
         self.assign_tier_and_recommendation_from_final_score()
         super().save(*args, **kwargs)
@@ -559,3 +568,55 @@ class ResumeNote(models.Model):
 
     def __str__(self):
         return f"Note on {self.resume.candidate_name} by {self.author}"
+
+
+class TalentMatch(models.Model):
+    PENDING, PROCESSING, COMPLETED, FAILED = 'pending', 'processing', 'completed', 'failed'
+    STATUS_CHOICES = [
+        (PENDING, 'Queued'),
+        (PROCESSING, 'Matching'),
+        (COMPLETED, 'Matched'),
+        (FAILED, 'Failed'),
+    ]
+
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='talent_matches')
+    resume = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='talent_matches')
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=PENDING, db_index=True)
+    overlap = models.FloatField(default=0)
+    final_score = models.FloatField(null=True, blank=True)
+    matched_skills = models.JSONField(default=list, blank=True)
+    missing_skills = models.JSONField(default=list, blank=True)
+    reasoning = models.TextField(blank=True)
+    result = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    added_resume = models.ForeignKey(
+        Resume, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    dismissed_at = models.DateTimeField(null=True, blank=True)
+    dismissed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = [F('final_score').desc(nulls_last=True), '-overlap', 'id']
+        constraints = [
+            models.UniqueConstraint(fields=['job', 'resume'], name='uniq_talent_match_per_job'),
+        ]
+
+    def __str__(self):
+        return f'{self.resume_id} -> {self.job_id} ({self.status})'
+
+    @property
+    def is_open(self) -> bool:
+        return self.status in (self.PENDING, self.PROCESSING)
+
+    @property
+    def tier(self) -> str:
+        if self.final_score is None:
+            return ''
+        cfg = settings.AI_SCREENING_CONFIG
+        if self.final_score >= cfg['TOP_TIER_THRESHOLD']:
+            return 'top'
+        return 'mid' if self.final_score >= cfg['MID_TIER_THRESHOLD'] else 'low'

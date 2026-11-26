@@ -229,6 +229,10 @@
                 </div>
                 {% endif %}
                 <div>
+                    <dt class="text-zinc-500 dark:text-zinc-400">Source</dt>
+                    <dd class="font-semibold text-zinc-900 dark:text-white mt-1 break-words">{{ resume.source_label }}</dd>
+                </div>
+                <div>
                     <dt class="text-zinc-500 dark:text-zinc-400">Added On</dt>
                     <dd class="font-semibold text-zinc-900 dark:text-white mt-1">{{ resume.created_at|date:"F d, Y" }}</dd>
                 </div>

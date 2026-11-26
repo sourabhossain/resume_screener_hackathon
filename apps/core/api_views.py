@@ -40,7 +40,15 @@ class JobViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         # Record the creator (informational); single-company tool shares all data.
-        serializer.save(owner=self.request.user)
+        job = serializer.save(owner=self.request.user)
+        from apps.core.services import talent_match
+        talent_match.on_job_saved(job, was_active=False)
+
+    def perform_update(self, serializer):
+        from apps.core.services import talent_match
+        was_active = serializer.instance.status == 'active'
+        job = serializer.save()
+        talent_match.on_job_saved(job, was_active=was_active)
 
     def get_queryset(self):
         queryset = Job.objects.annotate(

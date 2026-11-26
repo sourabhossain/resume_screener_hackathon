@@ -436,6 +436,28 @@ def recruiter_table(resumes, ranks):
     return sorted(out, key=lambda r: (-r['candidates'], r['name']))
 
 
+def source_table(resumes, ranks):
+    from apps.core import sources
+    rows = {}
+    for pk, source, score in resumes.values_list('id', 'source', 'final_score'):
+        row = rows.setdefault(source or '', {'key': source or '', 'label': sources.LABELS.get(source, 'Unknown'),
+                                             'candidates': 0, 'shortlisted': 0, 'hired': 0, 'scores': []})
+        row['candidates'] += 1
+        rank = ranks.get(pk, 0)
+        row['shortlisted'] += rank >= STAGE_RANK['shortlisted']
+        row['hired'] += rank >= STAGE_RANK['hired']
+        if score is not None:
+            row['scores'].append(score)
+    out = []
+    for row in rows.values():
+        scores = row.pop('scores')
+        out.append({**row,
+                    'avg_score': round(sum(scores) / len(scores), 1) if scores else None,
+                    'shortlist_rate': _pct(row['shortlisted'], row['candidates']),
+                    'hire_rate': _pct(row['hired'], row['candidates'])})
+    return sorted(out, key=lambda r: (-r['hired'], -r['candidates'], r['label']))
+
+
 # ── Needs attention ──────────────────────────────────────────────────────
 def attention_items(*, hr_view):
     from apps.employee_form.models import EmployeeForm
@@ -568,6 +590,7 @@ def build(user, params):
         'bgv': bgv_outcomes(hr) if hr_view else None,
         'jobs_board': job_leaderboard(resumes, ranks),
         'recruiters': recruiter_table(resumes, ranks),
+        'sources': source_table(resumes, ranks),
         'attention': attention_items(hr_view=hr_view),
         'pending_screening': status_counts['pending'],
         'processing_screening': status_counts['processing'],

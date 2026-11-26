@@ -117,6 +117,35 @@
                     </div>
                 </div>
             </div>
+            {% if job.status == 'active' %}
+            <div class="relative" x-data="{ open: false, copied: '' }">
+                <button type="button" @click="open = !open" hx-boost="false" :aria-expanded="open"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                    <svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                    Share links
+                    <svg class="h-4 w-4 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div x-show="open" @click.away="open = false" x-transition
+                     class="absolute right-0 z-20 mt-2 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+                     style="display: none; width: 20rem; max-width: calc(100vw - 2rem);">
+                    <p class="border-b border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">Post the link for each channel, so the dashboard can show which channel brings hires.</p>
+                    <div class="py-1">
+                        {% for link in tracked_links %}
+                        <button type="button" hx-boost="false"
+                                @click="navigator.clipboard && navigator.clipboard.writeText('{{ link.url|escapejs }}'); copied = '{{ link.key }}'; setTimeout(() => copied = '', 1500)"
+                                class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                            <span class="min-w-0">
+                                <span class="block font-semibold">{{ link.label }}</span>
+                                <span class="block truncate text-xs text-zinc-400">{{ link.url }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs font-semibold text-primary-600 dark:text-primary-400" x-text="copied === '{{ link.key }}' ? 'Copied' : 'Copy'">Copy</span>
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <p class="border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">For an employee referral, add <span class="font-mono">&amp;ref=EMPLOYEE-ID</span> to the referral link.</p>
+                </div>
+            </div>
+            {% endif %}
             <a href="{% url 'core:job_edit' job.slug %}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 Edit job
@@ -172,6 +201,31 @@
         </button>
     </div>
 </div>
+{% endif %}
+
+{% if job.status == 'active' or talent_matches.any %}
+<a href="{% url 'core:talent_matches' job.slug %}"
+   class="mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white px-5 py-4 shadow-soft transition hover:border-primary-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark dark:hover:border-primary-700 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <span class="flex min-w-0 items-start gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-950/50">
+            <svg class="h-5 w-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </span>
+        <span class="min-w-0">
+            <span class="block text-base font-bold text-zinc-900 dark:text-white">Past candidates who may fit</span>
+            <span class="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">
+                {% if talent_matches.running %}AI is scoring {{ talent_matches.running }} candidate{{ talent_matches.running|pluralize }} from earlier jobs against this one.
+                {% elif talent_matches.suggested %}{{ talent_matches.suggested }} candidate{{ talent_matches.suggested|pluralize }} from earlier jobs scored {{ talent_matches.threshold }} or more for this role.
+                {% elif talent_matches.any %}No strong matches from earlier jobs right now.
+                {% else %}Find talent pool candidates from earlier jobs who fit this role.{% endif %}
+            </span>
+        </span>
+    </span>
+    <span class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary-600 dark:text-primary-400">
+        {% if talent_matches.suggested %}<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">{{ talent_matches.suggested }}</span>{% endif %}
+        View matches
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </span>
+</a>
 {% endif %}
 
 <div id="job-candidates">
