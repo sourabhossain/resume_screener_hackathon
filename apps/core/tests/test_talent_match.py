@@ -376,10 +376,22 @@ class TestViews:
         assert response.context['running'] is True
         html = response.content.decode()
         assert 'hx-trigger="every 5s"' in html
-        assert 'hx-disinherit="hx-target hx-select hx-swap hx-push-url"' in html
+        assert '<div id="talent-match-list" aria-live="polite">' in html
+        assert 'id="talent-match-poller" hidden' in html
         assert authenticated_client.get(url, {'view': 'lower'}).context['matches'] == [low]
         assert authenticated_client.get(url, {'view': 'dismissed'}).context['matches'] == [gone]
         assert authenticated_client.get(url, {'view': 'bogus'}).context['view'] == 'suggested'
+
+    def test_tab_links_avoid_ad_blocker_patterns(self, authenticated_client, new_job, old_job):
+        import re
+        added = TalentMatch.objects.create(job=new_job, resume=_past(old_job), status=TalentMatch.COMPLETED,
+                                           final_score=70)
+        added.added_resume = Resume.objects.create(job=new_job, candidate_name='Copied', email='copy@x.com')
+        added.save()
+        url = reverse('core:talent_matches', kwargs={'slug': new_job.slug})
+        html = authenticated_client.get(url).content.decode()
+        assert not re.search(r'[?&=/]ad', ''.join(re.findall(r'\?view=[\w-]+', html)))
+        assert authenticated_client.get(url, {'view': 'pipeline'}).context['matches'] == [added]
 
     def test_partial_returns_only_the_list(self, authenticated_client, new_job):
         url = reverse('core:talent_matches', kwargs={'slug': new_job.slug})

@@ -1817,7 +1817,7 @@ def resume_seen_update(request, uuid):
 TALENT_MATCH_VIEWS = [
     ('suggested', 'Suggested'),
     ('lower', 'Lower scores'),
-    ('added', 'Added to pipeline'),
+    ('pipeline', 'Added to pipeline'),
     ('dismissed', 'Dismissed'),
 ]
 
@@ -1845,7 +1845,7 @@ def talent_matches(request, slug):
         'suggested': open_matches.filter(running_q | Q(status=TalentMatch.COMPLETED, final_score__gte=threshold)),
         'lower': open_matches.filter(Q(status=TalentMatch.FAILED)
                                      | Q(status=TalentMatch.COMPLETED, final_score__lt=threshold)),
-        'added': base.filter(added_resume__isnull=False),
+        'pipeline': base.filter(added_resume__isnull=False),
         'dismissed': base.filter(dismissed_at__isnull=False, added_resume__isnull=True),
     }
     context = {
