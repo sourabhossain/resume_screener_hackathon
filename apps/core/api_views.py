@@ -69,6 +69,8 @@ class JobViewSet(viewsets.ModelViewSet):
         return queryset.order_by('-created_at')
 
     def perform_destroy(self, instance):
+        from apps.core.status import close_open_steps_for_job
+        close_open_steps_for_job(instance)
         instance.soft_delete()
 
     @extend_schema(tags=['Jobs'], summary='Restore job', operation_id='job_restore')
@@ -168,4 +170,6 @@ class ResumeViewSet(viewsets.ModelViewSet):
             revoke_candidate_links(resume)
 
     def perform_destroy(self, instance):
+        from apps.core.status import _close_open_steps
+        _close_open_steps(instance)
         instance.soft_delete()

@@ -382,7 +382,10 @@ def step(request, token, step_key):
                             if form.consent_declined else 'Information form submitted'))
                         return redirect('employee_form:done', token=token)
                 else:
-                    form.current_step = next_key
+                    new_path = form.path
+                    if (form.current_step not in new_path or next_key not in new_path
+                            or new_path.index(form.current_step) < new_path.index(next_key)):
+                        form.current_step = next_key
                     form.save(update_fields=STEP_SAVE_FIELDS)
                     return redirect('employee_form:step', token=token, step_key=next_key)
             if not confirm_end:

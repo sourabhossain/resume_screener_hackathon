@@ -12,7 +12,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 POOL_RECOMMENDATIONS = ('talent_pool', 'interview')
-EXCLUDED_STATUSES = ('hired',)
+EXCLUDED_STATUSES = ('hired', 'rejected', 'withdrawn')
 RESULT_KEYS = (
     'candidate_name', 'candidate_email', 'candidate_phone', 'skills', 'education',
     'certifications', 'achievements', 'experience_years', 'matched_skills', 'missing_skills',
@@ -77,7 +77,8 @@ def shortlist(job, limit=None):
     limit = limit or cfg.get('MAX_CANDIDATES', 15)
     cutoff = timezone.now() - timedelta(days=cfg.get('MAX_AGE_DAYS', 365))
     emails, hashes = _already_applied(job)
-    known = set(TalentMatch.objects.filter(job=job).values_list('resume_id', flat=True))
+    known = {_person_key(r) for r in Resume.all_objects.filter(talent_matches__job=job)
+             .only('id', 'email', 'file_hash')}
     pool = (
         Resume.objects
         .filter(screening_status='completed', recommendation__in=POOL_RECOMMENDATIONS,
@@ -99,7 +100,20 @@ def shortlist(job, limit=None):
         if key not in best or rank > best[key][0]:
             best[key] = (rank, resume)
     ranked = sorted(best.values(), key=lambda item: item[0], reverse=True)
-    return [(resume, rank[0]) for rank, resume in ranked if resume.pk not in known][:limit]
+    return [(resume, rank[0]) for rank, resume in ranked if _person_key(resume) not in known][:limit]
+
+
+def _retryable(job):
+    from apps.core.models import TalentMatch
+    stale = Q(status__in=[TalentMatch.PENDING, TalentMatch.PROCESSING],
+              updated_at__lt=timezone.now() - timedelta(minutes=30))
+    return TalentMatch.objects.filter(Q(status=TalentMatch.FAILED) | stale, job=job,
+                                      added_resume__isnull=True, dismissed_at__isnull=True,
+                                      resume__is_deleted=False)
+
+
+def has_work(job) -> bool:
+    return bool(shortlist(job, limit=1)) or _retryable(job).exists()
 
 
 def find_matches(job):
@@ -109,10 +123,7 @@ def find_matches(job):
         match, made = TalentMatch.objects.get_or_create(job=job, resume=resume, defaults={'overlap': score})
         if made:
             created.append(match)
-    stale = Q(status__in=[TalentMatch.PENDING, TalentMatch.PROCESSING],
-              updated_at__lt=timezone.now() - timedelta(minutes=30))
-    retry = list(TalentMatch.objects.filter(Q(status=TalentMatch.FAILED) | stale, job=job,
-                                            added_resume__isnull=True, dismissed_at__isnull=True))
+    retry = list(_retryable(job))
     TalentMatch.objects.filter(pk__in=[m.pk for m in retry]).update(
         status=TalentMatch.PENDING, error='', updated_at=timezone.now())
     return created + retry
@@ -143,20 +154,25 @@ def _jsonable(result) -> dict:
 
 def record_result(match, result) -> None:
     from apps.core.models import TalentMatch
+    try:
+        score = None if result.get('final_score') is None else float(result['final_score'])
+    except (TypeError, ValueError):
+        score = None
     if result.get('error'):
         match.status, match.error = TalentMatch.FAILED, str(result['error'])[:300]
-    elif result.get('needs_review') or result.get('final_score') is None:
+    elif result.get('needs_review') or score is None:
         match.status = TalentMatch.FAILED
         match.error = (result.get('reasoning') or 'The job family could not be detected.')[:300]
     else:
         match.status = TalentMatch.COMPLETED
         match.error = ''
-        match.final_score = round(max(0.0, min(100.0, float(result['final_score']))))
+        match.final_score = round(max(0.0, min(100.0, score)))
         match.matched_skills = list(result.get('matched_skills') or [])
         match.missing_skills = list(result.get('missing_skills') or [])
         match.reasoning = result.get('reasoning') or ''
         match.result = _jsonable(result)
-    match.save()
+    match.save(update_fields=['status', 'error', 'final_score', 'matched_skills', 'missing_skills',
+                              'reasoning', 'result', 'updated_at'])
 
 
 def _copy_file(source, target) -> None:
@@ -179,6 +195,8 @@ def _create_resume(match_id, user):
     if match.status != TalentMatch.COMPLETED:
         raise TalentMatchError('This candidate has not been matched yet.')
     job, earlier = match.job, match.resume
+    if earlier.is_deleted or earlier.job.is_deleted:
+        raise TalentMatchError('The earlier application has been deleted.')
     if job.status != 'active':
         raise TalentMatchError(f'This job is {job.get_status_display().lower()}, so it is not taking resumes.')
     same = Q(pk__in=[])

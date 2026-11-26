@@ -176,3 +176,22 @@ def _close_open_steps(resume):
     logger.info('status.closed_open_steps resume=%s interviews=%s links=%s', resume.pk, len(interviews), closed)
     return notes
 
+
+def close_open_steps_for_job(job):
+    from django.utils import timezone
+    from apps.core.models import Resume
+    from apps.employee_form.models import EmployeeForm
+    from apps.interviews.models import Interview
+    from apps.reference_checks.models import ReferenceCheck
+    from apps.sei_assessment.models import AssessmentInvitation
+
+    for resume in Resume.objects.filter(job=job, interviews__status=Interview.SCHEDULED).distinct():
+        _close_open_steps(resume)
+    now = timezone.now()
+    closed = EmployeeForm.objects.filter(resume__job=job, is_submitted=False).update(
+        token_expires_at=now, otp_verified_at=None)
+    closed += AssessmentInvitation.objects.filter(resume__job=job).update(token_expires_at=now, otp_verified_at=None)
+    closed += ReferenceCheck.objects.filter(resume__job=job, is_submitted=False).update(
+        token_expires_at=now, otp_verified_at=None)
+    logger.info('status.closed_open_steps_for_job job=%s links=%s', job.pk, closed)
+

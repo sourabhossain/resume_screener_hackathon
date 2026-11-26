@@ -140,6 +140,9 @@ class LLMClient:
         cache.set(cache_key, result, self.CACHE_TIMEOUT)
         return result
 
+    def discard_json(self, prompt: str, system_prompt: str = "You are a helpful assistant.", fast: bool = False) -> None:
+        cache.delete(self._get_cache_key(f"{'min:' if fast else ''}{system_prompt}:{prompt}"))
+
     @_llm_retry
     def invoke_text(self, prompt: str, system_prompt: str = "You are a helpful assistant.",
                     use_cache: bool = True) -> str:

@@ -162,9 +162,9 @@ If page is inaccessible or irrelevant, return belongs_to_candidate: false with e
             }
 
     @classmethod
-    def _calculate_score(cls, details: list) -> float:
-        if not details:
-            return 0.0
+    def _calculate_score(cls, details: list):
+        if not any(d['status'] in ('verified', 'not_matched') for d in details):
+            return None
 
         verified = [d for d in details if d['status'] == 'verified']
         if not verified:

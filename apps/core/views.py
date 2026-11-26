@@ -376,10 +376,8 @@ def job_delete(request, slug):
     if request.method == 'POST':
         # Its candidates leave the process too: scheduled interviews are
         # cancelled (the panel is told) and open links are closed.
-        from apps.core.status import _close_open_steps
-        from apps.interviews.models import Interview
-        for resume in Resume.objects.filter(job=job, interviews__status=Interview.SCHEDULED).distinct():
-            _close_open_steps(resume)
+        from apps.core.status import close_open_steps_for_job
+        close_open_steps_for_job(job)
         job.soft_delete()
         messages.success(request, f'Job "{job.title}" deleted successfully!')
         return redirect('core:job_list')

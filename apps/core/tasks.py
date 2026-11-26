@@ -158,10 +158,15 @@ def release_stale_screenings():
     from django.utils import timezone
     from apps.core.models import Resume
     from apps.core.services.screening_queue import (
-        STALE_REASON, stale_filter, stale_verification_filter)
+        STALE_REASON, screening_backlog, stale_filter, stale_verification_filter)
 
-    count = Resume.objects.filter(stale_filter()).update(
-        screening_status='failed', reasoning=STALE_REASON, updated_at=timezone.now())
+    count = 0
+    backlog = screening_backlog()
+    if backlog:
+        logger.info('screening.stale_sweep_deferred backlog=%s', backlog)
+    else:
+        count = Resume.objects.filter(stale_filter()).update(
+            screening_status='failed', reasoning=STALE_REASON, updated_at=timezone.now())
     if count:
         logger.warning('screening.released_stale count=%s', count)
     # A lost link check would otherwise keep the row polling for ever.
@@ -336,23 +341,23 @@ def find_talent_matches_task(self, job_id: int):
     from apps.core.utils import queue_task
 
     job = Job.objects.filter(pk=job_id).first()
-    if job is None or not job.description:
-        return {'queued': 0}
-    matches = talent_match.find_matches(job)
-    if not matches:
+    if job is None or not job.description or not talent_match.has_work(job):
         return {'queued': 0}
     try:
         job_type, reason = detect_job_type_with_reason(job.description)
     except JobTypeDetectionError as exc:
         raise self.retry(exc=exc, countdown=60)
-    ids = [m.pk for m in matches]
+    ids = [m.pk for m in talent_match.find_matches(job)]
     if not job_type:
         TalentMatch.objects.filter(pk__in=ids).update(
             status=TalentMatch.FAILED, error=(reason or 'The job family could not be detected.')[:300],
             updated_at=timezone.now())
         return {'queued': 0}
-    queued = sum(queue_task(screen_talent_match_task, pk, job_type) for pk in ids)
-    return {'queued': queued}
+    unqueued = [pk for pk in ids if not queue_task(screen_talent_match_task, pk, job_type)]
+    TalentMatch.objects.filter(pk__in=unqueued).update(
+        status=TalentMatch.FAILED, error='The background queue was unavailable. Refresh to try again.',
+        updated_at=timezone.now())
+    return {'queued': len(ids) - len(unqueued)}
 
 
 @shared_task(bind=True, max_retries=2, soft_time_limit=180, time_limit=210, acks_late=True)
@@ -363,6 +368,9 @@ def screen_talent_match_task(self, match_id: int, job_type: str = ''):
 
     match = TalentMatch.objects.select_related('job', 'resume').filter(pk=match_id).first()
     if match is None or match.added_resume_id or match.status == TalentMatch.COMPLETED:
+        return {'skipped': match_id}
+    if match.resume.is_deleted or match.job.is_deleted:
+        talent_match.record_result(match, {'error': 'The application was deleted.'})
         return {'skipped': match_id}
     TalentMatch.objects.filter(pk=match_id).update(status=TalentMatch.PROCESSING, updated_at=timezone.now())
     try:

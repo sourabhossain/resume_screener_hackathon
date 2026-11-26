@@ -124,18 +124,25 @@ class TestLinkVerifierScore:
         score = LinkVerifier._calculate_score(details)
         assert score < 70
 
-    def test_no_verified_links_returns_zero(self):
+    def test_links_that_could_not_be_checked_give_no_score(self):
         from apps.core.services.link_verifier import LinkVerifier
         details = [
             {'status': 'unreachable', 'verified_claims': [], 'discrepancies': [], 'confidence': 0.0},
+            {'status': 'error', 'verified_claims': [], 'discrepancies': [], 'confidence': 0.0},
         ]
-        score = LinkVerifier._calculate_score(details)
-        assert score == 0.0
+        assert LinkVerifier._calculate_score(details) is None
 
-    def test_empty_details_returns_zero(self):
+    def test_empty_details_give_no_score(self):
         from apps.core.services.link_verifier import LinkVerifier
-        score = LinkVerifier._calculate_score([])
-        assert score == 0.0
+        assert LinkVerifier._calculate_score([]) is None
+
+    def test_a_page_belonging_to_someone_else_scores_zero(self):
+        from apps.core.services.link_verifier import LinkVerifier
+        details = [
+            {'status': 'not_matched', 'verified_claims': [], 'discrepancies': [], 'confidence': 0.9},
+            {'status': 'unreachable', 'verified_claims': [], 'discrepancies': [], 'confidence': 0.0},
+        ]
+        assert LinkVerifier._calculate_score(details) == 0.0
 
     def test_score_capped_at_100(self):
         from apps.core.services.link_verifier import LinkVerifier

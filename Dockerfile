@@ -42,10 +42,17 @@ ENV OMP_THREAD_LIMIT=1
 COPY requirements.txt requirements.lock /app/
 RUN pip install --upgrade pip && pip install -r requirements.txt -c requirements.lock
 
-COPY . /app/
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin app
+
+COPY --chown=app:app . /app/
 
 # Overwrite any committed CSS with the freshly compiled stylesheet.
-COPY --from=css /app/static/css/app.css /app/static/css/app.css
+COPY --chown=app:app --from=css /app/static/css/app.css /app/static/css/app.css
+
+RUN mkdir -p /app/media /app/logs /app/staticfiles && chown app:app /app /app/media /app/logs /app/staticfiles
+
+USER app
 
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
@@ -61,8 +68,15 @@ WORKDIR /app
 COPY requirements.txt requirements.lock /app/
 RUN pip install --upgrade pip && pip install -r requirements.txt -c requirements.lock
 
-COPY . /app/
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin app
 
-COPY --from=css /app/static/css/app.css /app/static/css/app.css
+COPY --chown=app:app . /app/
+
+COPY --chown=app:app --from=css /app/static/css/app.css /app/static/css/app.css
+
+RUN mkdir -p /app/media /app/logs /app/staticfiles && chown app:app /app /app/media /app/logs /app/staticfiles
+
+USER app
 
 CMD ["celery", "-A", "config", "worker", "-Q", "verification", "--concurrency=2", "-n", "verification@%h", "-l", "info"]

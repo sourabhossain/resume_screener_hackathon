@@ -15,7 +15,7 @@ from .prompt_loader import (
 )
 from .experience import compute_experience_years
 from .job_families import VALID_JOB_TYPES, FALLBACK_ROLE
-from .schemas import ExtractionResult, MatchingResult, DetectorResult, parse_llm_json
+from .schemas import ExtractionResult, MatchingResult, DetectorResult, LLMOutputError, parse_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -175,6 +175,10 @@ def detect_job_type(job_description: str) -> Optional[str]:
         return None
 
 
+EXTRACTION_REQUIRED_KEYS = ('skills', 'work_history')
+MATCHING_REQUIRED_KEYS = ('matched_skills', 'missing_skills', 'experience_match_score', 'education_match_score')
+
+
 def extract_node(state: ResumeScreeningState) -> ResumeScreeningState:
     try:
         config = settings.AI_SCREENING_CONFIG
@@ -182,11 +186,17 @@ def extract_node(state: ResumeScreeningState) -> ResumeScreeningState:
         job_type = state.get('job_type', FALLBACK_ROLE)
 
         prompt = build_extraction_prompt(job_type, resume_text)
+        system = "You are an expert resume parser." + _INJECTION_GUARD
 
-        response = llm_client.invoke_json(prompt, "You are an expert resume parser." + _INJECTION_GUARD, fast=True)
-        parsed = parse_llm_json(
-            ExtractionResult, response, context=f"extraction[resume {state.get('resume_id')}]"
-        )
+        response = llm_client.invoke_json(prompt, system, fast=True)
+        try:
+            parsed = parse_llm_json(
+                ExtractionResult, response, context=f"extraction[resume {state.get('resume_id')}]",
+                required=EXTRACTION_REQUIRED_KEYS,
+            )
+        except LLMOutputError:
+            llm_client.discard_json(prompt, system, fast=True)
+            raise
 
         state['candidate_name'] = parsed.candidate_name or 'Unknown'
         state['candidate_email'] = parsed.candidate_email
@@ -231,11 +241,17 @@ def match_node(state: ResumeScreeningState) -> ResumeScreeningState:
         }
         prompt = build_matching_prompt(job_type, job_desc, profile)
 
-        response = llm_client.invoke_json(prompt, "You are an expert HR analyst." + _INJECTION_GUARD)
+        system = "You are an expert HR analyst." + _INJECTION_GUARD
+        response = llm_client.invoke_json(prompt, system)
         # Schema validation coerces types, clamps every score to [0,100] (so a
         # prompt-injected resume cannot push its ranking out of range), and logs
         # any missing/renamed key instead of silently defaulting it.
-        matched = parse_llm_json(MatchingResult, response, context=f"matching[resume {state.get('resume_id')}]")
+        try:
+            matched = parse_llm_json(MatchingResult, response, context=f"matching[resume {state.get('resume_id')}]",
+                                     required=MATCHING_REQUIRED_KEYS)
+        except LLMOutputError:
+            llm_client.discard_json(prompt, system)
+            raise
 
         state['matched_skills'] = matched.matched_skills
         state['missing_skills'] = matched.missing_skills

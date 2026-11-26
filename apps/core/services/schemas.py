@@ -198,13 +198,23 @@ class VerificationItem(BaseModel):
 _M = TypeVar("_M", bound=BaseModel)
 
 
-def parse_llm_json(model_cls: Type[_M], raw, *, context: str = "") -> _M:
+class LLMOutputError(ValueError):
+    pass
+
+
+def parse_llm_json(model_cls: Type[_M], raw, *, context: str = "", required=()) -> _M:
     """Validate a parsed LLM JSON object against a schema, logging any drift.
 
     Never raises into the pipeline: malformed input or a failed validation yields
     a defaults-only instance, but the fallback is always logged so silent schema
     drift can't happen. Missing/renamed keys are surfaced as warnings.
     """
+    if required and not isinstance(raw, dict):
+        raise LLMOutputError(f"The AI returned an unreadable answer ({context or model_cls.__name__}).")
+    if required and not set(required) <= set(raw):
+        raise LLMOutputError(
+            f"The AI answer was missing {', '.join(sorted(set(required) - set(raw)))} "
+            f"({context or model_cls.__name__}).")
     if not isinstance(raw, dict):
         logger.warning(
             "LLM output for %s was not a JSON object (got %s); using defaults",
@@ -230,6 +240,8 @@ def parse_llm_json(model_cls: Type[_M], raw, *, context: str = "") -> _M:
     try:
         return model_cls.model_validate(raw)
     except ValidationError as e:
+        if required:
+            raise LLMOutputError(f"The AI answer did not match the expected format ({context or model_cls.__name__}).") from e
         logger.warning(
             "LLM output for %s failed schema validation (%s); using defaults",
             context or model_cls.__name__, e,

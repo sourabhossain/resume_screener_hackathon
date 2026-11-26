@@ -74,6 +74,8 @@ class TestShortlist:
         top = _past(old_job, name='Top Person', email='top@example.com', score=88)
         _past(old_job, name='Rejected', email='r@example.com', score=40)
         _past(old_job, name='Hired', email='h@example.com', recruiter_status='hired')
+        _past(old_job, name='Turned Down', email='td@example.com', recruiter_status='rejected')
+        _past(old_job, name='Pulled Out', email='po@example.com', recruiter_status='withdrawn')
         _past(old_job, name='No Overlap', email='n@example.com', skills=['Accounting'])
         _past(old_job, name='No Text', email='t@example.com', raw_text='')
         _past(old_job, name='Unscreened', email='u@example.com', screening_status='failed')
@@ -108,6 +110,13 @@ class TestShortlist:
     def test_deleted_job_hides_its_candidates(self, new_job, old_job):
         _past(old_job)
         old_job.soft_delete()
+        assert talent_match.shortlist(new_job) == []
+
+    def test_a_person_already_matched_through_another_cv_is_not_suggested_again(self, new_job, old_job, user):
+        third = Job.objects.create(owner=user, title='Django Dev', status='closed', description='x')
+        first = _past(old_job, score=70)
+        TalentMatch.objects.create(job=new_job, resume=first)
+        _past(third, score=95, skills=['Python', 'Django', 'Kafka'])
         assert talent_match.shortlist(new_job) == []
 
     def test_limit_and_known_matches(self, new_job, old_job):
@@ -164,6 +173,58 @@ class TestMatchingTask:
         assert retried == {failed.pk, stuck.pk}
         busy.refresh_from_db()
         assert busy.status == TalentMatch.PROCESSING
+
+    def test_detection_outage_retries_before_creating_rows(self, new_job, old_job):
+        from apps.core.services.ai_screener import JobTypeDetectionError
+        from apps.core.tasks import find_talent_matches_task
+        _past(old_job)
+        with patch(DETECT, side_effect=JobTypeDetectionError('down')), \
+                patch.object(find_talent_matches_task, 'retry', side_effect=RuntimeError('retry')):
+            with pytest.raises(RuntimeError):
+                find_talent_matches_task(new_job.pk)
+        assert not TalentMatch.objects.filter(job=new_job).exists()
+        with patch(DETECT, return_value=('software_engineering', '')), patch(SCREEN, return_value=_result()):
+            find_talent_matches_task.delay(new_job.pk)
+        assert TalentMatch.objects.get(job=new_job).status == TalentMatch.COMPLETED
+
+    def test_queue_outage_marks_matches_failed_not_stuck(self, new_job, old_job):
+        _past(old_job)
+        with patch(DETECT, return_value=('software_engineering', '')), \
+                patch('apps.core.tasks.screen_talent_match_task.delay', side_effect=OSError('broker down')):
+            from apps.core.tasks import find_talent_matches_task
+            find_talent_matches_task.delay(new_job.pk)
+        assert TalentMatch.objects.get(job=new_job).status == TalentMatch.FAILED
+
+    def test_no_candidates_means_no_llm_call(self, new_job):
+        with patch(DETECT) as detect:
+            from apps.core.tasks import find_talent_matches_task
+            find_talent_matches_task.delay(new_job.pk)
+        detect.assert_not_called()
+
+    def test_scoring_does_not_undo_a_dismissal(self, new_job, old_job, user):
+        match = TalentMatch.objects.create(job=new_job, resume=_past(old_job))
+        stale = TalentMatch.objects.get(pk=match.pk)
+        talent_match.set_dismissed(match, user, True)
+        talent_match.record_result(stale, _result())
+        match.refresh_from_db()
+        assert match.dismissed_at is not None and match.status == TalentMatch.COMPLETED
+
+    def test_garbage_score_fails_cleanly(self, new_job, old_job):
+        match = TalentMatch.objects.create(job=new_job, resume=_past(old_job))
+        talent_match.record_result(match, _result(score='n/a'))
+        match.refresh_from_db()
+        assert match.status == TalentMatch.FAILED
+
+    def test_deleted_application_is_not_scored(self, new_job, old_job):
+        earlier = _past(old_job)
+        match = TalentMatch.objects.create(job=new_job, resume=earlier)
+        earlier.soft_delete()
+        with patch(SCREEN) as screen:
+            from apps.core.tasks import screen_talent_match_task
+            screen_talent_match_task.delay(match.pk, 'software_engineering')
+        screen.assert_not_called()
+        match.refresh_from_db()
+        assert match.status == TalentMatch.FAILED
 
     def test_completed_match_is_not_rescored(self, new_job, old_job):
         match = TalentMatch.objects.create(job=new_job, resume=_past(old_job), status=TalentMatch.COMPLETED)
@@ -270,6 +331,14 @@ class TestAddToPipeline:
         new_job.save()
         with pytest.raises(talent_match.TalentMatchError):
             talent_match.add_to_pipeline(match.pk, user)
+
+    def test_refuses_a_deleted_earlier_application(self, new_job, old_job, user):
+        earlier = _past(old_job)
+        match = self._match(new_job, earlier)
+        earlier.soft_delete()
+        with pytest.raises(talent_match.TalentMatchError):
+            talent_match.add_to_pipeline(match.pk, user)
+        assert not Resume.objects.filter(job=new_job).exists()
 
     def test_missing_file_still_adds_the_candidate(self, new_job, old_job, user):
         earlier = _past(old_job)

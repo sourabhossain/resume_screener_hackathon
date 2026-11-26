@@ -11,6 +11,7 @@ _PERSON_TEXT_EXTRA = frozenset(" -.':,()\u200c\u200d")
 _LABEL_TEXT_EXTRA = _PERSON_TEXT_EXTRA | frozenset("&/+#")
 _UNICODE_MARK_CATEGORIES = frozenset({'Mn', 'Mc', 'Me', 'Zs'})
 _PHONE_EXTRA = frozenset("+-() ")
+_APOSTROPHES = str.maketrans({'\u2019': "'", '\u2018': "'", '\u02bc': "'", '\u2032': "'"})
 
 
 def form_errors_to_messages(request, form) -> None:
@@ -51,7 +52,7 @@ def _validate_text(
 ):
     if value is None:
         value = ''
-    value = value.strip()
+    value = value.translate(_APOSTROPHES).strip()
     if not value:
         if required:
             raise forms.ValidationError('This field is required.')
@@ -134,6 +135,7 @@ def clean_phone_text(value, *, required=False):
             raise forms.ValidationError('This field is required.')
         return ''
 
+    value = ''.join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in value)
     digit_count = 0
     for ch in value:
         if ch.isdigit():

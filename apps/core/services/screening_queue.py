@@ -36,6 +36,19 @@ def stale_verification_filter(now=None) -> Q:
              updated_at__lt=cutoff)
 
 
+def screening_backlog(queue='screening'):
+    from config.celery import app
+    try:
+        with app.connection_for_read() as conn:
+            try:
+                return conn.default_channel.queue_declare(queue, passive=True).message_count
+            except conn.channel_errors:
+                return 0
+    except Exception:
+        logger.warning('screening.backlog_unknown', exc_info=True)
+        return None
+
+
 def queue_screening(resume_id) -> bool:
     """Queue one résumé. On a broker failure mark it failed instead of raising.
 

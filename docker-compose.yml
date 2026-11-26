@@ -31,6 +31,7 @@ services:
       retries: 5
 
   web:
+    user: root
     build:
       context: .
       target: app
@@ -64,6 +65,7 @@ services:
       start_period: 40s
 
   celery-screening:
+    user: root
     build:
       context: .
       target: app
@@ -94,6 +96,7 @@ services:
   # Candidate, referee and interviewer emails plus the scheduled sweeps. Kept
   # off the screening queue so a batch of CVs never delays an invitation.
   celery-notifications:
+    user: root
     build:
       context: .
       target: app
@@ -122,6 +125,7 @@ services:
       start_period: 30s
 
   celery-verification:
+    user: root
     build:
       context: .
       target: verification
@@ -150,6 +154,7 @@ services:
       start_period: 30s
 
   celery-beat:
+    user: root
     build:
       context: .
       target: app
