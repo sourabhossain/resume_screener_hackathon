@@ -119,6 +119,41 @@ class TestStaleSweep:
         assert resume.screening_status == expected
 
 
+    def test_a_long_stuck_row_is_released_even_behind_a_backlog(self, sample_job):
+        resume = Resume.objects.create(job=sample_job, candidate_name='Dead worker', screening_status='processing')
+        Resume.objects.filter(pk=resume.pk).update(updated_at=timezone.now() - timedelta(hours=4))
+        with patch('apps.core.services.screening_queue.screening_backlog', return_value=12):
+            from apps.core.tasks import release_stale_screenings
+            release_stale_screenings()
+        resume.refresh_from_db()
+        assert resume.screening_status == 'failed'
+
+
+@pytest.mark.django_db
+class TestApiSourceEcho:
+    def test_a_resume_read_and_written_back_unchanged_is_accepted(self, authenticated_client, sample_job):
+        import json
+        resume = Resume.objects.create(job=sample_job, candidate_name='Echo Back', source='careers')
+        legacy = Resume.objects.create(job=sample_job, candidate_name='Legacy Row', source='')
+        for row in (resume, legacy):
+            body = authenticated_client.get(f'/api/resumes/{row.pk}/').json()
+            payload = {k: body[k] for k in ('job', 'candidate_name', 'email', 'phone', 'source', 'source_detail')}
+            response = authenticated_client.put(f'/api/resumes/{row.pk}/', json.dumps(payload),
+                                                content_type='application/json')
+            assert response.status_code == 200, response.content
+            row.refresh_from_db()
+            assert row.source == payload['source']
+
+    def test_changing_to_an_internal_source_is_refused(self, authenticated_client, sample_job):
+        import json
+        resume = Resume.objects.create(job=sample_job, candidate_name='Echo Back', source='linkedin')
+        response = authenticated_client.patch(f'/api/resumes/{resume.pk}/', json.dumps({'source': 'talent_pool'}),
+                                              content_type='application/json')
+        assert response.status_code == 400
+        resume.refresh_from_db()
+        assert resume.source == 'linkedin'
+
+
 @pytest.mark.django_db
 class TestDeletesCloseCandidateLinks:
     def _open_links(self, job):

@@ -12,7 +12,7 @@ from .models import Job, Resume
 
 class ResumeSerializer(serializers.ModelSerializer):
     """Serializer for Resume with computed display fields."""
-    source = serializers.ChoiceField(choices=sources.RECRUITER_CHOICES, required=False)
+    source = serializers.ChoiceField(choices=sources.CHOICES, required=False, allow_blank=True)
     source_detail = serializers.CharField(max_length=100, required=False, allow_blank=True)
 
     tier_display = serializers.CharField(source='get_tier_display', read_only=True)
@@ -72,7 +72,11 @@ class ResumeSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
-        if 'source' in attrs:
+        if 'source' in attrs and self.instance is not None and attrs['source'] == self.instance.source:
+            attrs['source_detail'] = sources.clean_detail(attrs.get('source_detail', self.instance.source_detail))
+        elif 'source' in attrs:
+            if attrs['source'] not in dict(sources.RECRUITER_CHOICES):
+                raise serializers.ValidationError({'source': ['This source cannot be set through the API.']})
             attrs['source'], attrs['source_detail'] = sources.for_recruiter(
                 attrs['source'], attrs.get('source_detail', ''))
         elif 'source_detail' in attrs:

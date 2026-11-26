@@ -158,15 +158,16 @@ def release_stale_screenings():
     from django.utils import timezone
     from apps.core.models import Resume
     from apps.core.services.screening_queue import (
-        STALE_REASON, screening_backlog, stale_filter, stale_verification_filter)
+        STALE_AFTER, STALE_HARD_AFTER, STALE_REASON, screening_backlog, stale_filter,
+        stale_verification_filter)
 
-    count = 0
+    stale = stale_filter()
     backlog = screening_backlog()
     if backlog:
         logger.info('screening.stale_sweep_deferred backlog=%s', backlog)
-    else:
-        count = Resume.objects.filter(stale_filter()).update(
-            screening_status='failed', reasoning=STALE_REASON, updated_at=timezone.now())
+        stale &= stale_filter(timezone.now() - STALE_HARD_AFTER + STALE_AFTER)
+    count = Resume.objects.filter(stale).update(
+        screening_status='failed', reasoning=STALE_REASON, updated_at=timezone.now())
     if count:
         logger.warning('screening.released_stale count=%s', count)
     # A lost link check would otherwise keep the row polling for ever.

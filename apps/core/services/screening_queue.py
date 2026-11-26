@@ -12,6 +12,8 @@ logger = logging.getLogger(__name__)
 # was dropped, or the worker died mid-run.
 STALE_AFTER = timedelta(minutes=30)
 
+STALE_HARD_AFTER = timedelta(hours=3)
+
 STALE_REASON = ('Screening did not finish: the background worker never picked it up '
                 'or stopped part-way. Re-run screening to try again.')
 QUEUE_REASON = ('Screening could not be started because the background queue was '
