@@ -305,7 +305,9 @@ class TestViews:
         response = authenticated_client.get(url)
         assert response.context['matches'] == [good, running]
         assert response.context['running'] is True
-        assert 'hx-trigger="every 5s"' in response.content.decode()
+        html = response.content.decode()
+        assert 'hx-trigger="every 5s"' in html
+        assert 'hx-disinherit="hx-target hx-select hx-swap hx-push-url"' in html
         assert authenticated_client.get(url, {'view': 'lower'}).context['matches'] == [low]
         assert authenticated_client.get(url, {'view': 'dismissed'}).context['matches'] == [gone]
         assert authenticated_client.get(url, {'view': 'bogus'}).context['view'] == 'suggested'
