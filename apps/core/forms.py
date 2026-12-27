@@ -55,8 +55,6 @@ class FileValidationMixin:
                 raise forms.ValidationError(
                     'This Word file could not be opened. Please save it again or upload it as a PDF.')
 
-        # Last, once the file is known to be a real PDF/DOCX of a sane size:
-        # stream it to clamd. No-op unless CLAMAV_ENABLED (see malware_scan).
         from apps.core.services.malware_scan import scan_upload
         scan_upload(file)
 

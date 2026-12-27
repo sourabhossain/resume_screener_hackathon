@@ -926,8 +926,6 @@ def resume_bulk_create(request, job_slug):
                 skipped.append(f'"{file.name}" - file content does not match {ext.upper()} format')
                 continue
 
-            # Virus scan before the file is stored. No-op unless CLAMAV_ENABLED;
-            # an infected file is skipped like any other rejected upload.
             from apps.core.services.malware_scan import scan_upload
             from django.core.exceptions import ValidationError as _ScanRejected
             try:

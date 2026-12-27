@@ -30,10 +30,8 @@ services:
       timeout: 5s
       retries: 5
 
-  # Scans every upload before it is stored. Reachable only on the compose
-  # network (no published port), so nothing outside can talk to clamd.
-  # First boot downloads the signature database (a few minutes); web starts
-  # without waiting and fails open until clamd is ready.
+  # Scans uploads. Reachable only on the compose network. First boot downloads
+  # signatures (a few minutes); web starts without waiting and fails open.
   clamav:
     image: clamav/clamav:1.4
     restart: unless-stopped

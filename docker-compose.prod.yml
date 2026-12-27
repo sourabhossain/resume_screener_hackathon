@@ -11,7 +11,6 @@ x-app-env: &app-env
   - CELERY_BROKER_URL=redis://127.0.0.1:6390/0
   - CELERY_RESULT_BACKEND=redis://127.0.0.1:6390/0
   - CACHE_URL=redis://127.0.0.1:6390/1
-  # The scanner (only `web` calls it; harmless on the workers).
   - CLAMAV_ENABLED=True
   - CLAMAV_HOST=127.0.0.1
   - CLAMAV_PORT=3310
@@ -37,10 +36,9 @@ services:
       timeout: 5s
       retries: 5
 
-  # Scans every upload before it is stored. The one service not on host
-  # networking: it publishes clamd only on 127.0.0.1:3310, so the host-networked
-  # web process reaches it there while nothing off the box can. First boot
-  # downloads the signature database (a few minutes); web fails open until then.
+  # Scans uploads. The one service not on host networking: publishes clamd only
+  # on 127.0.0.1:3310 for the host-networked web process. First boot downloads
+  # signatures (a few minutes); web fails open until then.
   clamav:
     image: clamav/clamav:1.4
     restart: unless-stopped
