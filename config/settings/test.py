@@ -42,6 +42,11 @@ PASSWORD_HASHERS = [
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 
+# Never reach a real clamd during tests, even when the container env sets
+# CLAMAV_ENABLED (the dev `web` service does). The malware-scan tests turn it
+# back on per-test via the `settings` fixture and stub the network call.
+CLAMAV_ENABLED = False
+
 # Tests log to the console only: the base config writes a dated file under
 # logs/, which a test run would fill with fixture names and example addresses.
 LOGGING = {

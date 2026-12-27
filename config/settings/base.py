@@ -366,6 +366,21 @@ FAMILY_WEIGHTS = {
 }
 
 
+# ── Malware scanning (ClamAV) ──────────────────────────────────────────────
+# Every uploaded CV, certificate and ID scan is streamed to clamd before it is
+# stored (apps/core/services/malware_scan.py). clamd runs as a local service,
+# so documents are scanned without leaving the deployment. Off unless
+# CLAMAV_ENABLED is set; docker-compose ships a clamav service and turns it on.
+CLAMAV_ENABLED = os.environ.get('CLAMAV_ENABLED', 'False').lower() in ('1', 'true', 'yes')
+CLAMAV_HOST = os.environ.get('CLAMAV_HOST', '127.0.0.1')
+CLAMAV_PORT = int(os.environ.get('CLAMAV_PORT', '3310'))
+CLAMAV_TIMEOUT = float(os.environ.get('CLAMAV_TIMEOUT', '30'))
+# Fail-open by default: a clamd outage must not take down the public careers
+# form. An infected verdict always blocks regardless. Set CLAMAV_FAIL_CLOSED to
+# refuse uploads while the scanner is unreachable.
+CLAMAV_FAIL_CLOSED = os.environ.get('CLAMAV_FAIL_CLOSED', 'False').lower() in ('1', 'true', 'yes')
+
+
 # ── Email ────────────────────────────────────────────────────────────────
 # Every candidate, referee and interviewer email. All values come from the
 # environment so no credential is committed. dev.py defaults to the console

@@ -125,6 +125,11 @@ def _validate_upload(upload, formats=None):
         raise forms.ValidationError(
             f'File content does not match {ext.upper()} format. Please upload a valid file.'
         )
+
+    # Stream to clamd once the file is a real document of a sane size. No-op
+    # unless CLAMAV_ENABLED (apps/core/services/malware_scan.py).
+    from apps.core.services.malware_scan import scan_upload
+    scan_upload(upload)
     return upload
 
 
