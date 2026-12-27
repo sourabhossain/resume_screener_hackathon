@@ -374,7 +374,9 @@ FAMILY_WEIGHTS = {
 CLAMAV_ENABLED = os.environ.get('CLAMAV_ENABLED', 'False').lower() in ('1', 'true', 'yes')
 CLAMAV_HOST = os.environ.get('CLAMAV_HOST', '127.0.0.1')
 CLAMAV_PORT = int(os.environ.get('CLAMAV_PORT', '3310'))
-CLAMAV_TIMEOUT = float(os.environ.get('CLAMAV_TIMEOUT', '30'))
+# Kept well under gunicorn's 30s request timeout: a slow/stuck clamd then fails
+# open (or closed) on its own rather than having gunicorn kill the whole request.
+CLAMAV_TIMEOUT = float(os.environ.get('CLAMAV_TIMEOUT', '15'))
 # Fail-open by default: a clamd outage must not take down the public careers
 # form. An infected verdict always blocks regardless. Set CLAMAV_FAIL_CLOSED to
 # refuse uploads while the scanner is unreachable.
