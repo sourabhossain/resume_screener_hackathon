@@ -1224,11 +1224,15 @@ def user_create(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         names_ok = _validate_user_name_fields(request)
+        email = request.POST.get('email', '').strip()
+        if email and User.objects.filter(email__iexact=email).exists():
+            messages.error(request, 'A user with this email address already exists.')
+            names_ok = False
         if form.is_valid() and names_ok:
             user = form.save(commit=False)
             user.is_staff = request.POST.get('is_staff') == 'on'
             user.is_superuser = request.POST.get('is_superuser') == 'on'
-            user.email = request.POST.get('email', '')
+            user.email = email
             user.first_name = clean_person_text(request.POST.get('first_name', ''))
             user.last_name = clean_person_text(request.POST.get('last_name', ''))
             user.save()

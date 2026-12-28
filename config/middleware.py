@@ -32,18 +32,13 @@ class ContentSecurityPolicyMiddleware:
 
     _CSP = (
         "default-src 'self'; "
-        # 'unsafe-eval' is required by AlpineJS v3: it uses the Function()
-        # constructor internally to evaluate x-data/x-show/x-text expressions.
-        # Without it, Alpine silently drops all bindings (blank buttons, empty
-        # dropdowns, wrong visibility states).
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data:; "
-        "connect-src 'self'; "
+        "connect-src 'self' https://challenges.cloudflare.com; "
+        "frame-src https://challenges.cloudflare.com; "
         "object-src 'none'; "
-        # An injected <base> or <form action> cannot redirect links, scripts
-        # or a submitted form (with its CSRF token) to another site.
         "base-uri 'none'; "
         "form-action 'self'; "
         "frame-ancestors 'none';"

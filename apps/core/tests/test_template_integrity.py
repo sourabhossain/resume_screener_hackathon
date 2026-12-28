@@ -68,7 +68,10 @@ def test_pages_load_scripts_only_from_this_site(client, sample_job):
     sources = re.findall(r'<script[^>]+src="([^"]+)"', html)
     assert sources and all(src.startswith("/static/") for src in sources), sources
     script_src = next(d for d in CSP.split(";") if d.strip().startswith("script-src"))
-    assert "https://" not in script_src
+    allowed_external = {"https://challenges.cloudflare.com"}
+    for token in script_src.split():
+        if token.startswith("https://"):
+            assert token in allowed_external, f"unexpected external script source: {token}"
     for src in sources:
         assert pathlib.Path("static", src.split("/static/", 1)[1].split("?")[0]).is_file(), src
 
