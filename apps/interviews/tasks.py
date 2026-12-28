@@ -118,6 +118,32 @@ def send_interview_cancellation(interview_id: int) -> dict:
     return sent
 
 
+@shared_task(name='apps.interviews.tasks.send_evaluator_removal', queue='notifications',
+             soft_time_limit=60, time_limit=90)
+def send_evaluator_removal(interview_id: int, evaluator_id, name: str, email: str, version: int) -> str:
+    """Withdraw the calendar entry of someone taken off a panel; their row is already gone."""
+    from django.contrib.auth.models import User
+    from .models import Interview, InterviewEvaluation
+    from .notifications import evaluator_address, send_evaluator_email
+
+    interview = Interview.all_objects.select_related('resume', 'resume__job').filter(pk=interview_id).first()
+    if interview is None:
+        return 'missing'
+    user = User.objects.filter(pk=evaluator_id).first() if evaluator_id else None
+    if evaluator_id and user is None:
+        return 'no_email'
+    interview.schedule_version = version
+    ev = InterviewEvaluation(interview=interview, evaluator=user, interviewer_name=name, interviewer_email=email)
+    if not evaluator_address(ev):
+        return 'no_email'
+    try:
+        send_evaluator_email(ev, cancelled=True, removed=True)
+    except Exception:
+        logger.exception('interview.evaluator_removal_failed interview=%s evaluator=%s', interview_id, evaluator_id)
+        return 'failed'
+    return 'sent'
+
+
 @shared_task(name='apps.interviews.tasks.send_interview_reschedule', soft_time_limit=120, time_limit=150)
 def send_interview_reschedule(interview_id: int, previous: str) -> dict:
     """Tell everyone already invited the interview's new time and place.

@@ -1,6 +1,6 @@
 {% autoescape off %}Dear {{ evaluator_name }},
 
-{% if cancelled %}The interview below has been cancelled. No evaluation is needed, and your evaluation link no longer works.{% elif previous %}The interview below has been moved to a new time (it was {{ previous }}). Your evaluation link stays the same.{% elif reminder %}A reminder that you are on the interview panel tomorrow.{% else %}You have been added to an interview panel.{% endif %}
+{% if removed %}You have been removed from the panel for the interview below. No evaluation is needed, and your evaluation link no longer works.{% elif cancelled %}The interview below has been cancelled. No evaluation is needed, and your evaluation link no longer works.{% elif previous %}The interview below has been moved to a new time (it was {{ previous }}). Your evaluation link stays the same.{% elif reminder %}A reminder that you are on the interview panel tomorrow.{% else %}You have been added to an interview panel.{% endif %}
 
 Candidate: {{ candidate_name }}
 Position:  {{ job_title }}

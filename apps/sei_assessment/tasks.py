@@ -43,13 +43,12 @@ def send_assessment_invite(invitation_id: int) -> str:
         return 'closed'
 
     otp = issue_fresh_code(invitation)
-    invitation.invited_at = timezone.now()
     invitation.invite_count = (invitation.invite_count or 0) + 1
     invitation.last_error = ''
     invitation.last_error_at = None
     invitation.save(update_fields=[
         *AssessmentInvitation.OTP_FIELDS,
-        'invited_at', 'invite_count', 'last_error', 'last_error_at', 'updated_at',
+        'invite_count', 'last_error', 'last_error_at', 'updated_at',
     ])
 
     try:
@@ -58,9 +57,12 @@ def send_assessment_invite(invitation_id: int) -> str:
         # Swallowed on purpose: raising would only retry-storm the broker. The
         # recruiter sees the reason on the candidate page and can resend.
         AssessmentInvitation.objects.filter(pk=invitation.pk).update(
-            last_error=str(exc)[:500], last_error_at=timezone.now())
+            invited_at=None, last_error=str(exc)[:500], last_error_at=timezone.now())
         logger.exception('sei.failed invitation=%s', invitation.pk)
         return 'failed'
+    # Matched on the token so a link revoked mid-send is not marked as sent.
+    AssessmentInvitation.objects.filter(pk=invitation.pk, token=invitation.token).update(
+        invited_at=timezone.now())
     return 'sent'
 
 

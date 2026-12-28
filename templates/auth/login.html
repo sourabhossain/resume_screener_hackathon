@@ -123,6 +123,9 @@
                     </label>
                 </div>
 
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                <div class="flex justify-center"><div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITEKEY }}"></div></div>
+
                 <button type="submit"
                         :disabled="submitting"
                         :class="{ 'opacity-50 cursor-not-allowed': submitting }"

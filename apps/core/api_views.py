@@ -53,13 +53,15 @@ class JobViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = Job.objects.annotate(
             resume_count=Count('resumes', filter=Q(resumes__is_deleted=False))
-        ).prefetch_related(
-            Prefetch(
-                'resumes',
-                queryset=Resume.objects.filter(is_deleted=False),
-                to_attr='_active_resumes',
-            )
         )
+        if self.action != 'list':
+            queryset = queryset.prefetch_related(
+                Prefetch(
+                    'resumes',
+                    queryset=Resume.objects.filter(is_deleted=False).defer('raw_text'),
+                    to_attr='_active_resumes',
+                )
+            )
         search = self.request.query_params.get('search', None)
         if search:
             queryset = queryset.filter(title__icontains=search)

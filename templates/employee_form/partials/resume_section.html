@@ -7,7 +7,7 @@
 
         <div class="flex items-center gap-2">
             {% if form_obj %}
-            <a href="{% url 'employee_form:detail' uuid=resume.uuid %}"
+            <a href="{% url 'employee_form:detail' uuid=resume.uuid %}" hx-boost="false"
                class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 View responses
             </a>

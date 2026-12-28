@@ -168,33 +168,36 @@ def step(request, uuid, step_key):
         )
         valid = step_form.is_valid()
 
-        # Keep uploads that passed validation even when the section as a whole
-        # did not. A browser cannot repopulate a file input, so otherwise one
-        # mistyped date would make HR re-attach the agency report.
-        for question_key, uploads in step_form.uploads():
-            if step_form.errors.get(question_key):
-                continue
-            # Replacing an answer replaces its documents.
-            verification.files.filter(question_key=question_key).delete()
-            for upload in uploads:
-                HRVerificationFile.objects.create(
-                    verification=verification,
-                    question_key=question_key,
-                    file=upload,
-                    original_name=upload.name[:255],
-                    size_bytes=getattr(upload, 'size', 0) or 0,
-                    uploaded_by=request.user,
+        # Sign-off and other sections are serialised on the row lock, so the
+        # sign-off state is re-read there before anything is written.
+        with transaction.atomic():
+            locked = HRVerification.objects.select_for_update().get(pk=verification.pk)
+            if locked.is_submitted:
+                messages.error(
+                    request, 'This verification was signed off while you were editing, '
+                             'so your changes were not saved.'
                 )
+                return redirect('hr_verification:detail', uuid=uuid)
 
-        if valid:
-            # Re-read under a row lock before merging. `answers` holds every
-            # section, so two HR users saving different sections at the same time
-            # would otherwise each write the copy they loaded and silently drop
-            # the other's work.
-            with transaction.atomic():
-                locked = (HRVerification.objects
-                          .select_for_update()
-                          .get(pk=verification.pk))
+            # Keep uploads that passed validation even when the section as a whole
+            # did not. A browser cannot repopulate a file input, so otherwise one
+            # mistyped date would make HR re-attach the agency report.
+            for question_key, uploads in step_form.uploads():
+                if step_form.errors.get(question_key):
+                    continue
+                # Replacing an answer replaces its documents.
+                verification.files.filter(question_key=question_key).delete()
+                for upload in uploads:
+                    HRVerificationFile.objects.create(
+                        verification=verification,
+                        question_key=question_key,
+                        file=upload,
+                        original_name=upload.name[:255],
+                        size_bytes=getattr(upload, 'size', 0) or 0,
+                        uploaded_by=request.user,
+                    )
+
+            if valid:
                 locked.answers = {
                     **(locked.answers or {}), **step_form.storable_answers()
                 }
@@ -203,6 +206,8 @@ def step(request, uuid, step_key):
                 locked.save()
                 verification.files.filter(
                     question_key__in=step_form.hidden_file_keys()).delete()
+
+        if valid:
             verification = locked
             logger.info(
                 'hr_verification.section_saved verification=%s section=%s by=%s',
@@ -266,37 +271,38 @@ def submit(request, uuid):
     resume = _get_resume(uuid)
     verification = _require_record(resume)
 
-    if verification.is_submitted:
-        messages.info(request, 'This verification is already signed off.')
-        return redirect('hr_verification:detail', uuid=uuid)
+    with transaction.atomic():
+        verification = HRVerification.objects.select_for_update().get(pk=verification.pk)
 
-    if not verification.can_submit:
-        missing = [
-            schema.get_step(key)['title'] for key in schema.STEP_KEYS
-            if not verification.is_step_complete(key)
-        ]
-        messages.error(
-            request,
-            'Save every section before signing off. Still outstanding: '
-            + ', '.join(missing) + '.',
-        )
-        return redirect('hr_verification:step', uuid=uuid,
-                        step_key=verification.next_unfinished_step)
+        if verification.is_submitted:
+            messages.info(request, 'This verification is already signed off.')
+            return redirect('hr_verification:detail', uuid=uuid)
 
-    missing = verification.missing_required()
-    if missing:
-        summary = _missing_summary(missing)
-        listed = '; '.join(f"{item['title']}: {', '.join(item['labels'])}"
-                           for item in summary)
-        messages.error(request, 'Cannot sign off yet. Still required — ' + listed + '.')
-        return redirect('hr_verification:step', uuid=uuid, step_key=missing[0][0])
+        if not verification.can_submit:
+            missing = [
+                schema.get_step(key)['title'] for key in schema.STEP_KEYS
+                if not verification.is_step_complete(key)
+            ]
+            messages.error(
+                request,
+                'Save every section before signing off. Still outstanding: '
+                + ', '.join(missing) + '.',
+            )
+            return redirect('hr_verification:step', uuid=uuid,
+                            step_key=verification.next_unfinished_step)
 
-    verification.submit(user=request.user)
-    # Only the sign-off columns: a bare save() would write back the `answers`
-    # and `completed_steps` this request read earlier, losing a section another
-    # reviewer saved in the meantime.
-    verification.save(update_fields=['is_submitted', 'submitted_at', 'submitted_by',
-                                'updated_at'])
+        missing = verification.missing_required()
+        if missing:
+            summary = _missing_summary(missing)
+            listed = '; '.join(f"{item['title']}: {', '.join(item['labels'])}"
+                               for item in summary)
+            messages.error(request, 'Cannot sign off yet. Still required — ' + listed + '.')
+            return redirect('hr_verification:step', uuid=uuid, step_key=missing[0][0])
+
+        verification.submit(user=request.user)
+        verification.save(update_fields=['is_submitted', 'submitted_at', 'submitted_by',
+                                             'updated_at'])
+
     logger.info(
         'hr_verification.signed_off verification=%s resume=%s by=%s',
         verification.pk, resume.pk, request.user.pk,

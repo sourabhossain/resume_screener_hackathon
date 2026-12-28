@@ -290,13 +290,23 @@ class SEIAssessment(models.Model):
 
     def reset(self):
         """Clear a sitting back to unopened, for a retake. Caller saves."""
+        data = self.integrity if isinstance(self.integrity, dict) else {}
+        history = list(data.get('history') or [])
+        attempt = {k: v for k, v in data.items() if k not in ('history', 'client')}
+        if attempt:
+            history.append({
+                **attempt,
+                'started_at': self.started_at and self.started_at.isoformat(),
+                'submitted_at': self.submitted_at and self.submitted_at.isoformat(),
+                'reset_at': timezone.now().isoformat(),
+            })
         self.answers = {}
         self.started_at = None
         self.deadline_at = None
         self.is_submitted = False
         self.submitted_at = None
         self.auto_submitted = False
-        self.integrity = {}
+        self.integrity = {'history': history} if history else {}
 
     RESET_FIELDS = ('answers', 'started_at', 'deadline_at', 'is_submitted', 'integrity',
                     'submitted_at', 'auto_submitted')

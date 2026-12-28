@@ -4,6 +4,7 @@ from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.db import transaction
+from django.db.models import F
 from django.contrib import messages
 
 from apps.core.views import form_errors_to_messages
@@ -11,6 +12,7 @@ from apps.core.models import Resume
 from .models import Interview, InterviewEvaluation, EVALUATION_CRITERIA, CRITERIA_KEYS, MAX_SCORE
 from .forms import (EvaluationSubmitForm, InterviewCreateForm, InterviewRescheduleForm, StaffEvaluatorForm,
                     staff_evaluators, staff_label)
+from .notifications import evaluator_address
 
 
 def _can_access_interview(user, interview):
@@ -54,16 +56,38 @@ def _panel_of(interview):
                 .values_list('evaluator_id', flat=True))
 
 
+def _mark_unqueued(interview, evaluations, what):
+    error = f'Could not queue the {what} email: the background queue is unavailable.'
+    evaluations.update(invite_error=error)
+    if interview.candidate_notified_at and (interview.resume.email or '').strip():
+        Interview.all_objects.filter(pk=interview.pk).update(candidate_email_error=error)
+
+
 def _queue_cancellation(interview):
-    """Tell the invited panel and candidate, once the change is committed."""
+    """Tell the invited panel and candidate, once the change is committed.
+
+    Returns None when nobody needs telling; 'queued' is settled at commit.
+    """
     invited = (interview.candidate_notified_at is not None
                or interview.evaluations.filter(invited_at__isnull=False, is_submitted=False).exists())
     if not invited:
-        return False
+        return None
     from apps.core.utils import queue_task
     from .tasks import send_interview_cancellation
-    transaction.on_commit(lambda: queue_task(send_interview_cancellation, interview.pk))
-    return True
+    outcome = {'queued': True}
+
+    def send():
+        if not queue_task(send_interview_cancellation, interview.pk):
+            outcome['queued'] = False
+            _mark_unqueued(interview, interview.evaluations.filter(invited_at__isnull=False, is_submitted=False),
+                           'cancellation')
+    transaction.on_commit(send)
+    return outcome
+
+
+def _warn_cancellation_not_sent(request):
+    messages.warning(request, 'The cancellation emails could not be queued, so no one has been told. '
+                              'Please tell the panel and the candidate yourself.')
 
 
 @login_required
@@ -206,11 +230,23 @@ def interview_reschedule(request, pk):
                         ev.token_expires_at = expiry
                     ev.save(update_fields=['reminded_at', 'token_expires_at'])
                 notify = form.cleaned_data.get('notify')
+                queued = True
+
+                def send():
+                    nonlocal queued
+                    if not queue_task(send_interview_reschedule, interview.pk, previous):
+                        queued = False
+                        _mark_unqueued(interview, interview.evaluations.filter(is_submitted=False)
+                                       .exclude(interviewer_email=''), 'reschedule')
                 if notify:
-                    transaction.on_commit(lambda: queue_task(send_interview_reschedule, interview.pk, previous))
-            messages.success(request, 'Interview rescheduled.' + (
-                ' Everyone invited is being emailed the new time and an updated calendar entry.'
-                if notify else ' No one was emailed.'))
+                    transaction.on_commit(send)
+            if not queued:
+                messages.warning(request, 'Interview rescheduled, but the emails could not be queued, so no one '
+                                          'has been told the new time. Please tell them yourself.')
+            else:
+                messages.success(request, 'Interview rescheduled.' + (
+                    ' Everyone invited is being emailed the new time and an updated calendar entry.'
+                    if notify else ' No one was emailed.'))
             return redirect('interviews:detail', pk=pk)
         form_errors_to_messages(request, form)
     return render(request, 'interviews/reschedule.html', {'interview': interview, 'form': form,
@@ -288,8 +324,27 @@ def interview_delete(request, pk):
             told = interview.status == Interview.SCHEDULED and _queue_cancellation(interview)
             interview.soft_delete()
         messages.success(request, 'Interview deleted.' + (
-            ' Everyone who was invited is being told it is cancelled.' if told else ''))
+            ' Everyone who was invited is being told it is cancelled.' if told and told['queued'] else ''))
+        if told and not told['queued']:
+            _warn_cancellation_not_sent(request)
     return redirect('core:resume_detail', uuid=resume_uuid)
+
+
+def _reopen_blocker(interview) -> str:
+    resume = interview.resume
+    if resume.recruiter_status in ('rejected', 'withdrawn'):
+        return (f'The candidate is {resume.get_recruiter_status_display()}, so the interview cannot be '
+                'reopened. Change the status first.')
+    if Interview.objects.filter(resume=resume, phase=interview.phase).exclude(pk=interview.pk).exclude(
+            status=Interview.CANCELLED).exists():
+        return f'{interview.get_phase_display()} already exists for this candidate, so this one cannot be reopened.'
+    return ''
+
+
+def _has_passed(interview) -> bool:
+    if interview.starts_at:
+        return interview.starts_at < timezone.now()
+    return interview.scheduled_date < timezone.localdate()
 
 
 @login_required
@@ -309,17 +364,33 @@ def interview_status(request, pk):
         messages.info(request, f'The interview is already {interview.get_status_display().lower()}.')
     else:
         was = interview.status
+        reopening = target == Interview.SCHEDULED
+        told = None
         with transaction.atomic():
+            if reopening:
+                Resume.objects.select_for_update().filter(pk=interview.resume_id).first()
+                blocker = _reopen_blocker(interview)
+                if blocker:
+                    messages.error(request, blocker)
+                    return redirect('interviews:detail', pk=pk)
+                # Two steps: the cancellation already used schedule_version + 1.
+                interview.schedule_version = (interview.schedule_version or 0) + 2
             interview.status = target
-            interview.save(update_fields=['status'])
-            told = target == Interview.CANCELLED and was == Interview.SCHEDULED and _queue_cancellation(interview)
+            interview.save(update_fields=['status', 'schedule_version'] if reopening else ['status'])
+            if target == Interview.CANCELLED and was == Interview.SCHEDULED:
+                told = _queue_cancellation(interview)
         messages.success(request, {
             Interview.CANCELLED: 'Interview cancelled. Evaluation links that were not used no longer work.'
-                                 + (' Everyone who was invited is being told by email.' if told else ''),
+                                 + (' Everyone who was invited is being told by email.'
+                                    if told and told['queued'] else ''),
             Interview.COMPLETED: 'Interview marked as completed.',
             Interview.SCHEDULED: 'Interview reopened. Use Resend email and Send again to tell the panel '
                                  'and the candidate.',
         }[target])
+        if told and not told['queued']:
+            _warn_cancellation_not_sent(request)
+        if reopening and _has_passed(interview):
+            messages.warning(request, 'The interview time has already passed. Reschedule it before emailing anyone.')
     return redirect('interviews:detail', pk=pk)
 
 
@@ -331,8 +402,33 @@ def evaluation_delete(request, token):
         return redirect('core:dashboard')
     interview_pk = ev.interview_id
     if request.method == 'POST':
-        ev.delete()
-        messages.success(request, 'Evaluation slot removed.')
+        from apps.core.utils import queue_task
+        from .tasks import send_evaluator_removal
+        interview = ev.interview
+        tell = bool(interview.status == Interview.SCHEDULED and ev.invited_at and not ev.is_submitted
+                    and evaluator_address(ev))
+        queued = True
+        if tell:
+            # A staff member is looked up by id, so no name or address goes through the broker.
+            args = (interview.pk, ev.evaluator_id,
+                    '' if ev.evaluator_id else ev.interviewer_name,
+                    '' if ev.evaluator_id else ev.interviewer_email,
+                    interview.schedule_version)
+
+        def send():
+            nonlocal queued
+            queued = queue_task(send_evaluator_removal, *args)
+        with transaction.atomic():
+            ev.delete()
+            if tell:
+                # Past the cancellation's SEQUENCE, so adding them again supersedes it.
+                Interview.objects.filter(pk=interview.pk).update(schedule_version=F('schedule_version') + 2)
+                transaction.on_commit(send)
+            completed = interview.complete_if_all_submitted()
+        messages.success(request, 'Evaluation slot removed.' + (
+            ' Everyone left has submitted, so the interview is marked completed.' if completed else ''))
+        if not queued:
+            messages.warning(request, 'The cancellation email could not be queued. Please tell them yourself.')
     return redirect('interviews:detail', pk=interview_pk)
 
 
@@ -366,9 +462,16 @@ def _closed_by_deletion(ev):
             or ev.interview.resume.job.is_deleted)
 
 
+def _evaluator_has_left(ev):
+    return bool(ev.evaluator_id and not ev.evaluator.is_active)
+
+
 def evaluate(request, token):
     ev = get_object_or_404(InterviewEvaluation.objects.select_related(
-        'interview', 'interview__resume', 'interview__resume__job'), token=token)
+        'evaluator', 'interview', 'interview__resume', 'interview__resume__job'), token=token)
+
+    if _evaluator_has_left(ev):
+        return render(request, 'interviews/cancelled.html', {'ev': ev}, status=410)
 
     # A deleted interview or candidate closes the panel's links with it, with
     # a page that says so rather than a bare "not found".
@@ -447,7 +550,9 @@ def evaluation_cv(request, token):
     import os
     from django.http import FileResponse, Http404
     ev = get_object_or_404(InterviewEvaluation.objects.select_related(
-        'interview', 'interview__resume', 'interview__resume__job'), token=token)
+        'evaluator', 'interview', 'interview__resume', 'interview__resume__job'), token=token)
+    if _evaluator_has_left(ev):
+        return render(request, 'interviews/cancelled.html', {'ev': ev}, status=410)
     resume = ev.interview.resume
     if (_closed_by_deletion(ev) or ev.is_submitted or ev.is_expired
             or ev.interview.status == Interview.CANCELLED or not resume.file):

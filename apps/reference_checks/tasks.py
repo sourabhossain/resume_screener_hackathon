@@ -40,6 +40,9 @@ def send_reference_check_request(check_id: int) -> str:
     if check.resume.is_deleted or check.resume.job.is_deleted:
         logger.info('reference_checks.skipped check=%s (candidate deleted)', check_id)
         return 'deleted'
+    if check.resume.recruiter_status in ('rejected', 'withdrawn'):
+        logger.info('reference_checks.skipped check=%s (candidate out of the process)', check_id)
+        return 'closed'
 
     # HR resending must not throw out someone already part-way through: the
     # old code stops working, but a session verified with it stays verified.

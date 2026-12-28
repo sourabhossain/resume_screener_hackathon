@@ -19,7 +19,7 @@
             </span>
         </div>
 
-        <a href="{% url 'reference_checks:manage' uuid=resume.uuid %}"
+        <a href="{% url 'reference_checks:manage' uuid=resume.uuid %}" hx-boost="false"
            class="{% if hr_verification_can_start %}btn-primary text-white{% else %}border border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800{% endif %} inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition">
             {% if reference_checks.total %}Manage requests{% else %}Set up checks{% endif %}
         </a>

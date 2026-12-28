@@ -8,12 +8,13 @@
 x-app-env: &app-env
   - DJANGO_SETTINGS_MODULE=config.settings.prod
   - DEBUG=False
-  - CELERY_BROKER_URL=redis://127.0.0.1:6390/0
-  - CELERY_RESULT_BACKEND=redis://127.0.0.1:6390/0
-  - CACHE_URL=redis://127.0.0.1:6390/1
+  - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-}@127.0.0.1:6390/0
+  - CELERY_RESULT_BACKEND=redis://:${REDIS_PASSWORD:-}@127.0.0.1:6390/0
+  - CACHE_URL=redis://:${REDIS_PASSWORD:-}@127.0.0.1:6390/1
   - CLAMAV_ENABLED=True
   - CLAMAV_HOST=127.0.0.1
   - CLAMAV_PORT=3310
+  - CLAMAV_FAIL_CLOSED=True
 
 x-logging: &default-logging
   driver: json-file
@@ -27,11 +28,13 @@ services:
     restart: unless-stopped
     logging: *default-logging
     network_mode: host
-    command: redis-server --bind 127.0.0.1 --port 6390
+    command: redis-server --bind 127.0.0.1 --port 6390 --requirepass ${REDIS_PASSWORD:-}
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-p", "6390", "ping"]
+      test: ["CMD-SHELL", "redis-cli -p 6390 -a \"$REDIS_PASSWORD\" --no-auth-warning ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -112,6 +115,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
     network_mode: host
+    stop_grace_period: 120s
     command: celery -A config worker -Q screening --concurrency=8 -n screening@%h -l info
     env_file:
       - .env
@@ -142,6 +146,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
     network_mode: host
+    stop_grace_period: 120s
     command: celery -A config worker -Q notifications --concurrency=4 -n notifications@%h -l info
     env_file:
       - .env
@@ -170,6 +175,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
     network_mode: host
+    stop_grace_period: 120s
     command: celery -A config worker -Q verification --concurrency=2 -n verification@%h -l info
     env_file:
       - .env

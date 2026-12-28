@@ -59,3 +59,5 @@ redis>=5.0
 # Monitoring & Logging
 sentry-sdk>=1.0
 python-json-logger>=2.0
+# CAPTCHA
+django-turnstile>=0.1

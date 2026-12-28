@@ -107,10 +107,16 @@ def ranked_rows(job):
     return rows
 
 
+_ILLEGAL_RE = None
+
 def _put(cell, value):
+    global _ILLEGAL_RE
+    if isinstance(value, str):
+        if _ILLEGAL_RE is None:
+            from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+            _ILLEGAL_RE = ILLEGAL_CHARACTERS_RE
+        value = _ILLEGAL_RE.sub('', value)
     cell.value = value
-    # openpyxl stores any string starting with "=" as a formula; text from a CV
-    # or a sheet must stay text.
     if isinstance(value, str) and value.startswith('='):
         cell.data_type = 's'
 

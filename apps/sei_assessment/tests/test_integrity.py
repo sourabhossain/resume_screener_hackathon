@@ -123,7 +123,11 @@ def test_a_reload_is_on_the_timeline_but_not_a_flag(running):
 def test_a_retake_starts_with_a_clean_record(sitting):
     integrity.record(sitting, [{'type': 'copy'}])
     sitting.reset()
-    assert sitting.integrity == {} and 'integrity' in SEIAssessment.RESET_FIELDS
+    assert list(sitting.integrity) == ['history'] and 'integrity' in SEIAssessment.RESET_FIELDS
+    assert sitting.integrity['history'][0]['counts'] == {'copy': 1}
+    integrity.record(sitting, [{'type': 'cut'}])
+    sitting.reset()
+    assert [a['counts'] for a in sitting.integrity['history']] == [{'copy': 1}, {'cut': 1}]
 
 
 @pytest.mark.django_db

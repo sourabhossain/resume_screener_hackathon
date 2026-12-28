@@ -144,36 +144,43 @@ def step(request, uuid, step_key):
         )
         valid = step_form.is_valid()
 
-        # Keep uploads that passed validation even when the section did not: a
-        # browser cannot repopulate a file input, and a drawn signature would
-        # otherwise have to be drawn again.
-        for question_key, uploads in step_form.uploads():
-            if step_form.errors.get(question_key):
-                continue
-            mapping.files.filter(question_key=question_key).delete()
-            for upload in uploads:
-                CandidateMappingFile.objects.create(
-                    mapping=mapping,
-                    question_key=question_key,
-                    file=upload,
-                    original_name=upload.name[:255],
-                    size_bytes=getattr(upload, 'size', 0) or 0,
-                    uploaded_by=request.user,
+        # Sign-off and other sections are serialised on the row lock, so the
+        # sign-off state is re-read there before anything is written.
+        with transaction.atomic():
+            locked = CandidateMapping.objects.select_for_update().get(pk=mapping.pk)
+            if locked.is_submitted:
+                messages.error(
+                    request, 'This mapping was signed off while you were editing, '
+                             'so your changes were not saved.'
                 )
+                return redirect('candidate_mapping:detail', uuid=uuid)
 
-        if valid:
-            # Re-read under a row lock before merging: `answers` holds every
-            # section, so two assessors saving different sections at once would
-            # otherwise each write the copy they loaded.
-            with transaction.atomic():
-                locked = (CandidateMapping.objects
-                          .select_for_update().get(pk=mapping.pk))
+            # Keep uploads that passed validation even when the section did not: a
+            # browser cannot repopulate a file input, and a drawn signature would
+            # otherwise have to be drawn again.
+            for question_key, uploads in step_form.uploads():
+                if step_form.errors.get(question_key):
+                    continue
+                mapping.files.filter(question_key=question_key).delete()
+                for upload in uploads:
+                    CandidateMappingFile.objects.create(
+                        mapping=mapping,
+                        question_key=question_key,
+                        file=upload,
+                        original_name=upload.name[:255],
+                        size_bytes=getattr(upload, 'size', 0) or 0,
+                        uploaded_by=request.user,
+                    )
+
+            if valid:
                 locked.answers = {
                     **(locked.answers or {}), **step_form.storable_answers()
                 }
                 locked.mark_step_complete(step_key)
                 locked.last_saved_by = request.user
                 locked.save()
+
+        if valid:
             mapping = locked
             logger.info(
                 'candidate_mapping.section_saved mapping=%s section=%s by=%s',
@@ -232,38 +239,39 @@ def submit(request, uuid):
     resume = _get_resume(uuid)
     mapping = _require_record(resume)
 
-    if mapping.is_submitted:
-        messages.info(request, 'This mapping is already signed off.')
-        return redirect('candidate_mapping:detail', uuid=uuid)
+    with transaction.atomic():
+        mapping = CandidateMapping.objects.select_for_update().get(pk=mapping.pk)
 
-    if not mapping.can_submit:
-        missing = [schema.get_step(key)['title'] for key in schema.STEP_KEYS
-                   if not mapping.is_step_complete(key)]
-        messages.error(
-            request,
-            'Save every section before signing off. Still outstanding: '
-            + ', '.join(missing) + '.',
-        )
-        return redirect('candidate_mapping:step', uuid=uuid,
-                        step_key=mapping.next_unfinished_step)
+        if mapping.is_submitted:
+            messages.info(request, 'This mapping is already signed off.')
+            return redirect('candidate_mapping:detail', uuid=uuid)
 
-    missing = mapping.missing_required()
-    if missing:
-        titles = []
-        for step_key, question in missing:
-            title = schema.get_step(step_key)['title']
-            if title not in titles:
-                titles.append(title)
-        messages.error(request, 'Cannot sign off yet. Required answers are still blank in: '
-                                + ', '.join(titles) + '.')
-        return redirect('candidate_mapping:step', uuid=uuid, step_key=missing[0][0])
+        if not mapping.can_submit:
+            missing = [schema.get_step(key)['title'] for key in schema.STEP_KEYS
+                       if not mapping.is_step_complete(key)]
+            messages.error(
+                request,
+                'Save every section before signing off. Still outstanding: '
+                + ', '.join(missing) + '.',
+            )
+            return redirect('candidate_mapping:step', uuid=uuid,
+                            step_key=mapping.next_unfinished_step)
 
-    mapping.submit(user=request.user)
-    # Only the sign-off columns: a bare save() would write back the `answers`
-    # and `completed_steps` this request read earlier, losing a section another
-    # reviewer saved in the meantime.
-    mapping.save(update_fields=['is_submitted', 'submitted_at', 'submitted_by',
-                                'updated_at'])
+        missing = mapping.missing_required()
+        if missing:
+            titles = []
+            for step_key, question in missing:
+                title = schema.get_step(step_key)['title']
+                if title not in titles:
+                    titles.append(title)
+            messages.error(request, 'Cannot sign off yet. Required answers are still blank in: '
+                                    + ', '.join(titles) + '.')
+            return redirect('candidate_mapping:step', uuid=uuid, step_key=missing[0][0])
+
+        mapping.submit(user=request.user)
+        mapping.save(update_fields=['is_submitted', 'submitted_at', 'submitted_by',
+                                    'updated_at'])
+
     logger.info(
         'candidate_mapping.signed_off mapping=%s resume=%s by=%s',
         mapping.pk, resume.pk, request.user.pk,

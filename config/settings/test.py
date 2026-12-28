@@ -45,6 +45,8 @@ CELERY_TASK_EAGER_PROPAGATES = True
 # Never reach a real clamd during tests (the malware-scan tests enable it per-test).
 CLAMAV_ENABLED = False
 
+TURNSTILE_ENABLE = False
+
 # Tests log to the console only: the base config writes a dated file under
 # logs/, which a test run would fill with fixture names and example addresses.
 LOGGING = {

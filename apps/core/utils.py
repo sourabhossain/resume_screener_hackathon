@@ -103,7 +103,9 @@ def revoke_candidate_links(resume) -> int:
     for model, rows in ((EmployeeForm, EmployeeForm.objects.filter(resume=resume, is_submitted=False)),
                         (AssessmentInvitation, AssessmentInvitation.objects.filter(resume=resume))):
         for row in rows:
-            closed += model.objects.filter(pk=row.pk).update(
-                token=_uuid.uuid4(), otp_hash='', otp_verified_at=None)
+            changes = {'token': _uuid.uuid4(), 'otp_hash': '', 'otp_verified_at': None}
+            if not (model is AssessmentInvitation and row.is_complete):
+                changes['invited_at'] = None
+            closed += model.objects.filter(pk=row.pk).update(**changes)
     return closed
 

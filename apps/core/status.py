@@ -156,15 +156,23 @@ def _close_open_steps(resume):
     from apps.sei_assessment.models import AssessmentInvitation
 
     now = timezone.now()
+    today = timezone.localdate()
     notes = []
-    interviews = list(Interview.objects.filter(resume=resume, status=Interview.SCHEDULED))
-    for interview in interviews:
+    all_scheduled = list(Interview.objects.filter(resume=resume, status=Interview.SCHEDULED))
+    future = [iv for iv in all_scheduled if iv.scheduled_date >= today]
+    past = [iv for iv in all_scheduled if iv.scheduled_date < today]
+    for interview in future:
         Interview.objects.filter(pk=interview.pk).update(status=Interview.CANCELLED)
         interview.status = Interview.CANCELLED
         _queue_cancellation(interview)
-    if interviews:
-        notes.append(('info', f'{len(interviews)} scheduled interview{"s" if len(interviews) != 1 else ""} '
+    if past:
+        Interview.objects.filter(pk__in=[iv.pk for iv in past]).update(status=Interview.COMPLETED)
+    if future:
+        notes.append(('info', f'{len(future)} upcoming interview{"s" if len(future) != 1 else ""} '
                               'cancelled; everyone invited is being told.'))
+    if past:
+        notes.append(('info', f'{len(past)} past interview{"s" if len(past) != 1 else ""} '
+                              'marked completed.'))
     closed = 0
     closed += EmployeeForm.objects.filter(resume=resume, is_submitted=False).update(
         token_expires_at=now, otp_verified_at=None)
@@ -173,7 +181,7 @@ def _close_open_steps(resume):
         token_expires_at=now, otp_verified_at=None)
     if closed:
         notes.append(('info', 'Open form, assessment and referee links were closed.'))
-    logger.info('status.closed_open_steps resume=%s interviews=%s links=%s', resume.pk, len(interviews), closed)
+    logger.info('status.closed_open_steps resume=%s interviews=%s links=%s', resume.pk, len(all_scheduled), closed)
     return notes
 
 

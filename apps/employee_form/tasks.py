@@ -46,6 +46,9 @@ def send_employee_form_invite(form_id: int) -> str:
     if form.resume.is_deleted or form.resume.job.is_deleted:
         logger.info('employee_form.invite_skipped form=%s (candidate deleted)', form_id)
         return 'deleted'
+    if form.resume.recruiter_status in ('rejected', 'withdrawn'):
+        logger.info('employee_form.invite_skipped form=%s (candidate out of the process)', form_id)
+        return 'closed'
 
     # HR resending must not throw out someone already part-way through: the
     # old code stops working, but a session verified with it stays verified.
@@ -53,7 +56,6 @@ def send_employee_form_invite(form_id: int) -> str:
     verified_at = form.otp_verified_at
     otp = form.issue_otp()
     form.otp_verified_at = verified_at
-    form.invited_at = timezone.now()
     form.invite_count = (form.invite_count or 0) + 1
     form.last_error = ''
     form.last_error_at = None
@@ -61,7 +63,7 @@ def send_employee_form_invite(form_id: int) -> str:
     # save here would write back the answers loaded above over a submission
     # the candidate made while the code was being hashed.
     fields = ['otp_hash', 'otp_expires_at', 'otp_attempts', 'otp_verified_at',
-              'invited_at', 'invite_count', 'last_error', 'last_error_at', 'updated_at']
+              'invite_count', 'last_error', 'last_error_at', 'updated_at']
     form.updated_at = timezone.now()
     written = EmployeeForm.objects.filter(pk=form.pk, is_submitted=False).update(
         **{name: getattr(form, name) for name in fields})
@@ -75,11 +77,14 @@ def send_employee_form_invite(form_id: int) -> str:
         # Swallowed on purpose: raising here would only retry-storm the broker.
         # The recruiter sees the reason on the candidate page and can resend.
         EmployeeForm.objects.filter(pk=form.pk).update(
-            last_error=str(exc)[:500], last_error_at=timezone.now()
+            invited_at=None, last_error=str(exc)[:500], last_error_at=timezone.now()
         )
         logger.exception('employee_form.invite_failed form=%s', form.pk)
         return 'failed'
 
+    # Matched on the token so a link revoked mid-send is not marked as sent.
+    EmployeeForm.objects.filter(pk=form.pk, token=form.token).update(
+        invited_at=timezone.now())
     logger.info(
         'employee_form.invite_sent form=%s resume=%s attempt=%s',
         form.pk, form.resume_id, form.invite_count,

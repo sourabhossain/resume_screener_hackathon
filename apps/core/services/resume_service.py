@@ -153,7 +153,8 @@ class ResumeService:
         result = screen_resume(resume.raw_text, resume.job.description, resume_id=resume.id, job_type="")
 
         if result.get('error'):
-            raise AIScreeningError(result['error'], stage="screening")
+            raise AIScreeningError(result['error'], stage="screening",
+                                   transient=result.get('error_type') == 'transient')
 
         return result
 
@@ -232,10 +233,17 @@ class ResumeService:
             # from now, when the work starts, not from when the CV was queued.
             resume.screening_status = 'processing'
             resume.save(update_fields=['screening_status', 'updated_at'])
+            original_hash = resume.file_hash
 
             raw_text = cls.extract_text(resume)
             cls._fill_contact_info(resume, raw_text)
             result = cls.run_screening(resume)
+
+            resume.refresh_from_db(fields=['file_hash'])
+            if original_hash and resume.file_hash != original_hash:
+                logger.warning('screening.stale resume=%s (file changed mid-run)', resume.id)
+                return {'success': False, 'error': 'CV changed during screening', 'error_type': 'stale'}
+
             cls.apply_screening_result(resume, result)
 
             # apply_screening_result saves a separately-fetched instance, so this
@@ -272,6 +280,8 @@ class ResumeService:
             return {'success': False, 'error': str(e), 'error_type': 'extraction'}
 
         except AIScreeningError as e:
+            if getattr(e, 'transient', False):
+                raise
             logger.error(f"AI screening failed for resume {resume.id}: {e}")
             cls._mark_failed(resume, f"AI screening error — {e}")
             return {'success': False, 'error': str(e), 'error_type': 'screening'}
@@ -286,6 +296,9 @@ class ResumeService:
             return {'success': False, 'error': str(e), 'error_type': 'job_description'}
 
         except Exception as e:
+            from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
+            if isinstance(e, (APIConnectionError, APITimeoutError, InternalServerError, RateLimitError)):
+                raise
             logger.exception(f"Unexpected error processing resume {resume.id}: {e}")
             cls._mark_failed(resume, f"Unexpected error during screening — {e}")
             return {'success': False, 'error': str(e), 'error_type': 'unknown'}
@@ -295,4 +308,9 @@ class ResumeService:
         """Mark a résumé failed AND persist WHY (shown on the Screening Failed page)."""
         resume.screening_status = 'failed'
         resume.reasoning = reason
-        resume.save(update_fields=['screening_status', 'reasoning'])
+        resume.final_score = None
+        resume.tier = ''
+        resume.recommendation = ''
+        resume.save(update_fields=[
+            'screening_status', 'reasoning', 'final_score', 'tier', 'recommendation',
+        ])

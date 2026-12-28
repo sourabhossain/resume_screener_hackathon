@@ -7,6 +7,7 @@ gets the time and place. Internal notes go to neither. Every email carries an
 import logging
 from datetime import timezone as dt_timezone
 from email.mime.text import MIMEText
+from email.utils import parseaddr
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -36,6 +37,12 @@ def _fold(line: str) -> str:
     return '\r\n '.join(out)
 
 
+def _calendar_address(property_name, name, email) -> str:
+    name = ''.join(ch for ch in name or '' if ch.isprintable() and ch != '"').strip()
+    email = ''.join((email or '').split())
+    return f'{property_name};CN="{name}":mailto:{email}'
+
+
 def calendar_file(interview, *, for_evaluator=None, cancel=False) -> str:
     """One VEVENT for this interview, in UTC, safe for Outlook and Google.
 
@@ -47,11 +54,14 @@ def calendar_file(interview, *, for_evaluator=None, cancel=False) -> str:
     job = interview.resume.job.title
     if for_evaluator is not None:
         summary = f'Interview: {interview.resume.candidate_name.title()} · {job}'
-        description = (f'{interview.get_phase_display()} for {job}.\n'
-                       f'Evaluation form: {evaluation_url(for_evaluator)}')
+        description = f'{interview.get_phase_display()} for {job}.'
+        if not cancel:
+            description += f'\nEvaluation form: {evaluation_url(for_evaluator)}'
+        attendee = (for_evaluator.display_name, evaluator_address(for_evaluator))
     else:
         summary = f'Interview with SSL Wireless · {job}'
         description = f'Your interview for {job} at SSL Wireless.'
+        attendee = (interview.resume.candidate_name.title(), interview.resume.email)
     if interview.location and interview.is_online:
         description += f'\nJoin: {interview.location}'
     lines = [
@@ -65,7 +75,11 @@ def calendar_file(interview, *, for_evaluator=None, cancel=False) -> str:
         f'DTEND:{end.astimezone(dt_timezone.utc).strftime(stamp)}',
         f'SUMMARY:{_ics_text(("Cancelled: " if cancel else "") + summary)}',
         f'DESCRIPTION:{_ics_text(description)}',
+        _calendar_address('ORGANIZER', 'SSL Wireless HR', parseaddr(settings.CAREERS_REPLY_TO)[1]),
     ]
+    # RFC 5546 forbids ATTENDEE under METHOD:PUBLISH, and only the recipient is listed.
+    if cancel and attendee[1]:
+        lines.append(_calendar_address('ATTENDEE', *attendee))
     if interview.location:
         lines.append(f'LOCATION:{_ics_text(interview.location)}')
     lines += ['END:VEVENT', 'END:VCALENDAR']
@@ -127,15 +141,16 @@ def evaluator_address(evaluation):
     return evaluation.interviewer_email
 
 
-def send_evaluator_email(evaluation, *, reminder=False, cancelled=False, previous=None):
+def send_evaluator_email(evaluation, *, reminder=False, cancelled=False, previous=None, removed=False):
     """`previous` is the old start time as text, for a reschedule notice."""
     interview = evaluation.interview
     context = {**_context(interview), 'evaluation': evaluation,
                'evaluator_name': evaluation.display_name, 'evaluation_url': evaluation_url(evaluation),
                'cv_url': cv_url(evaluation) if interview.resume.file else '',
-               'reminder': reminder, 'cancelled': cancelled, 'previous': previous}
+               'reminder': reminder, 'cancelled': cancelled, 'previous': previous, 'removed': removed}
     when = timezone.localtime(interview.starts_at).strftime('%-d %b, %-I:%M %p') if interview.starts_at else ''
-    prefix = ('Cancelled: interview' if cancelled else 'Rescheduled: interview' if previous else
+    prefix = ('Removed from interview panel' if removed else 'Cancelled: interview' if cancelled else
+              'Rescheduled: interview' if previous else
               'Reminder: interview tomorrow' if reminder else 'Interview panel')
     subject = f'{prefix} · {context["candidate_name"]} · {context["job_title"]} · {when}'
     calendar = calendar_file(interview, for_evaluator=evaluation, cancel=cancelled) if interview.starts_at else None

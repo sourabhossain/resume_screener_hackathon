@@ -906,6 +906,7 @@ def resume_bulk_create(request, job_slug):
         MAGIC = {'pdf': b'%PDF', 'docx': b'PK\x03\x04'}
 
         queued = 0
+        broker_down = 0
         skipped = []
 
         for file in files:
@@ -953,11 +954,15 @@ def resume_bulk_create(request, job_slug):
                 screening_status='processing',
             )
             resume.file.save(safe_basename, file, save=True)
-            queue_screening(resume.id)
+            if not queue_screening(resume.id):
+                broker_down += 1
+                continue
             queued += 1
 
         if queued:
             messages.success(request, f'{queued} resume{"s" if queued != 1 else ""} uploaded. AI screening is running in the background.')
+        if broker_down:
+            messages.error(request, f'{broker_down} resume{"s" if broker_down != 1 else ""} saved but could not be queued for screening. Refresh and use "Run AI Screening" to retry.')
         for msg in skipped:
             messages.warning(request, msg)
 
@@ -1106,8 +1111,8 @@ def careers_apply(request, slug):
         form = ResumeForm(request.POST, request.FILES, require_contact=True, require_readable=True)
         if form.is_valid():
             email = form.cleaned_data.get('email', '').strip().lower()
-            # Strip all spaces, dashes, and parentheses so "+880 1711-123456" == "+8801711123456".
             phone = re.sub(r'[\s\-()]+', '', form.cleaned_data.get('phone', ''))
+            phone = re.sub(r'^(?:\+?880)', '0', phone)
             uploaded_file = request.FILES.get('file')
             file_hash = compute_file_hash(uploaded_file) if uploaded_file else ''
 
@@ -1126,21 +1131,26 @@ def careers_apply(request, slug):
                     # Normalize DB values the same way before comparing so formatting differences don't bypass the check.
                     from django.db.models import F, Value as V
                     from django.db.models.functions import Replace
+                    from django.db.models.functions import Substr, Length, Left
+                    stripped = Replace(
+                        Replace(
+                            Replace(
+                                Replace(F('phone'), V(' '), V('')),
+                                V('-'), V(''),
+                            ),
+                            V('('), V(''),
+                        ),
+                        V(')'), V(''),
+                    )
                     existing_phone = (
                         Resume.objects.filter(job=job, is_deleted=False)
-                        .annotate(
-                            phone_normalized=Replace(
-                                Replace(
-                                    Replace(
-                                        Replace(F('phone'), V(' '), V('')),
-                                        V('-'), V(''),
-                                    ),
-                                    V('('), V(''),
-                                ),
-                                V(')'), V(''),
-                            )
+                        .annotate(phone_stripped=stripped)
+                        .filter(
+                            Q(phone_stripped=phone)
+                            | Q(phone_stripped='+880' + phone[1:])
+                            | Q(phone_stripped='880' + phone[1:])
+                            | Q(phone_stripped='0' + phone[1:])
                         )
-                        .filter(phone_normalized=phone)
                         .exists()
                     )
                     if existing_phone:
@@ -1710,15 +1720,28 @@ from django.contrib.auth import views as auth_views  # noqa: E402
 
 
 class ToastLoginView(auth_views.LoginView):
-    """Login form errors surface as toasts (consistent with the rest of the app)."""
 
     template_name = 'auth/login.html'
     redirect_authenticated_user = True
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['TURNSTILE_SITEKEY'] = getattr(settings, 'TURNSTILE_SITEKEY', '')
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        from turnstile.fields import TurnstileField
+        field = TurnstileField()
+        token = request.POST.get('cf-turnstile-response', '')
+        try:
+            field.validate(token)
+        except Exception:
+            messages.error(request, 'Please complete the security check.')
+            return self.render_to_response(self.get_context_data())
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
         response = super().form_valid(form)
-        # Unticked "Remember me": the session ends with the browser. Either way
-        # the server drops it after SESSION_COOKIE_AGE.
         if not self.request.POST.get('remember'):
             self.request.session.set_expiry(0)
         return response

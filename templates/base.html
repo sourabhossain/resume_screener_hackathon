@@ -57,10 +57,28 @@
             }
         });
 
+        document.addEventListener('htmx:beforeSwap', function (evt) {
+            var xhr = evt.detail && evt.detail.xhr;
+            if (xhr && xhr.responseURL && xhr.responseURL.indexOf('/accounts/login') !== -1) {
+                evt.detail.shouldSwap = false;
+                window.location.href = xhr.responseURL;
+            }
+        });
+
         document.addEventListener('htmx:responseError', function (evt) {
-            const elt = evt.detail && evt.detail.elt;
+            var elt = evt.detail && evt.detail.elt;
             if (elt && elt.closest('[data-status-control]') && typeof window.notify === 'function') {
                 window.notify('error', 'Could not update status. Please try again.');
+                return;
+            }
+            if (evt.detail && evt.detail.boosted && evt.detail.pathInfo && evt.detail.pathInfo.requestPath) {
+                window.location.href = evt.detail.pathInfo.requestPath;
+            }
+        });
+
+        document.addEventListener('htmx:sendError', function (evt) {
+            if (evt.detail && evt.detail.boosted && evt.detail.pathInfo && evt.detail.pathInfo.requestPath) {
+                window.location.href = evt.detail.pathInfo.requestPath;
             }
         });
 

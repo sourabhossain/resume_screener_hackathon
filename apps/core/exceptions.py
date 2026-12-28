@@ -20,8 +20,9 @@ class DocumentExtractionError(ResumeScreeningError):
 class AIScreeningError(ResumeScreeningError):
     """Raised when AI screening fails."""
 
-    def __init__(self, message: str, stage: str = None):
+    def __init__(self, message: str, stage: str = None, *, transient: bool = False):
         self.stage = stage
+        self.transient = transient
         super().__init__(message)
 
 

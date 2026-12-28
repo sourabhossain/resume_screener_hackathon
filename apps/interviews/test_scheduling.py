@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest import mock
 
 import pytest
+from django.contrib.messages import get_messages
 from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
@@ -579,3 +580,135 @@ def test_the_page_stops_checking_after_two_minutes(authenticated_client, candida
 
     assert url in authenticated_client.get(url + '?n=39').content.decode()
     assert url not in authenticated_client.get(url + '?n=40').content.decode()
+
+
+# ── reopening, removal, departed evaluators and a broker that is down ─────
+def _status(client, interview, action):
+    return client.post(reverse('interviews:status', kwargs={'pk': interview.pk}), {'action': action}, follow=True)
+
+
+def _sequence(email):
+    return int(_calendar(email)[1].split('SEQUENCE:')[1].split()[0])
+
+
+def _unfolded(email):
+    return _calendar(email)[1].replace('\r\n ', '')
+
+
+@pytest.mark.django_db
+def test_an_invitation_sent_after_reopening_supersedes_the_cancellation(authenticated_client, candidate, staff):
+    _schedule(authenticated_client, candidate, staff[:1])
+    interview = Interview.objects.get()
+    mail.outbox.clear()
+    _status(authenticated_client, interview, 'cancel')
+    cancelled = _sequence(_to('nadia@example.com')[0])
+    mail.outbox.clear()
+
+    _status(authenticated_client, interview, 'reopen')
+    authenticated_client.post(reverse('interviews:candidate_resend', kwargs={'pk': interview.pk}))
+
+    assert _sequence(_to('nadia@example.com')[0]) > cancelled
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('blocker', ['rejected', 'withdrawn', 'same_round'])
+def test_reopening_is_refused(authenticated_client, candidate, staff, blocker):
+    _schedule(authenticated_client, candidate, staff[:1])
+    interview = Interview.objects.get()
+    _status(authenticated_client, interview, 'cancel')
+    if blocker == 'same_round':
+        _schedule(authenticated_client, candidate, staff[:1])
+    else:
+        candidate.recruiter_status = blocker
+        candidate.save(update_fields=['recruiter_status'])
+
+    _status(authenticated_client, interview, 'reopen')
+
+    interview.refresh_from_db()
+    assert interview.status == Interview.CANCELLED and interview.schedule_version == 0
+
+
+@pytest.mark.django_db
+def test_reopening_a_past_interview_warns(authenticated_client, candidate):
+    interview = Interview.objects.create(resume=candidate, status=Interview.CANCELLED,
+                                         scheduled_date=timezone.localdate() - timedelta(days=2))
+
+    response = _status(authenticated_client, interview, 'reopen')
+
+    interview.refresh_from_db()
+    assert interview.status == Interview.SCHEDULED
+    assert 'already passed' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_a_departed_evaluators_links_stop_working(authenticated_client, candidate, staff, client):
+    _with_cv(candidate)
+    _schedule(authenticated_client, candidate, staff[:1])
+    ev = InterviewEvaluation.objects.get()
+    staff[0].is_active = False
+    staff[0].save()
+
+    for name in ('interviews:evaluate', 'interviews:evaluation_cv'):
+        assert client.get(reverse(name, kwargs={'token': ev.token})).status_code == 410
+
+
+@pytest.mark.django_db
+def test_removing_an_evaluator_tells_them_and_completes_the_interview(authenticated_client, candidate, staff):
+    _schedule(authenticated_client, candidate, staff[:2])
+    InterviewEvaluation.objects.filter(evaluator=staff[0]).update(is_submitted=True)
+    ev = InterviewEvaluation.objects.get(evaluator=staff[1])
+    mail.outbox.clear()
+
+    authenticated_client.post(reverse('interviews:evaluation_delete', kwargs={'token': ev.token}))
+
+    assert [m.to for m in mail.outbox] == [['panel1@sslwireless.com']]
+    assert mail.outbox[0].subject.startswith('Removed from interview panel')
+    assert 'removed from the panel' in mail.outbox[0].body
+    assert _calendar(mail.outbox[0])[2].get_param('method') == 'CANCEL'
+    assert _sequence(mail.outbox[0]) == 1
+    interview = Interview.objects.get()
+    assert interview.status == Interview.COMPLETED and interview.schedule_version == 2
+
+
+@pytest.mark.django_db
+def test_the_calendar_file_names_the_organizer_and_only_the_recipient(authenticated_client, candidate, staff):
+    _schedule(authenticated_client, candidate, staff[:2])
+    interview = Interview.objects.get()
+    organizer = 'ORGANIZER;CN="SSL Wireless HR":mailto:jobs@sslwireless.com'
+    invite = _unfolded(_to('nadia@example.com')[0])
+    assert organizer in invite and 'ATTENDEE' not in invite
+    mail.outbox.clear()
+
+    _status(authenticated_client, interview, 'cancel')
+
+    cancellation = _unfolded(_to('panel0@sslwireless.com')[0])
+    assert organizer in cancellation
+    assert 'ATTENDEE;CN="Panel0 Member":mailto:panel0@sslwireless.com' in cancellation
+    assert 'nadia@example.com' not in cancellation and 'panel1@' not in cancellation
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('how', ['cancel', 'delete', 'reschedule', 'remove'])
+def test_an_email_that_cannot_be_queued_is_reported(authenticated_client, candidate, staff, how):
+    _schedule(authenticated_client, candidate, staff[:1])
+    interview = Interview.objects.get()
+    ev = InterviewEvaluation.objects.get()
+
+    with mock.patch('apps.core.utils.queue_task', return_value=False):
+        if how == 'reschedule':
+            response = _reschedule(authenticated_client, interview)
+        elif how == 'remove':
+            response = authenticated_client.post(
+                reverse('interviews:evaluation_delete', kwargs={'token': ev.token}))
+        elif how == 'delete':
+            response = authenticated_client.post(reverse('interviews:delete', kwargs={'pk': interview.pk}))
+        else:
+            response = authenticated_client.post(
+                reverse('interviews:status', kwargs={'pk': interview.pk}), {'action': 'cancel'})
+
+    shown = [str(m) for m in get_messages(response.wsgi_request)]
+    assert any('could not be queued' in m for m in shown)
+    if how != 'remove':
+        interview = Interview.all_objects.get(pk=interview.pk)
+        ev.refresh_from_db()
+        assert 'Could not queue' in interview.candidate_email_error and 'Could not queue' in ev.invite_error

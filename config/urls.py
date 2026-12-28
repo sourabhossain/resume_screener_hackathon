@@ -44,16 +44,19 @@ def _auth_cache_required(view_fn):
     return wrapper
 
 
-# Throttle login: two layers (per-username + per-IP); fail closed if cache unreachable.
+import unicodedata
+def _normalized_username(group, request):
+    raw = request.POST.get('username', '')
+    return unicodedata.normalize('NFKC', raw).strip().casefold()
+
 _login_view = ToastLoginView.as_view()
-_login_view = ratelimit(key='post:username', rate='5/m', method='POST', block=True)(_login_view)
+_login_view = ratelimit(key=_normalized_username, rate='5/m', method='POST', block=True)(_login_view)
 _login_view = ratelimit(key='ip', rate='10/m', method='POST', block=True)(_login_view)
 _login_view = _auth_cache_required(_login_view)
 
-# The admin has its own login form; without this it takes unlimited guesses.
 admin.site.login = _auth_cache_required(
     ratelimit(key='ip', rate='10/m', method='POST', block=True)(
-        ratelimit(key='post:username', rate='5/m', method='POST', block=True)(admin.site.login)))
+        ratelimit(key=_normalized_username, rate='5/m', method='POST', block=True)(admin.site.login)))
 
 urlpatterns = [
     path('admin/', admin.site.urls),

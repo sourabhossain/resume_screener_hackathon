@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     # Third-party apps
     'rest_framework',
     'drf_spectacular',
+    'turnstile',
     
     # Local apps
     'apps.core',
@@ -375,6 +376,9 @@ CLAMAV_PORT = int(os.environ.get('CLAMAV_PORT', '3310'))
 CLAMAV_TIMEOUT = float(os.environ.get('CLAMAV_TIMEOUT', '15'))
 CLAMAV_FAIL_CLOSED = os.environ.get('CLAMAV_FAIL_CLOSED', 'False').lower() in ('1', 'true', 'yes')
 
+# ── Cloudflare Turnstile (CAPTCHA) ────────────────────────────────────────
+TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY', '1x00000000000000000000AA')
+TURNSTILE_SECRET = os.environ.get('TURNSTILE_SECRET', '1x0000000000000000000000000000000AA')
 
 # ── Email ────────────────────────────────────────────────────────────────
 # Every candidate, referee and interviewer email. All values come from the

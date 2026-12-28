@@ -15,12 +15,12 @@
 
         <div class="flex items-center gap-2">
             {% if hr_verification %}
-            <a href="{% url 'hr_verification:detail' uuid=resume.uuid %}"
+            <a href="{% url 'hr_verification:detail' uuid=resume.uuid %}" hx-boost="false"
                class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 View record
             </a>
             {% if not hr_verification.is_submitted %}
-            <a href="{% url 'hr_verification:step' uuid=resume.uuid step_key=hr_verification.next_unfinished_step %}"
+            <a href="{% url 'hr_verification:step' uuid=resume.uuid step_key=hr_verification.next_unfinished_step %}" hx-boost="false"
                class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white">
                 Continue
             </a>
