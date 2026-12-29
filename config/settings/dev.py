@@ -19,9 +19,10 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '*').split(',') if h.strip()]
 
 # Django 4+ validates POST origins; without this, admin/login can return 403 on localhost/Docker.
+_app_port = os.environ.get('APP_PORT', '8000')
 CSRF_TRUSTED_ORIGINS = [
-    'http://localhost:8000',
-    'http://127.0.0.1:8000',
+    f'http://localhost:{_app_port}',
+    f'http://127.0.0.1:{_app_port}',
     'http://localhost',
     'http://127.0.0.1',
 ]

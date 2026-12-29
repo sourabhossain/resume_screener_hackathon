@@ -44,6 +44,8 @@ app.conf.task_default_queue = 'screening'
 # Each worker pulls one task at a time instead of greedily hoarding the upload
 # spike, so work spreads evenly across worker threads/replicas.
 app.conf.worker_prefetch_multiplier = 1
+app.conf.task_acks_late = True
+app.conf.task_reject_on_worker_lost = True
 
 # Load task modules from all registered Django apps.
 app.autodiscover_tasks()

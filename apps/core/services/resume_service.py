@@ -296,8 +296,8 @@ class ResumeService:
             return {'success': False, 'error': str(e), 'error_type': 'job_description'}
 
         except Exception as e:
-            from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
-            if isinstance(e, (APIConnectionError, APITimeoutError, InternalServerError, RateLimitError)):
+            from apps.core.services.llm_client import _is_transient_error
+            if _is_transient_error(e):
                 raise
             logger.exception(f"Unexpected error processing resume {resume.id}: {e}")
             cls._mark_failed(resume, f"Unexpected error during screening — {e}")

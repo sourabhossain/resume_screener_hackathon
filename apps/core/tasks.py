@@ -195,17 +195,24 @@ def close_expired_jobs():
     """
     from django.utils import timezone
     from apps.core.models import Job
+    from apps.core.status import close_open_steps_for_job
 
     today = timezone.localdate()
-    count = Job.objects.filter(
+    expired = list(Job.objects.filter(
         status='active',
         closing_date__isnull=False,
         closing_date__lt=today,
-    ).update(status='closed', updated_at=timezone.now())
+    ))
+    now = timezone.now()
+    for job in expired:
+        job.status = 'closed'
+        job.updated_at = now
+        job.save(update_fields=['status', 'updated_at'])
+        close_open_steps_for_job(job)
 
-    if count:
-        logger.info("Auto-closed %d expired job(s) past their closing date", count)
-    return {'closed': count}
+    if expired:
+        logger.info("Auto-closed %d expired job(s) past their closing date", len(expired))
+    return {'closed': len(expired)}
 
 
 @shared_task(soft_time_limit=120, time_limit=150)
