@@ -12,10 +12,8 @@ SECRET_KEY = 'test-key-insecure-but-fine-for-tests'
 MEDIA_ROOT = tempfile.mkdtemp(prefix='screener-test-media-')
 
 # Avoid LLMClient "API key not configured" noise when .env omits the key; tests mock API calls.
-if not OPENAI_API_KEY:
-    OPENAI_API_KEY = 'sk-test-dummy-invalid-for-real-calls'
 if not LLM_API_KEY:
-    LLM_API_KEY = OPENAI_API_KEY
+    LLM_API_KEY = 'sk-test-dummy-invalid-for-real-calls'
 
 DATABASES = {
     'default': {

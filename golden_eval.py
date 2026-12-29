@@ -10,7 +10,7 @@ Usage:
     python golden_eval.py --runs 3        # also assert determinism across N runs
     python golden_eval.py --out path.txt  # where to write the detailed CASE dump
 
-Requires OPENAI_API_KEY (real model calls). Exit codes:
+Requires LLM_API_KEY (real model calls). Exit codes:
     0 = all traps defended (and deterministic, if --runs > 1)
     1 = at least one trap breached or non-deterministic output
     2 = cannot run (LLM not configured)
@@ -153,7 +153,7 @@ def main():
     args = ap.parse_args()
 
     if getattr(llm_client, "_llm", None) is None:
-        print("CANNOT RUN: LLM not configured (set OPENAI_API_KEY).", file=sys.stderr)
+        print("CANNOT RUN: LLM not configured (set LLM_API_KEY).", file=sys.stderr)
         return 2
 
     report, board = [], {

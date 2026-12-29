@@ -168,7 +168,7 @@ Interview percentage itself = `sum(criteria scores 1–5) / MAX_SCORE × 100`
 
 ## 9. Regenerating / verifying
 
-- Adversarial golden run: `export OPENAI_API_KEY=sk-XXXXXXXXXXXXXXXXXXXXXXXXXXXX
+- Adversarial golden run: `export LLM_API_KEY=[LLM_API_KEY]
 python golden_eval.py --runs 3
 echo "exit code: $?"` → writes `golden_cases.txt`
   (fabrication / injection / PII / date traps).

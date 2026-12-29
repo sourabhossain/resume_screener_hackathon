@@ -321,7 +321,6 @@ LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'openai')
 LLM_API_KEY = os.environ.get('LLM_API_KEY', '')
 LLM_MODEL = os.environ.get('LLM_MODEL', '')
 LLM_BASE_URL = os.environ.get('LLM_BASE_URL', '')
-OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 OPENAI_MODEL = 'gpt-5-nano-2025-08-07'
 
 

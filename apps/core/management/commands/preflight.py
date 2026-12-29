@@ -9,6 +9,8 @@ worker just means invitations are accepted and never sent.
 
 Exits non-zero when something is wrong, so it can gate a deploy.
 """
+import os
+
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
@@ -131,13 +133,17 @@ class Command(BaseCommand):
 
     def _check_openai(self, good, bad):
         provider = getattr(settings, 'LLM_PROVIDER', 'openai')
-        api_key = getattr(settings, 'LLM_API_KEY', '') or getattr(settings, 'OPENAI_API_KEY', '')
+        api_key = getattr(settings, 'LLM_API_KEY', '')
         model = getattr(settings, 'LLM_MODEL', '') or getattr(settings, 'OPENAI_MODEL', '')
         if api_key:
             good.append(f'LLM configured: provider={provider}, model={model}')
+        elif os.environ.get('OPENAI_API_KEY'):
+            bad.append(
+                'OPENAI_API_KEY is set but no longer read — rename it to LLM_API_KEY in .env. '
+                'Until then CV screening and AI job-description drafting are both off.')
         else:
             bad.append(
-                'LLM API key is empty (LLM_API_KEY / OPENAI_API_KEY) — '
+                'LLM API key is empty (LLM_API_KEY) — '
                 'CV screening and AI job-description drafting are both off.')
 
     def _check_workers(self, good, bad):

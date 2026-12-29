@@ -45,10 +45,7 @@ class LLMClient:
             return
 
         provider = getattr(settings, 'LLM_PROVIDER', 'openai')
-        api_key = (
-            getattr(settings, 'LLM_API_KEY', '')
-            or getattr(settings, 'OPENAI_API_KEY', '')
-        )
+        api_key = getattr(settings, 'LLM_API_KEY', '')
         model = (
             getattr(settings, 'LLM_MODEL', '')
             or getattr(settings, 'OPENAI_MODEL', 'gpt-5-nano-2025-08-07')
@@ -56,7 +53,7 @@ class LLMClient:
         base_url = getattr(settings, 'LLM_BASE_URL', '')
 
         if not api_key:
-            logger.warning("LLM API key not configured (LLM_API_KEY / OPENAI_API_KEY)")
+            logger.warning("LLM API key not configured (LLM_API_KEY)")
             return
 
         if provider == 'anthropic':
@@ -132,7 +129,7 @@ class LLMClient:
                     fast: bool = False) -> Dict[str, Any]:
         llm = self._llm_json_minimal if fast else self._llm_json
         if not llm:
-            raise RuntimeError("LLM not initialized. Check LLM_API_KEY / OPENAI_API_KEY.")
+            raise RuntimeError("LLM not initialized. Check LLM_API_KEY.")
 
         effective_system = self._json_system_prompt(system_prompt)
         cache_key = self._get_cache_key(f"{'min:' if fast else ''}{effective_system}:{prompt}")
@@ -160,7 +157,7 @@ class LLMClient:
     def invoke_text(self, prompt: str, system_prompt: str = "You are a helpful assistant.",
                     use_cache: bool = True) -> str:
         if not self._llm:
-            raise RuntimeError("LLM not initialized. Check LLM_API_KEY / OPENAI_API_KEY.")
+            raise RuntimeError("LLM not initialized. Check LLM_API_KEY.")
 
         cache_key = self._get_cache_key(f"text:{system_prompt}:{prompt}")
         if use_cache:

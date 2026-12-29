@@ -14,7 +14,7 @@ Upload jobs and resumes, and screen candidates with AI. Runs with Docker.
 git clone git@github.com:sourabhossain/resume_screener_hackathon.git
 cd resume_screener_hackathon
 
-# 2. Create your .env (then set OPENAI_API_KEY in it)
+# 2. Create your .env (then set LLM_API_KEY in it)
 cp .env.example .env
 
 # 3. Start everything
