@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Candidate Portal · SSL Wireless Careers{% endblock %}
+
+{% block topbar %}
+<div class="flex justify-end px-4 pt-4 sm:px-6 lg:px-8">
+    <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode); applyThemeColor(darkMode)"
+            :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+            class="rounded-lg border border-zinc-200/80 bg-white/70 p-2.5 backdrop-blur transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/55 dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
+            title="Toggle Dark Mode">
+        <svg x-show="darkMode" class="h-5 w-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        </svg>
+        <svg x-show="!darkMode" class="h-5 w-5 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+        </svg>
+    </button>
+</div>
+{% endblock topbar %}
+
+{% block content %}
+{% url 'core:careers' as brand_home_url %}
+<div class="flex min-h-[68vh] items-center justify-center py-4">
+    <div class="animate-fade-in grid w-full max-w-5xl overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-[0_28px_90px_-30px_rgba(15,23,42,0.35)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_28px_90px_-30px_rgba(0,0,0,0.8)] lg:grid-cols-2">
+
+        <div class="relative hidden overflow-hidden border-r border-zinc-200/70 bg-zinc-50 p-10 dark:border-zinc-800 dark:bg-zinc-950/40 lg:flex lg:flex-col lg:justify-between">
+            <div class="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand-blue/10 blur-3xl dark:bg-brand-blue/20" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-brand-red/5 blur-3xl dark:bg-brand-red/10" aria-hidden="true"></div>
+
+            <div class="relative">
+                {% include 'partials/brand_logo.html' with href=brand_home_url variant='nav' show_product=True show_product_tagline=True %}
+            </div>
+
+            <div class="relative mt-12">
+                <h2 class="text-2xl font-semibold leading-snug tracking-tight text-zinc-900 dark:text-white">
+                    Track your applications in real time.
+                </h2>
+                <p class="mt-3 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                    View your application status, complete pending tasks, and stay informed throughout every step of the hiring process.
+                </p>
+                <ul class="mt-8 space-y-4">
+                    <li class="flex items-start gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <span class="text-sm text-zinc-600 dark:text-zinc-300">See where you are in the hiring pipeline</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <span class="text-sm text-zinc-600 dark:text-zinc-300">Complete assessments and forms from one place</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <span class="text-sm text-zinc-600 dark:text-zinc-300">Secure email-based login — no password needed</span>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="relative mt-12 text-xs text-zinc-400 dark:text-zinc-500">© {% now "Y" %} SSL Wireless. All rights reserved.</p>
+        </div>
+
+        <div class="min-w-0 p-8 sm:p-10 lg:p-12">
+            <div class="mb-8 flex justify-center lg:hidden">
+                {% include 'partials/brand_logo.html' with href=brand_home_url variant='hero' show_product=True show_product_tagline=True %}
+            </div>
+
+            <div class="mb-8">
+                <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">Candidate Portal</h1>
+                <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">Enter your email to view your applications.</p>
+            </div>
+
+            {% if error %}
+            <div class="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400" role="alert">
+                <svg class="mt-0.5 h-5 w-5 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="post" hx-boost="false" class="space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
+                {% csrf_token %}
+
+                <div>
+                    <label for="id_email" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                        Email Address
+                    </label>
+                    <div class="relative">
+                        <input type="email" name="email" id="id_email" value="{{ email }}"
+                               autofocus autocomplete="email" spellcheck="false" required
+                               class="form-input pl-11" placeholder="you@example.com">
+                        <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        :disabled="submitting"
+                        :class="{ 'opacity-50 cursor-not-allowed': submitting }"
+                        class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-50">
+                    <svg x-show="submitting" style="display:none" class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <template x-if="!submitting">
+                        <span class="flex items-center gap-2">
+                            <span>Send Verification Code</span>
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </span>
+                    </template>
+                    <span x-show="submitting" style="display:none">Sending code...</span>
+                </button>
+            </form>
+
+            <div class="mt-8 flex items-center gap-4 text-sm text-zinc-500 dark:text-zinc-500">
+                <a href="{% url 'core:careers' %}" class="inline-flex items-center gap-1.5 font-medium text-brand-blue hover:underline dark:text-brand-blue-light">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Browse open positions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'apps.candidate_mapping',
     'apps.reference_checks',
     'apps.sei_assessment',
+    'apps.candidate_portal',
 ]
 
 MIDDLEWARE = [
