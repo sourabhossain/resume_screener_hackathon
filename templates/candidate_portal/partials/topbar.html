@@ -9,20 +9,54 @@
         {% include 'partials/brand_logo.html' with href="" variant='nav' show_product=True %}
         {% endif %}
     </div>
-    <div class="flex items-center gap-3" x-data="{ menuOpen: false }">
-        <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode); applyThemeColor(darkMode)"
-                :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
-                class="rounded-lg border border-zinc-200/80 bg-white/70 p-2 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900">
-            <svg x-show="darkMode" class="h-5 w-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-            </svg>
-            <svg x-show="!darkMode" class="h-5 w-5 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-            </svg>
-        </button>
+    <div class="flex items-center gap-2" x-data="{ menuOpen: false, notiOpen: false }">
+        {% if total_pending is not None and total_pending > 0 %}
+        <div class="relative">
+            <button @click="notiOpen = !notiOpen; menuOpen = false"
+                    class="relative rounded-lg border border-zinc-200/80 bg-white/70 p-2 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900">
+                <svg class="h-5 w-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white" style="font-size: 10px; line-height: 1">{{ total_pending }}</span>
+            </button>
+            <div x-show="notiOpen" @click.outside="notiOpen = false"
+                 x-transition:enter="transition ease-out duration-150"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-100"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-95"
+                 style="display:none"
+                 class="absolute right-0 z-50 mt-2 w-72 origin-top-right overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
+                <div class="border-b border-zinc-100 px-4 py-3 dark:border-zinc-700">
+                    <p class="text-sm font-bold text-zinc-900 dark:text-white">Pending Actions</p>
+                </div>
+                <div class="max-h-64 overflow-y-auto p-2">
+                    {% for app in applications %}
+                    {% for action in app.pending_actions %}
+                    <a href="{% url 'candidate_portal:application_detail' uuid=app.resume.uuid %}"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-700/50">
+                        <span class="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-medium text-zinc-900 dark:text-white">{{ action.label }}</p>
+                            <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ app.resume.job.title }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="relative">
+            <button class="rounded-lg border border-zinc-200/80 bg-white/70 p-2 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900" disabled>
+                <svg class="h-5 w-5 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </button>
+        </div>
+        {% endif %}
 
         <div class="relative">
-            <button @click="menuOpen = !menuOpen"
+            <button @click="menuOpen = !menuOpen; notiOpen = false"
                     class="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/70 px-3 py-2 text-sm font-medium text-zinc-700 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:bg-zinc-900">
                 <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-brand-red text-xs font-bold text-white">
                     {{ profile.name|first|upper }}
@@ -53,6 +87,14 @@
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                     My Profile
                 </a>
+                <div class="border-t border-zinc-100 dark:border-zinc-700">
+                    <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode); applyThemeColor(darkMode)"
+                            class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700/50">
+                        <svg x-show="!darkMode" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <svg x-show="darkMode" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <span x-text="darkMode ? 'Light Mode' : 'Dark Mode'"></span>
+                    </button>
+                </div>
                 <div class="border-t border-zinc-100 dark:border-zinc-700">
                     <a href="{% url 'candidate_portal:logout' %}"
                        class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30">

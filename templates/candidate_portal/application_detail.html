@@ -140,7 +140,7 @@
 
                         {% if task.url and task.status == 'action' %}
                         <div class="mt-3">
-                            <a href="{{ task.url }}" class="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm">
+                            <a href="{{ task.url }}" class="btn-brand inline-flex items-center gap-2 px-4 py-2 text-sm">
                                 {% if task.progress and task.progress > 0 %}Continue{% else %}Start{% endif %}
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </a>

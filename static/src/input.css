@@ -323,6 +323,49 @@
         box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #818CF8,
                     inset 0 1px 0 rgba(255,255,255,.5);
     }
+    .btn-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: #ffffff;
+        background: linear-gradient(180deg, #6366F1 0%, #4F46E5 100%);
+        border-radius: 0.75rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.15),
+                    0 1px 2px rgba(79,70,229,.12),
+                    0 4px 16px -6px rgba(79,70,229,.35);
+        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-brand:hover {
+        background: linear-gradient(180deg, #4F46E5 0%, #3730A3 100%);
+        transform: translateY(-1px);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.15),
+                    0 2px 4px rgba(79,70,229,.15),
+                    0 8px 28px -8px rgba(79,70,229,.4);
+    }
+    .btn-brand:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4F46E5,
+                    inset 0 1px 0 rgba(255,255,255,.15);
+    }
+    .btn-brand:active {
+        transform: translateY(0);
+        box-shadow: inset 0 2px 4px rgba(79,70,229,.25);
+    }
+    .dark .btn-brand {
+        background: linear-gradient(180deg, #818CF8 0%, #6366F1 100%);
+        color: #ffffff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.12),
+                    0 1px 2px rgba(0,0,0,.2),
+                    0 4px 16px -6px rgba(99,102,241,.4);
+    }
+    .dark .btn-brand:hover {
+        background: linear-gradient(180deg, #6366F1 0%, #4F46E5 100%);
+    }
+    .dark .btn-brand:focus-visible {
+        box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #818CF8,
+                    inset 0 1px 0 rgba(255,255,255,.12);
+    }
     .form-input {
         width: 100%;
         padding: 0.75rem 1rem;

@@ -229,6 +229,14 @@ def _build_pending_actions(resume):
     return [t for t in tasks if t.get('status') == 'action']
 
 
+def _get_pending_count(email):
+    resumes = Resume.objects.filter(email__iexact=email, is_deleted=False)
+    total = 0
+    for r in resumes:
+        total += len(_build_pending_actions(r))
+    return total
+
+
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def login_view(request):
     ps = _get_session(request)
@@ -371,6 +379,7 @@ def profile_view(request):
         'email': request.portal_session.email,
         'error': error,
         'success': success,
+        'total_pending': _get_pending_count(request.portal_session.email),
     })
 
 
@@ -447,6 +456,7 @@ def apply_view(request, slug):
     if job.closing_date and tz.localdate() > job.closing_date:
         return render(request, 'candidate_portal/apply.html', {
             'job': job, 'closed': True, 'profile': profile, 'email': ps.email,
+            'total_pending': _get_pending_count(ps.email),
         })
 
     already_applied = Resume.objects.filter(
@@ -455,6 +465,7 @@ def apply_view(request, slug):
     if already_applied:
         return render(request, 'candidate_portal/apply.html', {
             'job': job, 'already_applied': True, 'profile': profile, 'email': ps.email,
+            'total_pending': _get_pending_count(ps.email),
         })
 
     error = ''
@@ -508,6 +519,7 @@ def apply_view(request, slug):
         'profile': profile,
         'email': ps.email,
         'error': error,
+        'total_pending': _get_pending_count(ps.email),
     })
 
 
@@ -536,6 +548,7 @@ def application_detail_view(request, uuid):
         'is_terminal': resume.recruiter_status in ('hired', 'rejected', 'withdrawn'),
         'profile': profile,
         'email': ps.email,
+        'total_pending': _get_pending_count(ps.email),
     })
 
 
