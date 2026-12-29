@@ -148,7 +148,9 @@ def _build_tasks(resume):
     if hasattr(resume, 'assessment_invitation'):
         inv = resume.assessment_invitation
         sittings = inv.ordered_sittings()
-        if inv.is_complete:
+        if not sittings:
+            pass
+        elif inv.is_complete:
             tasks.append({
                 'type': 'assessment', 'label': 'Candidate Assessment',
                 'status': 'completed', 'status_label': 'Completed',
@@ -550,7 +552,7 @@ def assessment_entry_view(request, uuid):
     if inv is None:
         return redirect('candidate_portal:application_detail', uuid=uuid)
 
-    if inv.is_complete or inv.is_expired:
+    if inv.is_complete or inv.is_expired or not inv.ordered_sittings():
         return redirect('candidate_portal:application_detail', uuid=uuid)
 
     if not inv.otp_verified_at:
