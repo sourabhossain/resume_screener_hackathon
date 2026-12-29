@@ -180,13 +180,13 @@
             
 
             <div class="mt-10 flex flex-col-reverse gap-3 border-t border-zinc-100 pt-8 dark:border-zinc-800 sm:flex-row sm:flex-wrap sm:justify-end">
-                <a href="{% url 'core:job_detail' job.slug %}" class="flex w-full justify-center rounded-lg border border-zinc-200 px-6 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:w-auto">
+                <a href="{% url 'core:job_detail' job.slug %}" class="flex w-full justify-center rounded-xl border border-zinc-200 px-6 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:w-auto">
                     Cancel
                 </a>
                 <button type="submit" 
                         :disabled="submitting"
                         :class="{ 'opacity-50 cursor-not-allowed': submitting }"
-                        class="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-8 py-3 text-sm font-semibold text-white sm:w-auto">
+                        class="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3 text-sm font-semibold text-white sm:w-auto">
                     <svg x-show="submitting" style="display:none" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>

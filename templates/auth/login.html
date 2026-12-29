@@ -61,7 +61,7 @@
                 </ul>
             </div>
 
-            <p class="relative mt-12 text-xs text-zinc-400 dark:text-zinc-500">© 2026 SSL Wireless. All rights reserved.</p>
+            <p class="relative mt-12 text-xs text-zinc-400 dark:text-zinc-500">© {% now "Y" %} SSL Wireless. All rights reserved.</p>
         </div>
 
         <div class="min-w-0 p-8 sm:p-10 lg:p-12">
@@ -129,7 +129,7 @@
                 <button type="submit"
                         :disabled="submitting"
                         :class="{ 'opacity-50 cursor-not-allowed': submitting }"
-                        class="btn-primary flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-50">
+                        class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-50">
                     <svg x-show="submitting" style="display:none" class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>

@@ -211,13 +211,13 @@
             
 
             <div class="mt-10 flex justify-end gap-3 border-t border-zinc-100 pt-8 dark:border-zinc-800">
-                <a href="{% url 'core:resume_detail' resume.uuid %}" class="rounded-lg border border-zinc-200 px-6 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                <a href="{% url 'core:resume_detail' resume.uuid %}" class="rounded-xl border border-zinc-200 px-6 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
                     Cancel
                 </a>
                 <button type="submit"
                         :disabled="submitting"
                         :class="{ 'opacity-50 cursor-not-allowed': submitting }"
-                        class="btn-primary flex items-center gap-2 rounded-lg px-8 py-3 text-sm font-semibold text-white">
+                        class="btn-primary flex items-center gap-2 rounded-xl px-8 py-3 text-sm font-semibold text-white">
                     <svg x-show="submitting" style="display:none" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
