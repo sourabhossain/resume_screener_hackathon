@@ -654,14 +654,13 @@ class TestLoginRatelimitFailsafe:
         assert response.status_code == 200
 
     def test_careers_apply_fails_open_when_cache_unreachable(self, client, sample_job, monkeypatch):
-        """careers_apply GET succeeds (fail-open) even when is_available() returns False.
-        _auth_cache_required is not applied to non-auth endpoints."""
+        """careers_apply GET redirects to portal even when cache is unavailable."""
         from django.core.cache import caches
         monkeypatch.setattr(caches['default'], 'is_available', lambda: False, raising=False)
         response = client.get(
             reverse('core:careers_apply', kwargs={'slug': sample_job.slug})
         )
-        assert response.status_code == 200
+        assert response.status_code == 302
 
 
 @pytest.mark.django_db

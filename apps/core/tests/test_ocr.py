@@ -81,28 +81,17 @@ def test_the_text_check_tells_pictures_from_text():
     assert DocumentExtractor.has_text_layer(_upload(b'%PDF-1.4 broken'), 'pdf') is True
 
 
-def _apply(client, job, data):
+def _apply_recruiter(client, job, data):
     with patch('apps.core.tasks.screen_resume_task.delay'):
-        return client.post(reverse('core:careers_apply', kwargs={'slug': job.slug}), {
-            'candidate_name': 'Jane Candidate', 'email': 'jane@example.com', 'phone': '+8801711000000',
-            'file': _upload(data)})
+        return client.post(reverse('core:resume_create', kwargs={'job_slug': job.slug}), {
+            'candidate_name': 'Jane Candidate', 'file': _upload(data)})
 
 
 @pytest.mark.django_db
-def test_a_candidate_who_uploads_a_picture_is_asked_for_a_text_pdf(client, sample_job):
-    response = _apply(client, sample_job, _image_only_pdf())
-
-    assert response.status_code == 200
-    assert 'could not read any text in this file' in response.content.decode()
-    assert not Resume.objects.filter(email='jane@example.com').exists()
-
-
-@pytest.mark.django_db
-def test_a_candidate_with_a_text_pdf_applies_as_before(client, sample_job):
-    response = _apply(client, sample_job, _text_pdf())
-
+def test_a_text_pdf_is_accepted(authenticated_client, sample_job):
+    response = _apply_recruiter(authenticated_client, sample_job, _text_pdf())
     assert response.status_code == 302
-    assert Resume.objects.filter(email='jane@example.com').exists()
+    assert Resume.objects.filter(candidate_name='Jane Candidate').exists()
 
 
 @pytest.mark.django_db
@@ -143,11 +132,11 @@ def test_running_out_of_time_during_ocr_stops_the_task(tmp_path):
 
 
 @pytest.mark.django_db
-def test_the_checked_file_is_stored_whole(client, sample_job):
+def test_the_checked_file_is_stored_whole(authenticated_client, sample_job):
     data = _text_pdf()
-    _apply(client, sample_job, data)
+    _apply_recruiter(authenticated_client, sample_job, data)
 
-    stored = Resume.objects.get(email='jane@example.com').file
+    stored = Resume.objects.get(candidate_name='Jane Candidate').file
     stored.open('rb')
     try:
         assert stored.read() == data

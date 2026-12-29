@@ -6,6 +6,7 @@ import uuid
 
 from django import forms
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.template.loader import render_to_string
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -1073,25 +1074,15 @@ def careers_list(request):
 # And across every job: each application costs a screening call to the AI.
 @ratelimit(key=lambda group, request: f"apply-any:{client_ip(request)}", rate='120/h', method='POST', block=True)
 def careers_apply(request, slug):
-    """Public job detail + resume submission form. Only open jobs accept applications.
-
-    Closed jobs stay reachable and render read-only: candidates keep these links
-    from job boards and emails long after the deadline, and a hard 404 there
-    looks like a broken site rather than a closed role. Drafts stay hidden.
-    """
+    """Redirect candidates to the portal to apply. Closed jobs show read-only."""
     job = get_object_or_404(Job, slug=slug, status__in=('active', 'closed'))
 
     from django.utils import timezone as tz
-    # Open only while the job is active AND on/before its deadline. The date
-    # check matters because close_expired_jobs only flips status once a day.
     applications_open = job.status == 'active' and (
         not job.closing_date or tz.localdate() <= job.closing_date
     )
 
     if not applications_open:
-        # Turn the dead end into a recovery path: surface the roles a candidate
-        # can still apply to instead of making them navigate back and re-scan.
-        # Same open-test as above so this never links to another closed job.
         other_jobs = list(
             Job.objects.filter(status='active')
             .filter(Q(closing_date__isnull=True) | Q(closing_date__gte=tz.localdate()))
@@ -1104,94 +1095,8 @@ def careers_apply(request, slug):
             'other_jobs': other_jobs,
         })
 
-    tracked = sources.as_params(sources.from_query(request) or sources.remembered(request))
-
-    if request.method == 'POST':
-        # require_contact: applicants must give an email so recruiters can reply.
-        form = ResumeForm(request.POST, request.FILES, require_contact=True, require_readable=True)
-        if form.is_valid():
-            email = form.cleaned_data.get('email', '').strip().lower()
-            phone = re.sub(r'[\s\-()]+', '', form.cleaned_data.get('phone', ''))
-            phone = re.sub(r'^(?:\+?880)', '0', phone)
-            uploaded_file = request.FILES.get('file')
-            file_hash = compute_file_hash(uploaded_file) if uploaded_file else ''
-
-            # The checks and the insert hold a lock on the job: a double-clicked
-            # Submit would otherwise pass the checks twice and create two
-            # candidates, two screenings and two thank-you emails.
-            from django.db import transaction
-            with transaction.atomic():
-                Job.objects.select_for_update().filter(pk=job.pk).first()
-                # Block duplicate submissions: same email, phone, or file already on record for this job.
-                if email and Resume.objects.filter(job=job, email__iexact=email, is_deleted=False).exists():
-                    messages.error(request, 'An application with this email address already exists for this position.')
-                    return render(request, 'careers/apply.html', {'job': job, 'form': form, 'applications_open': True})
-
-                if phone:
-                    # Normalize DB values the same way before comparing so formatting differences don't bypass the check.
-                    from django.db.models import F, Value as V
-                    from django.db.models.functions import Replace
-                    from django.db.models.functions import Substr, Length, Left
-                    stripped = Replace(
-                        Replace(
-                            Replace(
-                                Replace(F('phone'), V(' '), V('')),
-                                V('-'), V(''),
-                            ),
-                            V('('), V(''),
-                        ),
-                        V(')'), V(''),
-                    )
-                    existing_phone = (
-                        Resume.objects.filter(job=job, is_deleted=False)
-                        .annotate(phone_stripped=stripped)
-                        .filter(
-                            Q(phone_stripped=phone)
-                            | Q(phone_stripped='+880' + phone[1:])
-                            | Q(phone_stripped='880' + phone[1:])
-                            | Q(phone_stripped='0' + phone[1:])
-                        )
-                        .exists()
-                    )
-                    if existing_phone:
-                        messages.error(request, 'An application with this phone number already exists for this position.')
-                        return render(request, 'careers/apply.html', {'job': job, 'form': form, 'applications_open': True})
-
-                if file_hash and Resume.objects.filter(job=job, file_hash=file_hash, is_deleted=False).exists():
-                    messages.error(request, 'This resume has already been submitted for this position.')
-                    return render(request, 'careers/apply.html', {'job': job, 'form': form, 'applications_open': True})
-
-                resume = form.save(commit=False)
-                resume.job = job
-                resume.file_hash = file_hash
-                resume.source, resume.source_detail = sources.for_application(request)
-                resume.screening_status = 'processing'
-                resume.save()
-
-            from apps.core.services.screening_queue import queue_screening
-            queue_screening(resume.id)
-
-            # After the commit, so the worker finds the row. A broker outage
-            # loses only the courtesy email, never the application.
-            from apps.core.tasks import send_application_received_email
-            from apps.core.utils import queue_task
-            transaction.on_commit(lambda: queue_task(send_application_received_email, resume.pk))
-
-            return redirect('core:careers_thanks', slug=job.slug)
-        else:
-            form_errors_to_messages(request, form)
-    else:
-        form = ResumeForm(require_contact=True)
-
-    response = render(request, 'careers/apply.html', {
-        'job': job,
-        'form': form,
-        'applications_open': True,
-        'tracked_source': tracked,
-    })
-    if request.method == 'GET':
-        sources.remember(response, sources.from_query(request))
-    return response
+    portal_apply_url = reverse('candidate_portal:apply', kwargs={'slug': slug})
+    return redirect(f"{reverse('candidate_portal:login')}?next={portal_apply_url}")
 
 
 def careers_thanks(request, slug):

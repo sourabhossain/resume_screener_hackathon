@@ -46,10 +46,13 @@ def _status(client, resume, value):
 
 
 def _apply(job, email='nadia@example.com'):
-    from apps.core.tests.test_careers import _post_apply
-    response = _post_apply(Client(), job, {'email': email, 'candidate_name': 'Nadia Islam'})
-    assert response.status_code == 302
-    resume = Resume.objects.get(email=email)
+    from apps.core.tasks import send_application_received_email
+    resume = Resume.objects.create(
+        job=job, candidate_name='Nadia Islam', email=email,
+        phone='+8801711000000', source='careers', source_detail='candidate_portal',
+        screening_status='processing',
+    )
+    send_application_received_email(resume.pk)
     Resume.objects.filter(pk=resume.pk).update(screening_status='completed', verification_status='completed',
                                                final_score=82, raw_text='cv text')
     resume.refresh_from_db()

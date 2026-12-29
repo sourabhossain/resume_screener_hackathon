@@ -20,11 +20,12 @@ def _pdf(name='cv.pdf', body=PDF):
 
 # ── screening that never comes back ──────────────────────────────────────
 @pytest.mark.django_db
-def test_a_broker_outage_marks_the_application_failed_not_a_server_error(client, sample_job):
+def test_a_broker_outage_marks_the_application_failed_not_a_server_error(authenticated_client, sample_job):
     with mock.patch('apps.core.tasks.screen_resume_task.delay', side_effect=ConnectionError('redis down')):
-        response = client.post(reverse('core:careers_apply', kwargs={'slug': sample_job.slug}), {
-            'candidate_name': 'Rafiq Ahmed', 'email': 'rafiq@example.com',
-            'phone': '+8801711000000', 'file': _pdf()})
+        response = authenticated_client.post(
+            reverse('core:resume_create', kwargs={'job_slug': sample_job.slug}),
+            {'candidate_name': 'Rafiq Ahmed', 'email': 'rafiq@example.com',
+             'phone': '+8801711000000', 'file': _pdf()})
 
     resume = Resume.objects.get(email='rafiq@example.com')
     assert response.status_code == 302

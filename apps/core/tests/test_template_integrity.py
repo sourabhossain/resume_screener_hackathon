@@ -33,7 +33,7 @@ def _balance(html, tag):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("state", ["open", "closed", "expired"])
+@pytest.mark.parametrize("state", ["closed", "expired"])
 def test_apply_page_html_is_balanced(client, sample_job, state):
     if state == "closed":
         sample_job.status = "closed"
@@ -52,6 +52,15 @@ def test_apply_page_html_is_balanced(client, sample_job, state):
 
 
 @pytest.mark.django_db
+def test_active_apply_page_redirects_to_portal(client, sample_job):
+    resp = client.get(
+        reverse("core:careers_apply", kwargs={"slug": sample_job.slug})
+    )
+    assert resp.status_code == 302
+    assert "/portal/" in resp["Location"]
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("path,kind", [("/404/", "404")])
 def test_error_page_html_is_balanced(client, path, kind):
     html = client.get(path).content.decode()
@@ -64,6 +73,8 @@ def test_error_page_html_is_balanced(client, path, kind):
 def test_pages_load_scripts_only_from_this_site(client, sample_job):
     """htmx, Alpine and SweetAlert2 drive every form: a third-party CDN that is
     slow or down would leave candidates with pages that cannot be submitted."""
+    sample_job.status = "closed"
+    sample_job.save()
     html = client.get(reverse("core:careers_apply", kwargs={"slug": sample_job.slug})).content.decode()
     sources = re.findall(r'<script[^>]+src="([^"]+)"', html)
     assert sources and all(src.startswith("/static/") for src in sources), sources
@@ -156,15 +167,13 @@ def test_404_shows_dashboard_cta_only_to_authenticated_users(client, user):
 @pytest.mark.django_db
 def test_location_chip_is_not_duplicated_when_it_equals_location_type(client):
     """A job with location_type=remote and location='Remote' must not show two
-    identical chips on either the listing or the job page."""
+    identical chips on the listing page."""
     job = Job.objects.create(
         title="Remote Role", status="active",
         location_type="remote", location="Remote",
     )
-    for path in [reverse("core:careers"),
-                 reverse("core:careers_apply", kwargs={"slug": job.slug})]:
-        html = client.get(path).content.decode()
-        assert html.count(">Remote<") == 1, f"{path}: duplicated location chip"
+    html = client.get(reverse("core:careers")).content.decode()
+    assert html.count(">Remote<") == 1, "duplicated location chip"
 
 
 @pytest.mark.django_db
@@ -173,7 +182,5 @@ def test_distinct_location_still_shown(client):
         title="Dhaka Role", status="active",
         location_type="hybrid", location="Dhaka, Bangladesh",
     )
-    html = client.get(
-        reverse("core:careers_apply", kwargs={"slug": job.slug})
-    ).content.decode()
+    html = client.get(reverse("core:careers")).content.decode()
     assert "Hybrid" in html and "Dhaka, Bangladesh" in html

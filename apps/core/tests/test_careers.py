@@ -74,12 +74,12 @@ class TestCareersList:
 
 @pytest.mark.django_db
 class TestCareersApplyGet:
-    def test_active_job_renders_form(self, client, sample_job):
+    def test_active_job_redirects_to_portal(self, client, sample_job):
         resp = client.get(
             reverse("core:careers_apply", kwargs={"slug": sample_job.slug})
         )
-        assert resp.status_code == 200
-        assert "form" in resp.context
+        assert resp.status_code == 302
+        assert "/portal/" in resp["Location"]
 
     def test_closed_job_renders_read_only_instead_of_404(self, client, sample_job):
         """Shared links outlive the deadline — a closed job must not dead-end on a 404."""
@@ -139,104 +139,10 @@ class TestCareersApplyGet:
 
 @pytest.mark.django_db
 class TestCareersApplyPost:
-    def test_valid_submission_creates_resume_and_redirects(self, client, sample_job):
+    def test_post_to_active_job_redirects_to_portal(self, client, sample_job):
         resp = _post_apply(client, sample_job)
         assert resp.status_code == 302
-        assert Resume.objects.filter(
-            job=sample_job, candidate_name="Ali Hassan"
-        ).exists()
-
-    def test_valid_submission_queues_screening(self, client, sample_job):
-        with patch("apps.core.tasks.screen_resume_task.delay") as mock_delay:
-            url = reverse("core:careers_apply", kwargs={"slug": sample_job.slug})
-            client.post(url, {
-                "candidate_name": "Ali Hassan",
-                "email": "ali@example.com",
-                "phone": "+8801711000000",
-                "file": _fake_pdf(),
-            })
-        mock_delay.assert_called_once()
-
-    def test_valid_submission_redirects_to_thanks(self, client, sample_job):
-        resp = _post_apply(client, sample_job)
-        assert reverse("core:careers_thanks", kwargs={"slug": sample_job.slug}) in resp["Location"]
-
-    def test_resume_set_to_processing_status(self, client, sample_job):
-        _post_apply(client, sample_job)
-        resume = Resume.objects.get(job=sample_job, candidate_name="Ali Hassan")
-        assert resume.screening_status == "processing"
-
-
-@pytest.mark.django_db
-class TestCareersApplyDuplicates:
-    def test_duplicate_email_rejected(self, client, sample_job):
-        Resume.objects.create(
-            job=sample_job,
-            candidate_name="Existing",
-            email="ali@example.com",
-            screening_status="completed",
-        )
-        resp = _post_apply(client, sample_job)
-        # Should re-render the form, not redirect
-        assert resp.status_code == 200
-        assert Resume.objects.filter(job=sample_job, email="ali@example.com").count() == 1
-
-    def test_duplicate_email_case_insensitive(self, client, sample_job):
-        Resume.objects.create(
-            job=sample_job,
-            candidate_name="Existing",
-            email="ALI@EXAMPLE.COM",
-        )
-        resp = _post_apply(client, sample_job, extra={"email": "ali@example.com"})
-        assert resp.status_code == 200
-
-    def test_duplicate_phone_rejected(self, client, sample_job):
-        Resume.objects.create(
-            job=sample_job,
-            candidate_name="Existing",
-            email="other@example.com",
-            phone="+8801711000000",
-        )
-        resp = _post_apply(client, sample_job)
-        assert resp.status_code == 200
-        assert Resume.objects.filter(job=sample_job, phone="+8801711000000").count() == 1
-
-    def test_duplicate_phone_ignores_formatting(self, client, sample_job):
-        """Phone +880 1711-000 000 and +8801711000000 are the same."""
-        Resume.objects.create(
-            job=sample_job,
-            candidate_name="Existing",
-            email="other@example.com",
-            phone="+880 1711-000 000",
-        )
-        resp = _post_apply(client, sample_job, extra={"email": "new@example.com"})
-        assert resp.status_code == 200
-
-    def test_duplicate_file_hash_rejected(self, client, sample_job):
-        from apps.core.utils import compute_file_hash
-        pdf_bytes = b"%PDF-1.4 fake content for test"
-        file_hash = compute_file_hash(io.BytesIO(pdf_bytes))
-        Resume.objects.create(
-            job=sample_job,
-            candidate_name="Existing",
-            email="other@example.com",
-            file_hash=file_hash,
-        )
-        resp = _post_apply(client, sample_job, extra={"email": "new@example.com"})
-        assert resp.status_code == 200
-
-    def test_same_email_different_job_allowed(self, client, sample_job, user):
-        """Duplicate check is per-job — same email on a different job is fine."""
-        other_job = Job.objects.create(
-            owner=user, title="Other Job", status="active"
-        )
-        Resume.objects.create(
-            job=other_job,
-            candidate_name="Existing",
-            email="ali@example.com",
-        )
-        resp = _post_apply(client, sample_job)
-        assert resp.status_code == 302
+        assert "/portal/" in resp["Location"]
 
 
 @pytest.mark.django_db
@@ -263,50 +169,14 @@ class TestCareersApplyExpired:
         # The job title stays on the page so the candidate knows which role closed.
         assert sample_job.title in body
 
-    def test_future_closing_date_allows_submission(self, client, sample_job):
+    def test_future_closing_date_redirects_to_portal(self, client, sample_job):
         sample_job.closing_date = date.today() + timedelta(days=7)
         sample_job.save()
-        resp = _post_apply(client, sample_job)
+        resp = client.get(
+            reverse("core:careers_apply", kwargs={"slug": sample_job.slug})
+        )
         assert resp.status_code == 302
-        assert Resume.objects.filter(job=sample_job).count() == 1
-
-
-@pytest.mark.django_db
-class TestCareersApplyContactValidation:
-    def test_missing_email_blocked(self, client, sample_job):
-        resp = _post_apply(client, sample_job, extra={"email": ""})
-        assert resp.status_code == 200
-        assert Resume.objects.filter(job=sample_job).count() == 0
-
-    def test_missing_phone_blocked(self, client, sample_job):
-        resp = _post_apply(client, sample_job, extra={"phone": ""})
-        assert resp.status_code == 200
-        assert Resume.objects.filter(job=sample_job).count() == 0
-
-
-@pytest.mark.django_db
-class TestCareersApplyResubmission:
-    """A form error re-renders the page as the answer to the POST. Refreshing it --
-    or a phone restoring the tab -- re-sent the form with the CV attached, and once
-    the CV had changed on the device Chrome showed ERR_UPLOAD_FILE_CHANGED instead
-    of the page. The error page rewrites its history entry into a plain GET."""
-
-    REWRITE = "history.replaceState(history.state, '', location.href)"
-
-    def test_error_page_after_an_upload_rewrites_history(self, client, sample_job):
-        resp = _post_apply(client, sample_job, extra={"email": ""})
-        assert resp.status_code == 200
-        assert self.REWRITE in resp.content.decode()
-
-    def test_error_page_without_an_upload_leaves_history_alone(self, client, sample_job):
-        url = reverse("core:careers_apply", kwargs={"slug": sample_job.slug})
-        resp = client.post(url, {"candidate_name": "Ali Hassan", "email": "ali@example.com"})
-        assert resp.status_code == 200
-        assert self.REWRITE not in resp.content.decode()
-
-    def test_form_page_leaves_history_alone(self, client, sample_job):
-        resp = client.get(reverse("core:careers_apply", kwargs={"slug": sample_job.slug}))
-        assert self.REWRITE not in resp.content.decode()
+        assert "/portal/" in resp["Location"]
 
 
 @pytest.mark.django_db

@@ -58,3 +58,21 @@ class PortalSession(models.Model):
 
     def __str__(self):
         return f'PortalSession({self.email})'
+
+
+class CandidateProfile(models.Model):
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=255, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'candidate_profile'
+
+    def __str__(self):
+        return self.name or self.email
+
+    @property
+    def is_complete(self) -> bool:
+        return bool(self.name)

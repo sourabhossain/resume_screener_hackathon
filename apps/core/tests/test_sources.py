@@ -54,55 +54,15 @@ def test_choice_keys_fit_the_column():
 
 @pytest.mark.django_db
 class TestCareersSource:
-    def test_query_param_is_recorded(self, client, sample_job):
-        assert _apply(client, sample_job, '?src=linkedin').status_code == 302
-        assert Resume.objects.get(job=sample_job).source == 'linkedin'
+    def test_active_job_redirects_to_portal(self, client, sample_job):
+        resp = _apply(client, sample_job)
+        assert resp.status_code == 302
+        assert '/portal/' in resp['Location']
 
-    def test_no_param_is_the_careers_page(self, client, sample_job):
-        _apply(client, sample_job)
-        assert Resume.objects.get(job=sample_job).source == 'careers'
-
-    def test_referral_keeps_the_referrer(self, client, sample_job):
-        _apply(client, sample_job, '?src=referral&ref=EMP-7')
-        resume = Resume.objects.get(job=sample_job)
-        assert (resume.source, resume.source_detail) == ('referral', 'EMP-7')
-        assert resume.source_label == 'Referral · EMP-7'
-
-    def test_unknown_value_is_other_with_the_raw_value(self, client, sample_job):
-        _apply(client, sample_job, '?utm_source=newsletter')
-        resume = Resume.objects.get(job=sample_job)
-        assert (resume.source, resume.source_detail) == ('other', 'newsletter')
-
-    def test_public_link_cannot_claim_an_internal_source(self, client, sample_job):
-        _apply(client, sample_job, '?src=talent_pool')
-        assert Resume.objects.get(job=sample_job).source == 'other'
-
-    def test_hidden_field_carries_the_source_through_the_form(self, client, sample_job):
-        url = reverse('core:careers_apply', kwargs={'slug': sample_job.slug})
-        html = client.get(url + '?src=referral&ref=EMP-9').content.decode()
-        assert 'name="src" value="referral"' in html
-        assert 'name="ref" value="EMP-9"' in html
-        client.cookies.clear()
-        _apply(client, sample_job, extra={'src': 'referral', 'ref': 'EMP-9'})
-        assert Resume.objects.get(job=sample_job).source_detail == 'EMP-9'
-
-    def test_cookie_from_the_job_list_survives_to_the_apply_page(self, client, sample_job):
+    def test_cookie_is_set_on_careers_list(self, client, sample_job):
         response = client.get(reverse('core:careers') + '?src=bdjobs')
         assert sources.COOKIE in response.cookies
         assert response.cookies[sources.COOKIE]['httponly']
-        _apply(client, sample_job)
-        assert Resume.objects.get(job=sample_job).source == 'bdjobs'
-
-    def test_a_newer_link_replaces_the_cookie(self, client, sample_job):
-        client.get(reverse('core:careers') + '?src=bdjobs')
-        client.get(reverse('core:careers_apply', kwargs={'slug': sample_job.slug}) + '?src=fb')
-        _apply(client, sample_job)
-        assert Resume.objects.get(job=sample_job).source == 'facebook'
-
-    def test_garbled_cookie_is_ignored(self, client, sample_job):
-        client.cookies[sources.COOKIE] = 'no-separator'
-        _apply(client, sample_job)
-        assert Resume.objects.get(job=sample_job).source == 'careers'
 
 
 @pytest.mark.django_db
@@ -138,9 +98,10 @@ class TestRecruiterSource:
         rows = set(Resume.objects.filter(job=sample_job).values_list('source', 'source_detail'))
         assert rows == {('other', 'Job fair 2026')}
 
-    def test_public_form_has_no_source_picker(self, client, sample_job):
-        html = client.get(reverse('core:careers_apply', kwargs={'slug': sample_job.slug})).content.decode()
-        assert 'name="source"' not in html
+    def test_public_apply_redirects_to_portal(self, client, sample_job):
+        resp = client.get(reverse('core:careers_apply', kwargs={'slug': sample_job.slug}))
+        assert resp.status_code == 302
+        assert '/portal/' in resp['Location']
 
     def test_csv_export_has_the_source(self, authenticated_client, sample_job):
         Resume.objects.create(job=sample_job, candidate_name='A', source='referral', source_detail='EMP-1')
