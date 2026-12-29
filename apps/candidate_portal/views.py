@@ -309,11 +309,16 @@ def verify_view(request):
                 else:
                     error = f'Incorrect code. {ps.otp_attempts_left} attempt(s) left.'
 
+    remaining = 0
+    if ps.otp_expires_at:
+        remaining = max(0, int((ps.otp_expires_at - timezone.now()).total_seconds()))
+
     return render(request, 'candidate_portal/verify.html', {
         'email': ps.email,
         'error': error,
         'is_locked': ps.otp_is_locked,
         'is_expired': ps.otp_is_expired,
+        'remaining_seconds': remaining,
     })
 
 
@@ -363,6 +368,7 @@ def profile_view(request):
 
     return render(request, 'candidate_portal/profile.html', {
         'profile': profile,
+        'email': request.portal_session.email,
         'error': error,
         'success': success,
     })
@@ -386,13 +392,16 @@ def dashboard_view(request):
     applied_job_ids = set(resumes.values_list('job_id', flat=True))
 
     applications = []
+    total_pending = 0
     for r in resumes:
         pipeline, status_info = _build_pipeline(r.recruiter_status)
+        pending = _build_pending_actions(r)
+        total_pending += len(pending)
         applications.append({
             'resume': r,
             'status_label': status_info.get('label', r.get_recruiter_status_display()),
             'pipeline': pipeline,
-            'pending_actions': _build_pending_actions(r),
+            'pending_actions': pending,
             'is_terminal': r.recruiter_status in ('hired', 'rejected', 'withdrawn'),
         })
 
@@ -405,11 +414,21 @@ def dashboard_view(request):
         .order_by('-created_at')
     )
 
+    hour = timezone.localtime().hour
+    if hour < 12:
+        greeting = 'Good morning'
+    elif hour < 17:
+        greeting = 'Good afternoon'
+    else:
+        greeting = 'Good evening'
+
     return render(request, 'candidate_portal/dashboard.html', {
         'applications': applications,
         'open_jobs': open_jobs,
         'profile': profile,
         'email': ps.email,
+        'greeting': greeting,
+        'total_pending': total_pending,
     })
 
 
@@ -427,7 +446,7 @@ def apply_view(request, slug):
     from django.utils import timezone as tz
     if job.closing_date and tz.localdate() > job.closing_date:
         return render(request, 'candidate_portal/apply.html', {
-            'job': job, 'closed': True, 'profile': profile,
+            'job': job, 'closed': True, 'profile': profile, 'email': ps.email,
         })
 
     already_applied = Resume.objects.filter(
@@ -435,7 +454,7 @@ def apply_view(request, slug):
     ).exists()
     if already_applied:
         return render(request, 'candidate_portal/apply.html', {
-            'job': job, 'already_applied': True, 'profile': profile,
+            'job': job, 'already_applied': True, 'profile': profile, 'email': ps.email,
         })
 
     error = ''
@@ -487,6 +506,7 @@ def apply_view(request, slug):
     return render(request, 'candidate_portal/apply.html', {
         'job': job,
         'profile': profile,
+        'email': ps.email,
         'error': error,
     })
 
@@ -515,6 +535,7 @@ def application_detail_view(request, uuid):
         'has_actions': has_actions,
         'is_terminal': resume.recruiter_status in ('hired', 'rejected', 'withdrawn'),
         'profile': profile,
+        'email': ps.email,
     })
 
 

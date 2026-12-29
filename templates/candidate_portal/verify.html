@@ -21,7 +21,24 @@
 
 {% block content %}
 <div class="flex min-h-[68vh] items-center justify-center py-4">
-    <div class="animate-fade-in w-full max-w-md">
+    <div class="w-full max-w-md" x-data="{
+        submitting: false,
+        remaining: {{ remaining_seconds }},
+        get minutes() { return Math.floor(this.remaining / 60) },
+        get seconds() { return this.remaining % 60 },
+        get timerText() {
+            if (this.remaining <= 0) return 'Expired';
+            return String(this.minutes).padStart(2, '0') + ':' + String(this.seconds).padStart(2, '0');
+        },
+        init() {
+            if (this.remaining > 0) {
+                this._interval = setInterval(() => {
+                    this.remaining--;
+                    if (this.remaining <= 0) clearInterval(this._interval);
+                }, 1000);
+            }
+        }
+    }">
         <div class="overflow-hidden rounded-3xl border border-zinc-200/80 bg-white p-8 shadow-[0_28px_90px_-30px_rgba(15,23,42,0.35)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_28px_90px_-30px_rgba(0,0,0,0.8)] sm:p-10">
 
             <div class="mb-2 flex justify-center">
@@ -37,6 +54,13 @@
                 <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                     We sent a 6-digit code to <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ email }}</span>
                 </p>
+                {% if not is_expired and not is_locked %}
+                <div class="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                     :class="remaining > 60 ? 'bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light' : remaining > 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' : 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span x-text="remaining > 0 ? 'Expires in ' + timerText : 'Code expired'"></span>
+                </div>
+                {% endif %}
             </div>
 
             {% if error %}
@@ -45,7 +69,7 @@
             </div>
             {% endif %}
 
-            <form method="post" hx-boost="false" class="space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
+            <form method="post" hx-boost="false" class="space-y-5" id="verify-form" @submit="submitting = true">
                 {% csrf_token %}
 
                 <div>
@@ -57,7 +81,8 @@
                                autofocus autocomplete="one-time-code" inputmode="numeric"
                                maxlength="6" pattern="[0-9]{6}" required
                                {% if is_locked %}disabled{% endif %}
-                               class="form-input pl-11 text-center text-lg font-semibold tracking-[0.3em]" placeholder="000000">
+                               class="form-input pl-11 text-center text-lg font-semibold" style="letter-spacing: 0.3em" placeholder="000000"
+                               @input="if ($event.target.value.length === 6 && /^[0-9]{6}$/.test($event.target.value)) { submitting = true; $nextTick(() => document.getElementById('verify-form').submit()) }">
                         <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                         </svg>
