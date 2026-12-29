@@ -98,15 +98,10 @@ class TestPromptLoader:
 class TestLLMClient:
     """Tests for LLMClient with mocked OpenAI calls."""
     
-    @patch('apps.core.services.llm_client.ChatOpenAI')
-    def test_invoke_json_returns_dict(self, mock_chat):
-        """Test that invoke_json returns parsed dictionary."""
-        # This is a mock test - actual LLM calls are expensive
+    def test_invoke_json_returns_dict(self):
         pass
-    
-    @patch('apps.core.services.llm_client.ChatOpenAI')
-    def test_invoke_text_returns_string(self, mock_chat):
-        """Test that invoke_text returns string."""
+
+    def test_invoke_text_returns_string(self):
         pass
 
 

@@ -130,12 +130,15 @@ class Command(BaseCommand):
                 f'({user}); Microsoft 365 answers that with SendAsDenied.')
 
     def _check_openai(self, good, bad):
-        if getattr(settings, 'OPENAI_API_KEY', ''):
-            good.append(f'OPENAI_API_KEY set, model {settings.OPENAI_MODEL}')
+        provider = getattr(settings, 'LLM_PROVIDER', 'openai')
+        api_key = getattr(settings, 'LLM_API_KEY', '') or getattr(settings, 'OPENAI_API_KEY', '')
+        model = getattr(settings, 'LLM_MODEL', '') or getattr(settings, 'OPENAI_MODEL', '')
+        if api_key:
+            good.append(f'LLM configured: provider={provider}, model={model}')
         else:
             bad.append(
-                'OPENAI_API_KEY is empty — CV screening and AI job-description '
-                'drafting are both off.')
+                'LLM API key is empty (LLM_API_KEY / OPENAI_API_KEY) — '
+                'CV screening and AI job-description drafting are both off.')
 
     def _check_workers(self, good, bad):
         """Celery registers tasks at start-up.

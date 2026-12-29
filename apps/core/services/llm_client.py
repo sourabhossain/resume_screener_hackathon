@@ -1,138 +1,149 @@
-"""
-OpenAI LLM Client with caching and retry logic.
-"""
 import hashlib
 import json
 import logging
+from json import JSONDecodeError
 from typing import Dict, Any
 
 from django.conf import settings
 from django.core.cache import cache
-from json import JSONDecodeError
-from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
-from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 logger = logging.getLogger(__name__)
 
 
+def _is_transient_error(exc):
+    if isinstance(exc, JSONDecodeError):
+        return True
+    name = type(exc).__name__
+    return any(k in name for k in (
+        'RateLimit', 'APIConnection', 'APITimeout', 'InternalServer',
+        'ServiceUnavailable', 'ResourceExhausted',
+    ))
+
+
 class LLMClient:
-    """
-    Singleton LLM client with caching and retry logic.
-    Uses the OpenAI model configured via settings.OPENAI_MODEL.
-    """
-    
     _instance = None
     _llm = None
     _llm_json = None
     _llm_json_minimal = None
+    _needs_json_prompt = False
 
     CACHE_TIMEOUT = 3600
-
-    # Per-call ceiling so a hung OpenAI request can't pin a screening worker.
-    # gpt-5-nano is a reasoning model and can take 30-50s on a large resume.
-    # The screening task's soft_time_limit (180s) still bounds the whole
-    # pipeline, so a run whose calls all crawl fails as a timeout.
-    REQUEST_TIMEOUT = 60  # seconds
-    # We already retry transient errors ourselves via tenacity below; disable
-    # the SDK's own retries so we don't get retries-on-retries (timeout blowup).
+    REQUEST_TIMEOUT = 60
     MAX_RETRIES = 0
+
+    _JSON_INSTRUCTION = "\n\nYou MUST respond with valid JSON only. No markdown, no explanation."
 
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
-    
+
     def __init__(self):
-        if self._llm is None:
-            api_key = settings.OPENAI_API_KEY
-            model = getattr(settings, 'OPENAI_MODEL', 'gpt-5-nano-2025-08-07')
-            
-            if not api_key:
-                logger.warning("OPENAI_API_KEY not configured")
-                return
-            
-            self._llm = ChatOpenAI(
-                model=model,
-                temperature=0.0,
-                api_key=api_key,
-                timeout=self.REQUEST_TIMEOUT,
-                max_retries=self.MAX_RETRIES,
-            )
+        if self._llm is not None:
+            return
 
-            self._llm_json = ChatOpenAI(
-                model=model,
-                temperature=0.0,
-                api_key=api_key,
-                timeout=self.REQUEST_TIMEOUT,
-                max_retries=self.MAX_RETRIES,
-                model_kwargs={"response_format": {"type": "json_object"}}
-            )
+        provider = getattr(settings, 'LLM_PROVIDER', 'openai')
+        api_key = (
+            getattr(settings, 'LLM_API_KEY', '')
+            or getattr(settings, 'OPENAI_API_KEY', '')
+        )
+        model = (
+            getattr(settings, 'LLM_MODEL', '')
+            or getattr(settings, 'OPENAI_MODEL', 'gpt-5-nano-2025-08-07')
+        )
+        base_url = getattr(settings, 'LLM_BASE_URL', '')
 
-            # Extraction is a retrieval task, not a judgment task, so it runs with
-            # reasoning_effort='minimal' to keep it well inside REQUEST_TIMEOUT;
-            # scoring stays on the default client above. A top-level kwarg, not
-            # model_kwargs: it is a declared field on ChatOpenAI.
-            self._llm_json_minimal = ChatOpenAI(
-                model=model,
-                temperature=0.0,
-                api_key=api_key,
-                timeout=self.REQUEST_TIMEOUT,
-                max_retries=self.MAX_RETRIES,
-                reasoning_effort="minimal",
-                model_kwargs={"response_format": {"type": "json_object"}},
-            )
+        if not api_key:
+            logger.warning("LLM API key not configured (LLM_API_KEY / OPENAI_API_KEY)")
+            return
 
-            logger.info(f"LLMClient initialized with model: {model}")
-    
+        if provider == 'anthropic':
+            self._init_anthropic(api_key, model)
+        elif provider == 'google':
+            self._init_google(api_key, model)
+        elif provider == 'openrouter':
+            self._init_openai(
+                api_key, model,
+                base_url=base_url or 'https://openrouter.ai/api/v1',
+            )
+        else:
+            self._init_openai(api_key, model, base_url=base_url or None)
+
+        logger.info("LLMClient initialized: provider=%s, model=%s", provider, model)
+
+    def _init_openai(self, api_key, model, base_url=None):
+        from langchain_openai import ChatOpenAI
+        common = dict(
+            model=model, temperature=0.0, api_key=api_key,
+            timeout=self.REQUEST_TIMEOUT, max_retries=self.MAX_RETRIES,
+        )
+        if base_url:
+            common['base_url'] = base_url
+        self._llm = ChatOpenAI(**common)
+        self._llm_json = ChatOpenAI(
+            **common,
+            model_kwargs={"response_format": {"type": "json_object"}},
+        )
+        self._llm_json_minimal = ChatOpenAI(
+            **common, reasoning_effort="minimal",
+            model_kwargs={"response_format": {"type": "json_object"}},
+        )
+
+    def _init_anthropic(self, api_key, model):
+        from langchain_anthropic import ChatAnthropic
+        self._llm = ChatAnthropic(
+            model=model, temperature=0.0, api_key=api_key,
+            default_request_timeout=self.REQUEST_TIMEOUT,
+            max_retries=self.MAX_RETRIES,
+        )
+        self._llm_json = self._llm
+        self._llm_json_minimal = self._llm
+        self._needs_json_prompt = True
+
+    def _init_google(self, api_key, model):
+        from langchain_google_genai import ChatGoogleGenerativeAI
+        self._llm = ChatGoogleGenerativeAI(
+            model=model, temperature=0.0, google_api_key=api_key,
+        )
+        self._llm_json = ChatGoogleGenerativeAI(
+            model=model, temperature=0.0, google_api_key=api_key,
+        ).bind(response_mime_type="application/json")
+        self._llm_json_minimal = self._llm_json
+
     def _get_cache_key(self, prompt: str) -> str:
-        """Generate cache key from prompt."""
         return f"llm_cache_{hashlib.md5(prompt.encode()).hexdigest()}"
-    
-    # Transient OpenAI / network errors: backoff; reraise so logs show the real exception (not RetryError)
-    # JSONDecodeError included because LLMs occasionally return malformed JSON despite json_object format
+
+    def _json_system_prompt(self, system_prompt: str) -> str:
+        if self._needs_json_prompt:
+            return system_prompt + self._JSON_INSTRUCTION
+        return system_prompt
+
     _llm_retry = retry(
-        retry=retry_if_exception_type(
-            (RateLimitError, APIConnectionError, APITimeoutError, InternalServerError, JSONDecodeError)
-        ),
-        # Two attempts: enough for a transient blip without a 60s call
-        # eating the screening task's whole time budget.
+        retry=retry_if_exception(_is_transient_error),
         stop=stop_after_attempt(2),
         wait=wait_exponential(multiplier=1, min=4, max=30),
         reraise=True,
     )
 
     @_llm_retry
-    def invoke_json(self, prompt: str, system_prompt: str = "You are a helpful assistant.", fast: bool = False) -> Dict[str, Any]:
-        """
-        Invoke LLM and return parsed JSON response.
-        Uses caching to avoid duplicate API calls.
-
-        Args:
-            prompt: The user prompt
-            system_prompt: The system prompt
-            fast: Use the minimal-reasoning client (for retrieval-style calls like
-                  extraction where the default reasoning budget just adds latency).
-
-        Returns:
-            Parsed JSON response as dictionary
-        """
+    def invoke_json(self, prompt: str, system_prompt: str = "You are a helpful assistant.",
+                    fast: bool = False) -> Dict[str, Any]:
         llm = self._llm_json_minimal if fast else self._llm_json
         if not llm:
-            raise RuntimeError("LLM not initialized. Check OPENAI_API_KEY.")
+            raise RuntimeError("LLM not initialized. Check LLM_API_KEY / OPENAI_API_KEY.")
 
-        # 'min:' namespaces the fast cache so minimal- and default-effort responses
-        # for the same prompt never collide.
-        cache_key = self._get_cache_key(f"{'min:' if fast else ''}{system_prompt}:{prompt}")
+        effective_system = self._json_system_prompt(system_prompt)
+        cache_key = self._get_cache_key(f"{'min:' if fast else ''}{effective_system}:{prompt}")
         cached = cache.get(cache_key)
         if cached:
             logger.debug("LLM cache hit")
             return cached
 
         messages = [
-            SystemMessage(content=system_prompt),
-            HumanMessage(content=prompt)
+            SystemMessage(content=effective_system),
+            HumanMessage(content=prompt),
         ]
 
         response = llm.invoke(messages)
@@ -140,19 +151,16 @@ class LLMClient:
         cache.set(cache_key, result, self.CACHE_TIMEOUT)
         return result
 
-    def discard_json(self, prompt: str, system_prompt: str = "You are a helpful assistant.", fast: bool = False) -> None:
-        cache.delete(self._get_cache_key(f"{'min:' if fast else ''}{system_prompt}:{prompt}"))
+    def discard_json(self, prompt: str, system_prompt: str = "You are a helpful assistant.",
+                     fast: bool = False) -> None:
+        effective_system = self._json_system_prompt(system_prompt)
+        cache.delete(self._get_cache_key(f"{'min:' if fast else ''}{effective_system}:{prompt}"))
 
     @_llm_retry
     def invoke_text(self, prompt: str, system_prompt: str = "You are a helpful assistant.",
                     use_cache: bool = True) -> str:
-        """Invoke the LLM and return its text.
-
-        `use_cache=False` is for callers whose "try again" must reach the model,
-        such as a job description draft that came back unusable.
-        """
         if not self._llm:
-            raise RuntimeError("LLM not initialized. Check OPENAI_API_KEY.")
+            raise RuntimeError("LLM not initialized. Check LLM_API_KEY / OPENAI_API_KEY.")
 
         cache_key = self._get_cache_key(f"text:{system_prompt}:{prompt}")
         if use_cache:
@@ -163,14 +171,13 @@ class LLMClient:
 
         messages = [
             SystemMessage(content=system_prompt),
-            HumanMessage(content=prompt)
+            HumanMessage(content=prompt),
         ]
 
         result = self._llm.invoke(messages).content
         if use_cache:
             cache.set(cache_key, result, self.CACHE_TIMEOUT)
         return result
-
 
 
 llm_client = LLMClient()

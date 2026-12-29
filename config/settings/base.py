@@ -316,7 +316,11 @@ RATELIMIT_IP_META_KEY = 'config.client_ip.client_ip'
 SESSION_COOKIE_AGE = int(os.environ.get('SESSION_COOKIE_AGE', 60 * 60 * 10))
 
 
-# OpenAI Configuration
+# LLM Configuration — supports openai, anthropic, google, openrouter
+LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'openai')
+LLM_API_KEY = os.environ.get('LLM_API_KEY', '')
+LLM_MODEL = os.environ.get('LLM_MODEL', '')
+LLM_BASE_URL = os.environ.get('LLM_BASE_URL', '')
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 OPENAI_MODEL = 'gpt-5-nano-2025-08-07'
 

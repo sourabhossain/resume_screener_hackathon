@@ -42,6 +42,8 @@ zipstream-ng>=1.7.0
 langgraph>=0.2
 langchain>=0.3
 langchain-openai>=0.2
+langchain-anthropic>=0.3
+langchain-google-genai>=2.0
 openai>=1.0
 # 7.2+ fixes crafted-PDF DoS advisories (CVE-2026-119203 and others).
 pypdf>=7.2.0
