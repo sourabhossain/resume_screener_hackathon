@@ -113,23 +113,118 @@ def _build_pipeline(recruiter_status):
     return pipeline, status_info
 
 
-def _build_pending_actions(resume):
-    pending_actions = []
+def _build_tasks(resume):
+    from django.urls import reverse
+    tasks = []
+
+    if hasattr(resume, 'employee_form'):
+        ef = resume.employee_form
+        if ef.is_submitted:
+            tasks.append({
+                'type': 'eif', 'label': 'Employee Information Form',
+                'status': 'completed', 'status_label': 'Submitted',
+                'detail': f'Submitted {ef.submitted_at.strftime("%b %d, %Y") if ef.submitted_at else ""}',
+                'icon': 'clipboard-check', 'url': None,
+            })
+        elif ef.is_expired:
+            tasks.append({
+                'type': 'eif', 'label': 'Employee Information Form',
+                'status': 'expired', 'status_label': 'Link Expired',
+                'detail': 'Contact the recruiter for a new link.',
+                'icon': 'clipboard', 'url': None,
+            })
+        else:
+            step_num = ef.step_number
+            total = ef.total_steps
+            tasks.append({
+                'type': 'eif', 'label': 'Employee Information Form',
+                'status': 'action', 'status_label': f'Step {step_num} of {total}',
+                'detail': 'Complete your personal and professional details.',
+                'icon': 'clipboard',
+                'url': reverse('candidate_portal:eif_entry', kwargs={'uuid': resume.uuid}),
+                'progress': int((step_num - 1) / total * 100),
+            })
+
     if hasattr(resume, 'assessment_invitation'):
         inv = resume.assessment_invitation
-        if not inv.is_complete and inv.otp_verified_at:
-            pending_actions.append({
-                'label': 'Complete Assessment',
-                'url': f'/assessment/{inv.token}/',
+        sittings = inv.ordered_sittings()
+        if inv.is_complete:
+            tasks.append({
+                'type': 'assessment', 'label': 'Candidate Assessment',
+                'status': 'completed', 'status_label': 'Completed',
+                'detail': f'{len(sittings)} part(s) submitted.',
+                'icon': 'academic-cap', 'url': None,
             })
-    if hasattr(resume, 'employeeform'):
-        ef = resume.employeeform
-        if not ef.is_submitted:
-            pending_actions.append({
-                'label': 'Complete Information Form',
-                'url': f'/information-form/{ef.token}/',
+        elif inv.is_expired:
+            tasks.append({
+                'type': 'assessment', 'label': 'Candidate Assessment',
+                'status': 'expired', 'status_label': 'Expired',
+                'detail': 'The assessment window has closed.',
+                'icon': 'academic-cap', 'url': None,
             })
-    return pending_actions
+        else:
+            done_count = sum(1 for s in sittings if s.is_submitted)
+            total_count = len(sittings)
+            if done_count > 0:
+                sl = f'{done_count} of {total_count} parts done'
+            else:
+                sl = 'Ready to start'
+            tasks.append({
+                'type': 'assessment', 'label': 'Candidate Assessment',
+                'status': 'action', 'status_label': sl,
+                'detail': f'{total_count} part(s), timed.',
+                'icon': 'academic-cap',
+                'url': reverse('candidate_portal:assessment_entry', kwargs={'uuid': resume.uuid}),
+                'progress': int(done_count / total_count * 100) if total_count else 0,
+            })
+
+    offers = list(resume.offer_letters.order_by('-created_at'))
+    for offer in offers:
+        from apps.offer_letters.models import OfferLetter
+        if offer.status == OfferLetter.SENT:
+            tasks.append({
+                'type': 'offer', 'label': 'Offer Letter',
+                'status': 'action', 'status_label': 'Review & Respond',
+                'detail': f'{offer.position or resume.job.title}',
+                'icon': 'document-text',
+                'url': reverse('candidate_portal:offer_view', kwargs={'uuid': resume.uuid, 'pk': offer.pk}),
+            })
+        elif offer.status == OfferLetter.ACCEPTED:
+            tasks.append({
+                'type': 'offer', 'label': 'Offer Letter',
+                'status': 'completed', 'status_label': 'Accepted',
+                'detail': f'Accepted {offer.accepted_at.strftime("%b %d, %Y") if offer.accepted_at else ""}',
+                'icon': 'document-text', 'url': None,
+            })
+        elif offer.status in (OfferLetter.DECLINED, OfferLetter.COUNTER):
+            tasks.append({
+                'type': 'offer', 'label': 'Offer Letter',
+                'status': 'declined', 'status_label': offer.get_status_display(),
+                'detail': '', 'icon': 'document-text', 'url': None,
+            })
+
+    interviews = list(resume.interviews.order_by('-scheduled_date', '-scheduled_time'))
+    for interview in interviews:
+        scheduled_at = None
+        if interview.scheduled_date:
+            scheduled_at = datetime.combine(
+                interview.scheduled_date,
+                interview.scheduled_time or datetime.min.time(),
+            )
+        tasks.append({
+            'type': 'interview', 'label': 'Interview',
+            'status': 'info', 'status_label': interview.get_status_display() if hasattr(interview, 'get_status_display') else 'Scheduled',
+            'detail': f'{scheduled_at.strftime("%b %d, %Y at %I:%M %p") if scheduled_at else "Date TBD"}'
+                      f'{" · " + interview.location if interview.location else ""}',
+            'icon': 'video-camera', 'url': None,
+        })
+
+    return tasks
+
+
+def _build_pending_actions(resume):
+    tasks = _build_tasks(resume)
+    return [t for t in tasks if t.get('status') == 'action']
 
 
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
@@ -399,36 +494,83 @@ def application_detail_view(request, uuid):
     ps = request.portal_session
     profile = request.candidate_profile
     resume = get_object_or_404(
-        Resume.objects.select_related('job'),
+        Resume.objects
+        .select_related('job')
+        .prefetch_related('interviews', 'offer_letters'),
         uuid=uuid, email__iexact=ps.email, is_deleted=False,
     )
 
     pipeline, status_info = _build_pipeline(resume.recruiter_status)
-
-    interviews = []
-    for interview in resume.interviews.order_by('-scheduled_date', '-scheduled_time'):
-        scheduled_at = None
-        if interview.scheduled_date:
-            scheduled_at = datetime.combine(
-                interview.scheduled_date,
-                interview.scheduled_time or datetime.min.time(),
-            )
-        interviews.append({
-            'scheduled_at': scheduled_at,
-            'location': interview.location,
-            'notes': getattr(interview, 'candidate_notes', ''),
-        })
+    tasks = _build_tasks(resume)
+    has_actions = any(t['status'] == 'action' for t in tasks)
 
     return render(request, 'candidate_portal/application_detail.html', {
         'resume': resume,
         'job': resume.job,
         'status_label': status_info.get('label', resume.get_recruiter_status_display()),
         'pipeline': pipeline,
-        'pending_actions': _build_pending_actions(resume),
-        'interviews': interviews,
+        'tasks': tasks,
+        'has_actions': has_actions,
         'is_terminal': resume.recruiter_status in ('hired', 'rejected', 'withdrawn'),
         'profile': profile,
     })
+
+
+@_require_portal_auth
+def eif_entry_view(request, uuid):
+    ps = request.portal_session
+    resume = get_object_or_404(
+        Resume.objects.select_related('job'),
+        uuid=uuid, email__iexact=ps.email, is_deleted=False,
+    )
+    ef = getattr(resume, 'employee_form', None)
+    if ef is None:
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    if ef.is_submitted or ef.is_expired:
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    if not ef.otp_verified_at:
+        ef.otp_verified_at = timezone.now()
+        ef.save(update_fields=['otp_verified_at'])
+
+    request.session[f'employee_form_verified:{ef.token}'] = True
+    ef.normalise_current_step()
+    return redirect('employee_form:step', token=ef.token, step_key=ef.current_step)
+
+
+@_require_portal_auth
+def assessment_entry_view(request, uuid):
+    ps = request.portal_session
+    resume = get_object_or_404(
+        Resume.objects.select_related('job'),
+        uuid=uuid, email__iexact=ps.email, is_deleted=False,
+    )
+    inv = getattr(resume, 'assessment_invitation', None)
+    if inv is None:
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    if inv.is_complete or inv.is_expired:
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    if not inv.otp_verified_at:
+        inv.otp_verified_at = timezone.now()
+        inv.save(update_fields=['otp_verified_at'])
+
+    request.session[f'sei_verified:{inv.token}'] = True
+    return redirect('sei_assessment:entry', token=inv.token)
+
+
+@_require_portal_auth
+def offer_view(request, uuid, pk):
+    ps = request.portal_session
+    resume = get_object_or_404(
+        Resume.objects.select_related('job'),
+        uuid=uuid, email__iexact=ps.email, is_deleted=False,
+    )
+    from apps.offer_letters.models import OfferLetter
+    offer = get_object_or_404(OfferLetter, pk=pk, resume=resume)
+    return redirect('offer_letters:respond', token=offer.token)
 
 
 def logout_view(request):

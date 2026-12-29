@@ -12,5 +12,8 @@ urlpatterns = [
     path('dashboard/', views.dashboard_view, name='dashboard'),
     path('apply/<slug:slug>/', views.apply_view, name='apply'),
     path('application/<uuid:uuid>/', views.application_detail_view, name='application_detail'),
+    path('application/<uuid:uuid>/eif/', views.eif_entry_view, name='eif_entry'),
+    path('application/<uuid:uuid>/assessment/', views.assessment_entry_view, name='assessment_entry'),
+    path('application/<uuid:uuid>/offer/<int:pk>/', views.offer_view, name='offer_view'),
     path('logout/', views.logout_view, name='logout'),
 ]
