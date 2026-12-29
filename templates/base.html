@@ -893,9 +893,15 @@
             <div class="flex flex-col items-center justify-between gap-5 md:flex-row">
                 {% url 'core:careers' as brand_home_url %}
                 {% include 'partials/brand_logo.html' with href=brand_home_url variant='footer' show_product=True %}
-                <p class="text-center text-sm text-zinc-500 dark:text-zinc-500 md:text-right">
-                    © {% now "Y" %} <span class="font-medium text-zinc-700 dark:text-zinc-300">SSL Wireless</span>. All rights reserved.
-                </p>
+                <div class="flex flex-col items-center gap-3 md:items-end">
+                    <a href="{% url 'candidate_portal:login' %}" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-brand-blue dark:text-zinc-400 dark:hover:text-brand-blue-light">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        Candidate Portal
+                    </a>
+                    <p class="text-center text-sm text-zinc-500 dark:text-zinc-500 md:text-right">
+                        © {% now "Y" %} <span class="font-medium text-zinc-700 dark:text-zinc-300">SSL Wireless</span>. All rights reserved.
+                    </p>
+                </div>
             </div>
         </div>
     </footer>

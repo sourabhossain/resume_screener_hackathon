@@ -9,7 +9,12 @@
 {% block recruiter_nav %}{% endblock %}
 {% block recruiter_logout %}{% endblock %}
 {% block mobile_recruiter_nav %}{% endblock %}
-{% block nav_action %}{% endblock %}
+{% block nav_action %}
+<a href="{% url 'candidate_portal:login' %}" class="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/70 px-4 py-2.5 text-sm font-semibold text-zinc-700 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:bg-zinc-900">
+    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    <span class="hidden sm:inline">My Applications</span>
+</a>
+{% endblock %}
 
 {% block content %}
 {% if not applications_open %}
