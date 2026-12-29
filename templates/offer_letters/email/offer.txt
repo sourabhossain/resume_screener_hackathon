@@ -1,0 +1,15 @@
+Dear {{ candidate_name }},
+
+We are pleased to extend you an offer for the {{ job_title }} position at RecruitAI.
+
+Please review the offer details and respond using the link below:
+
+{{ rendered_body }}
+
+Review & Respond: {{ accept_url }}
+
+If you have any questions, reply to this email or write to careers@recruitai.app.
+
+Kind regards,
+RecruitAI Team
+careers@recruitai.app

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Offer — {{ offer.resume.candidate_name }} — RecruitAI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'core:resume_detail' offer.resume.uuid %}" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to {{ offer.resume.candidate_name }}
+        </a>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+            <div class="rounded-2xl border border-zinc-200/80 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+                <div class="border-b border-zinc-100 px-6 py-5 dark:border-zinc-800">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-xl font-bold text-zinc-900 dark:text-zinc-100">Offer Letter</h1>
+                        {% with tone=offer.tone %}
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold
+                            {% if tone == 'emerald' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300
+                            {% elif tone == 'rose' %}bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300
+                            {% elif tone == 'sky' %}bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300
+                            {% elif tone == 'amber' %}bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300
+                            {% else %}bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400{% endif %}">
+                            {{ offer.get_status_display }}
+                        </span>
+                        {% endwith %}
+                    </div>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ offer.resume.candidate_name }} — {{ offer.resume.job.title }}</p>
+                </div>
+
+                <div class="px-6 py-6">
+                    <div class="prose prose-zinc max-w-none text-sm dark:prose-invert" style="white-space: pre-wrap;">{{ offer.render_body }}</div>
+
+                    {% if offer.additional_terms %}
+                    <div class="mt-6 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                        <h3 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Additional Terms</h3>
+                        <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400" style="white-space: pre-wrap;">{{ offer.additional_terms }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if offer.candidate_signature %}
+                <div class="border-t border-zinc-100 px-6 py-5 dark:border-zinc-800">
+                    <h3 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Candidate Signature</h3>
+                    <p class="mt-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ offer.candidate_signature }}</p>
+                    <p class="mt-1 text-xs text-zinc-400 dark:text-zinc-500">Signed {{ offer.accepted_at|date:"M d, Y H:i" }}{% if offer.candidate_ip %} from {{ offer.candidate_ip }}{% endif %}</p>
+                </div>
+                {% endif %}
+
+                {% if offer.counter_offer_text %}
+                <div class="border-t border-zinc-100 px-6 py-5 dark:border-zinc-800">
+                    <h3 class="text-sm font-semibold text-amber-700 dark:text-amber-400">Counter Offer</h3>
+                    <p class="mt-2 text-sm text-zinc-700 dark:text-zinc-300" style="white-space: pre-wrap;">{{ offer.counter_offer_text }}</p>
+                    <p class="mt-1 text-xs text-zinc-400 dark:text-zinc-500">Received {{ offer.counter_offer_at|date:"M d, Y H:i" }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="space-y-5">
+            <div class="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+                <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Details</h3>
+                <dl class="mt-4 space-y-3 text-sm">
+                    {% if offer.position %}<div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Position</dt><dd class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.position }}</dd></div>{% endif %}
+                    {% if offer.department %}<div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Department</dt><dd class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.department }}</dd></div>{% endif %}
+                    {% if offer.salary %}<div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Salary</dt><dd class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.salary }}</dd></div>{% endif %}
+                    {% if offer.start_date %}<div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Start Date</dt><dd class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.start_date|date:"M d, Y" }}</dd></div>{% endif %}
+                    {% if offer.expires_at %}<div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Expires</dt><dd class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.expires_at|date:"M d, Y" }}{% if offer.days_until_expiry is not None %} <span class="text-xs text-zinc-400">({{ offer.days_until_expiry }}d)</span>{% endif %}</dd></div>{% endif %}
+                    <div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Created</dt><dd class="text-zinc-700 dark:text-zinc-300">{{ offer.created_at|date:"M d, Y" }}</dd></div>
+                    {% if offer.sent_at %}<div class="flex justify-between"><dt class="text-zinc-500 dark:text-zinc-400">Sent</dt><dd class="text-zinc-700 dark:text-zinc-300">{{ offer.sent_at|date:"M d, Y H:i" }}</dd></div>{% endif %}
+                </dl>
+            </div>
+
+            {% if offer.email_error %}
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-5 dark:border-red-900/50 dark:bg-red-950/30">
+                <h3 class="text-sm font-semibold text-red-700 dark:text-red-400">Email Error</h3>
+                <p class="mt-2 text-xs text-red-600 dark:text-red-300">{{ offer.email_error }}</p>
+            </div>
+            {% endif %}
+
+            <div class="space-y-2.5">
+                {% if offer.status == 'draft' or offer.status == 'counter_offer' %}
+                <form method="post" action="{% url 'offer_letters:send' offer.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-primary w-full rounded-xl px-5 py-3 text-sm font-semibold text-white">
+                        <span class="flex items-center justify-center gap-2">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            {% if offer.status == 'counter_offer' %}Send Revised Offer{% else %}Send to Candidate{% endif %}
+                        </span>
+                    </button>
+                </form>
+                {% endif %}
+                {% if offer.status in 'draft,sent,counter_offer' %}
+                <form method="post" action="{% url 'offer_letters:withdraw' offer.pk %}" data-confirm data-confirm-title="Withdraw offer?" data-confirm-text="The candidate will no longer be able to respond.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger w-full rounded-xl px-5 py-3 text-sm font-semibold">Withdraw Offer</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

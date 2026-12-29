@@ -9,7 +9,7 @@ from django.contrib import messages
 
 from apps.core.views import form_errors_to_messages
 from apps.core.models import Resume
-from .models import Interview, InterviewEvaluation, EVALUATION_CRITERIA, CRITERIA_KEYS, MAX_SCORE
+from .models import Interview, InterviewEvaluation, ScorecardTemplate, EVALUATION_CRITERIA, CRITERIA_KEYS, MAX_SCORE
 from .forms import (EvaluationSubmitForm, InterviewCreateForm, InterviewRescheduleForm, StaffEvaluatorForm,
                     staff_evaluators, staff_label)
 from .notifications import evaluator_address
@@ -687,3 +687,90 @@ def rank_report(request, job_slug):
         'avg_score': avg,
         'hire_count': sum(1 for c in candidates if c['verdict'] == 'hire'),
     })
+
+
+@login_required
+def scorecard_list(request, job_slug):
+    from apps.core.models import Job
+    job = get_object_or_404(Job, slug=job_slug)
+    scorecards = job.scorecard_templates.all()
+    return render(request, 'interviews/scorecard_list.html', {'job': job, 'scorecards': scorecards})
+
+
+@login_required
+def scorecard_create(request, job_slug):
+    from apps.core.models import Job
+    import json
+    job = get_object_or_404(Job, slug=job_slug)
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        max_rating = int(request.POST.get('max_rating', 5))
+
+        criteria_labels = request.POST.getlist('criteria_label')
+        criteria_descs = request.POST.getlist('criteria_desc')
+        criteria_weights = request.POST.getlist('criteria_weight')
+
+        criteria = []
+        for i, label in enumerate(criteria_labels):
+            label = label.strip()
+            if not label:
+                continue
+            key = label.lower().replace(' ', '_').replace('/', '_')[:50]
+            desc = criteria_descs[i].strip() if i < len(criteria_descs) else ''
+            weight = int(criteria_weights[i]) if i < len(criteria_weights) and criteria_weights[i].isdigit() else 1
+            criteria.append({'key': key, 'label': label, 'description': desc, 'weight': weight})
+
+        if name and criteria:
+            ScorecardTemplate.objects.create(
+                job=job, name=name, criteria=criteria, max_rating=max_rating,
+                created_by=request.user,
+            )
+            return redirect('interviews:scorecard_list', job_slug=job.slug)
+
+    return render(request, 'interviews/scorecard_form.html', {
+        'job': job, 'editing': False, 'default_criteria': EVALUATION_CRITERIA,
+    })
+
+
+@login_required
+def scorecard_edit(request, pk):
+    import json
+    sc = get_object_or_404(ScorecardTemplate, pk=pk)
+
+    if request.method == 'POST':
+        sc.name = request.POST.get('name', '').strip()
+        sc.max_rating = int(request.POST.get('max_rating', 5))
+        sc.is_active = 'is_active' in request.POST
+
+        criteria_labels = request.POST.getlist('criteria_label')
+        criteria_descs = request.POST.getlist('criteria_desc')
+        criteria_weights = request.POST.getlist('criteria_weight')
+
+        criteria = []
+        for i, label in enumerate(criteria_labels):
+            label = label.strip()
+            if not label:
+                continue
+            key = label.lower().replace(' ', '_').replace('/', '_')[:50]
+            desc = criteria_descs[i].strip() if i < len(criteria_descs) else ''
+            weight = int(criteria_weights[i]) if i < len(criteria_weights) and criteria_weights[i].isdigit() else 1
+            criteria.append({'key': key, 'label': label, 'description': desc, 'weight': weight})
+
+        if sc.name and criteria:
+            sc.criteria = criteria
+            sc.save()
+            return redirect('interviews:scorecard_list', job_slug=sc.job.slug)
+
+    return render(request, 'interviews/scorecard_form.html', {
+        'job': sc.job, 'sc': sc, 'editing': True,
+    })
+
+
+@login_required
+def scorecard_delete(request, pk):
+    sc = get_object_or_404(ScorecardTemplate, pk=pk)
+    job_slug = sc.job.slug
+    if request.method == 'POST':
+        sc.delete()
+    return redirect('interviews:scorecard_list', job_slug=job_slug)

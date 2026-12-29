@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}New{% endif %} Scorecard — {{ job.title }} — RecruitAI{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto" x-data="scorecardBuilder()">
+    <div class="mb-8">
+        <a href="{% url 'interviews:scorecard_list' job.slug %}" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to scorecards
+        </a>
+        <h1 class="mt-3 text-2xl font-bold text-zinc-900 dark:text-zinc-100">{% if editing %}Edit Scorecard{% else %}New Scorecard{% endif %}</h1>
+        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">for <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ job.title }}</span></p>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Scorecard Name <span class="text-red-500">*</span></label>
+                    <input type="text" name="name" id="name" required value="{{ sc.name|default:'' }}"
+                           class="form-input mt-1.5"
+                           placeholder="e.g., Engineering Interview">
+                </div>
+                <div>
+                    <label for="max_rating" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Rating Scale</label>
+                    <div class="mt-1.5 select-picker" x-data="selectPicker()" @keydown.escape.stop="close(true)" @click.outside="close(false)">
+                        <select name="max_rating" id="max_rating">
+                            <option value="3" {% if sc.max_rating == 3 %}selected{% endif %}>1–3</option>
+                            <option value="4" {% if sc.max_rating == 4 %}selected{% endif %}>1–4</option>
+                            <option value="5" {% if not editing or sc.max_rating == 5 %}selected{% endif %}>1–5 (default)</option>
+                            <option value="10" {% if sc.max_rating == 10 %}selected{% endif %}>1–10</option>
+                        </select>
+                        {% include 'core/partials/select_picker.html' %}
+                    </div>
+                </div>
+            </div>
+            {% if editing %}
+            <label class="mt-5 flex items-center gap-3">
+                <input type="checkbox" name="is_active" {% if sc.is_active %}checked{% endif %}
+                       class="h-5 w-5 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 dark:border-zinc-600 dark:bg-zinc-800">
+                <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Active</span>
+            </label>
+            {% endif %}
+        </div>
+
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Evaluation Criteria</h2>
+                <span class="text-sm text-zinc-500 dark:text-zinc-400" x-text="criteria.length + ' criteria'"></span>
+            </div>
+
+            <div class="mt-5 space-y-3" id="criteria-list">
+                <template x-for="(c, i) in criteria" :key="i">
+                    <div class="flex items-start gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                        <span class="mt-2.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-400" x-text="i + 1"></span>
+                        <div class="min-w-0 flex-1 space-y-2">
+                            <input type="text" :name="'criteria_label'" x-model="c.label" required placeholder="Criterion name"
+                                   class="form-input" style="padding:.5rem .75rem">
+                            <div class="flex gap-2">
+                                <input type="text" :name="'criteria_desc'" x-model="c.desc" placeholder="Description (optional)"
+                                       class="form-input flex-1" style="padding:.5rem .75rem">
+                                <input type="number" :name="'criteria_weight'" x-model="c.weight" min="1" max="10" placeholder="Wt"
+                                       class="form-input w-16 text-center" style="padding:.5rem .75rem" title="Weight (1-10)">
+                            </div>
+                        </div>
+                        <button type="button" @click="criteria.splice(i, 1)" class="mt-2.5 rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </template>
+            </div>
+
+            <button type="button" @click="criteria.push({label: '', desc: '', weight: 1})"
+                    class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-indigo-300 hover:text-indigo-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-indigo-600 dark:hover:text-indigo-400">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Add Criterion
+            </button>
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+            <a href="{% url 'interviews:scorecard_list' job.slug %}" class="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">Cancel</a>
+            <button type="submit" class="btn-primary rounded-xl px-6 py-2.5 text-sm font-semibold text-white">{% if editing %}Save Changes{% else %}Create Scorecard{% endif %}</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function scorecardBuilder() {
+    return {
+        criteria: [
+            {% if editing and sc.criteria %}
+                {% for c in sc.criteria %}
+                {label: '{{ c.label|escapejs }}', desc: '{{ c.description|escapejs }}', weight: {{ c.weight|default:1 }}},
+                {% endfor %}
+            {% else %}
+                {label: '', desc: '', weight: 1},
+                {label: '', desc: '', weight: 1},
+                {label: '', desc: '', weight: 1},
+            {% endif %}
+        ],
+    };
+}
+</script>
+{% endblock %}

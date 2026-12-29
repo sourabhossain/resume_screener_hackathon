@@ -16,6 +16,10 @@ urlpatterns = [
     path('interviews/<int:pk>/candidate-email/', views.candidate_resend, name='candidate_resend'),
 
     path('jobs/<slug:job_slug>/rank-report/', views.rank_report, name='rank_report'),
+    path('jobs/<slug:job_slug>/scorecards/', views.scorecard_list, name='scorecard_list'),
+    path('jobs/<slug:job_slug>/scorecards/create/', views.scorecard_create, name='scorecard_create'),
+    path('scorecards/<int:pk>/edit/', views.scorecard_edit, name='scorecard_edit'),
+    path('scorecards/<int:pk>/delete/', views.scorecard_delete, name='scorecard_delete'),
 
     # Public — no login
     path('evaluate/<uuid:token>/', views.evaluate, name='evaluate'),

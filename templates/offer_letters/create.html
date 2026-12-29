@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Create Offer — {{ resume.candidate_name }} — RecruitAI{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'core:resume_detail' resume.uuid %}" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to {{ resume.candidate_name }}
+        </a>
+        <h1 class="mt-3 text-2xl font-bold text-zinc-900 dark:text-zinc-100">Create Offer Letter</h1>
+        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">for <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ resume.candidate_name }}</span> — {{ resume.job.title }}</p>
+    </div>
+
+    <form method="post" class="space-y-6" x-data="offerForm()">
+        {% csrf_token %}
+
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Offer Details</h2>
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="position" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Position</label>
+                    <input type="text" name="position" id="position" value="{{ resume.job.title }}"
+                           class="form-input mt-1.5">
+                </div>
+                <div>
+                    <label for="department" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Department</label>
+                    <input type="text" name="department" id="department" value="{{ resume.job.department|default:'' }}"
+                           class="form-input mt-1.5">
+                </div>
+                <div>
+                    <label for="salary" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Salary / Compensation</label>
+                    <input type="text" name="salary" id="salary" placeholder="e.g., BDT 80,000/month"
+                           class="form-input mt-1.5">
+                </div>
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Proposed Start Date</label>
+                    <input type="date" name="start_date" id="start_date"
+                           class="form-input mt-1.5">
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Offer Letter Content</h2>
+                {% if templates %}
+                <div class="select-picker" x-data="selectPicker()" @keydown.escape.stop="close(true)" @click.outside="close(false)">
+                    <label for="template" class="sr-only">Choose template</label>
+                    <select name="template" id="template" x-model="selectedTemplate" @change="loadTemplate()"
+                            class="form-select">
+                        <option value="">Custom (no template)</option>
+                        {% for t in templates %}
+                        <option value="{{ t.pk }}" data-body="{{ t.body|escapejs }}" {% if t == default_template %}selected{% endif %}>{{ t.name }}{% if t.is_default %} ★{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                    {% include 'core/partials/select_picker.html' %}
+                </div>
+                {% endif %}
+            </div>
+            <textarea name="body_html" id="body_html" rows="20" x-ref="bodyField"
+                      class="form-input mt-4 font-mono"
+                      placeholder="Write or select a template...">{% if default_template %}{{ default_template.body }}{% endif %}</textarea>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Additional Terms</h2>
+            <textarea name="additional_terms" rows="4"
+                      class="form-input mt-4"
+                      placeholder="Any additional terms or conditions..."></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+            <a href="{% url 'core:resume_detail' resume.uuid %}" class="btn-secondary rounded-xl">Cancel</a>
+            <button type="submit" class="btn-primary rounded-xl px-6 py-2.5 text-sm font-semibold text-white">Create Draft</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function offerForm() {
+    return {
+        selectedTemplate: '{{ default_template.pk|default:"" }}',
+        loadTemplate() {
+            const sel = document.getElementById('template');
+            const opt = sel.options[sel.selectedIndex];
+            const body = opt.dataset.body || '';
+            this.$refs.bodyField.value = body;
+        },
+    };
+}
+</script>
+{% endblock %}

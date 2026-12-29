@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Offer Letter — {{ offer.resume.job.title }} — RecruitAI{% endblock %}
+{% block topbar %}{% include 'partials/brand_logo.html' with variant='hero' href=None class='flex justify-center py-8' %}{% endblock %}
+{% block mobile_menu %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto" x-data="{ action: '' }">
+    <div class="rounded-2xl border border-zinc-200/80 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+        <div class="border-b border-zinc-100 px-6 py-5 dark:border-zinc-800">
+            <h1 class="text-xl font-bold text-zinc-900 dark:text-zinc-100">Offer Letter</h1>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ offer.resume.job.title }}</p>
+        </div>
+
+        <div class="px-6 py-6">
+            <div class="prose prose-zinc max-w-none text-sm dark:prose-invert" style="white-space: pre-wrap;">{{ rendered_body }}</div>
+        </div>
+
+        {% if offer.additional_terms %}
+        <div class="border-t border-zinc-100 px-6 py-5 dark:border-zinc-800">
+            <h3 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Additional Terms</h3>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400" style="white-space: pre-wrap;">{{ offer.additional_terms }}</p>
+        </div>
+        {% endif %}
+
+        {% if offer.expires_at %}
+        <div class="border-t border-zinc-100 px-6 py-4 dark:border-zinc-800">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">This offer expires on <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ offer.expires_at|date:"F d, Y" }}</span>.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-8 rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+        <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Your Response</h2>
+
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+            <button @click="action = 'accept'" class="flex-1 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-all"
+                    :class="action === 'accept' ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300' : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 dark:border-zinc-700 dark:text-zinc-300'">
+                Accept Offer
+            </button>
+            <button @click="action = 'counter'" class="flex-1 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-all"
+                    :class="action === 'counter' ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300' : 'border-zinc-200 text-zinc-700 hover:border-amber-300 dark:border-zinc-700 dark:text-zinc-300'">
+                Counter Offer
+            </button>
+            <button @click="action = 'decline'" class="flex-1 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-all"
+                    :class="action === 'decline' ? 'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300' : 'border-zinc-200 text-zinc-700 hover:border-rose-300 dark:border-zinc-700 dark:text-zinc-300'">
+                Decline
+            </button>
+        </div>
+
+        <form method="post" class="mt-6" x-show="action" x-transition>
+            {% csrf_token %}
+            <input type="hidden" name="action" :value="action">
+
+            <div x-show="action === 'accept'" class="space-y-4">
+                <div>
+                    <label for="signature" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Your Full Name (as signature) <span class="text-red-500">*</span></label>
+                    <input type="text" name="signature" id="signature"
+                           class="form-input mt-1.5"
+                           placeholder="Type your full name">
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">By clicking "Accept", you confirm that you agree to the terms outlined in this offer letter.</p>
+            </div>
+
+            <div x-show="action === 'counter'" class="space-y-4">
+                <div>
+                    <label for="counter_text" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Your Counter Proposal <span class="text-red-500">*</span></label>
+                    <textarea name="counter_text" id="counter_text" rows="4"
+                              class="form-input mt-1.5"
+                              placeholder="Describe what you would like to negotiate..."></textarea>
+                </div>
+            </div>
+
+            <div x-show="action === 'decline'">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">We understand. Click below to formally decline this offer.</p>
+            </div>
+
+            <button type="submit" class="mt-5 w-full rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors"
+                    :class="action === 'accept' ? 'bg-emerald-600 hover:bg-emerald-700' : action === 'counter' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-600 hover:bg-rose-700'">
+                <span x-text="action === 'accept' ? 'Accept Offer' : action === 'counter' ? 'Submit Counter Offer' : 'Decline Offer'"></span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}
+<footer class="mt-auto py-8 text-center text-sm text-zinc-400 dark:text-zinc-600">
+    &copy; {% now "Y" %} RecruitAI. All rights reserved.
+</footer>
+{% endblock %}

@@ -32,6 +32,42 @@ CRITERIA_KEYS = [k for k, _ in EVALUATION_CRITERIA]
 MAX_SCORE = len(CRITERIA_KEYS) * 5  # 100
 
 
+class ScorecardTemplate(models.Model):
+    SCALE_CHOICES = [(3, '1–3'), (4, '1–4'), (5, '1–5'), (10, '1–10')]
+
+    job = models.ForeignKey('core.Job', on_delete=models.CASCADE, related_name='scorecard_templates')
+    name = models.CharField(max_length=200)
+    criteria = models.JSONField(
+        default=list,
+        help_text='List of {"key": "slug", "label": "Display", "description": "optional", "weight": 1}',
+    )
+    max_rating = models.PositiveSmallIntegerField(choices=SCALE_CHOICES, default=5)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        'auth.User', null=True, blank=True, on_delete=models.SET_NULL, related_name='+',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-is_active', '-updated_at']
+
+    def __str__(self):
+        return f"{self.name} ({self.job.title})"
+
+    @property
+    def criteria_keys(self):
+        return [c['key'] for c in self.criteria if 'key' in c]
+
+    @property
+    def max_possible(self):
+        return len(self.criteria) * self.max_rating
+
+    def criteria_with_labels(self):
+        return [(c.get('key', ''), c.get('label', ''), c.get('description', ''), c.get('weight', 1))
+                for c in self.criteria]
+
+
 class Interview(SoftDeleteModel):
     PHASE_CHOICES = [('1', 'Interview 1'), ('2', 'Interview 2'), ('3', 'Interview 3')]
     SCHEDULED, COMPLETED, CANCELLED = 'scheduled', 'completed', 'cancelled'
@@ -151,6 +187,9 @@ class InterviewEvaluation(models.Model):
     TOKEN_VALIDITY_DAYS = 30
 
     interview = models.ForeignKey(Interview, on_delete=models.CASCADE, related_name='evaluations')
+    scorecard_template = models.ForeignKey(
+        ScorecardTemplate, null=True, blank=True, on_delete=models.SET_NULL, related_name='+',
+    )
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     token_expires_at = models.DateTimeField(null=True, blank=True)
 
@@ -223,16 +262,33 @@ class InterviewEvaluation(models.Model):
         return max(0, delta.days)
 
     @property
+    def effective_criteria(self):
+        if self.scorecard_template:
+            return self.scorecard_template.criteria_with_labels()
+        return [(k, label, '', 1) for k, label in EVALUATION_CRITERIA]
+
+    @property
+    def effective_max_rating(self):
+        return self.scorecard_template.max_rating if self.scorecard_template else 5
+
+    @property
     def total_score(self):
         if not self.scores:
             return None
-        vals = [v for v in self.scores.values() if isinstance(v, int) and 1 <= v <= 5]
+        max_r = self.effective_max_rating
+        vals = [v for v in self.scores.values() if isinstance(v, int) and 1 <= v <= max_r]
         return sum(vals) if vals else None
+
+    @property
+    def max_possible_score(self):
+        criteria = self.effective_criteria
+        return len(criteria) * self.effective_max_rating
 
     @property
     def percentage(self):
         ts = self.total_score
-        return round((ts / MAX_SCORE) * 100) if ts is not None else None
+        mx = self.max_possible_score
+        return round((ts / mx) * 100) if ts is not None and mx else None
 
     @property
     def impression_label(self):
@@ -249,9 +305,14 @@ class InterviewEvaluation(models.Model):
     def scores_with_labels(self):
         """Returns list of (label, score) for template rendering."""
         result = []
-        for key, label in EVALUATION_CRITERIA:
-            score = self.scores.get(key) if self.scores else None
-            result.append((label, score))
+        if self.scorecard_template:
+            for key, label, desc, weight in self.scorecard_template.criteria_with_labels():
+                score = self.scores.get(key) if self.scores else None
+                result.append((label, score))
+        else:
+            for key, label in EVALUATION_CRITERIA:
+                score = self.scores.get(key) if self.scores else None
+                result.append((label, score))
         return result
 
     @property

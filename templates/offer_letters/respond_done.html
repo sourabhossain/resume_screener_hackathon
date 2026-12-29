@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Response Submitted — RecruitAI{% endblock %}
+{% block topbar %}{% include 'partials/brand_logo.html' with variant='hero' href=None class='flex justify-center py-8' %}{% endblock %}
+{% block mobile_menu %}{% endblock %}
+
+{% block content %}
+<div class="flex min-h-[50vh] items-center justify-center">
+    <div class="max-w-md text-center">
+        {% if accepted %}
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/50">
+            <svg class="h-8 w-8 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h1 class="mt-6 text-2xl font-bold text-zinc-900 dark:text-zinc-100">Offer Accepted!</h1>
+        <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">Congratulations! You have accepted the offer for <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.resume.job.title }}</span>. We will be in touch with the next steps.</p>
+        {% elif counter %}
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/50">
+            <svg class="h-8 w-8 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        </div>
+        <h1 class="mt-6 text-2xl font-bold text-zinc-900 dark:text-zinc-100">Counter Offer Submitted</h1>
+        <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">Your counter proposal has been sent to the hiring team for <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ offer.resume.job.title }}</span>. They will review it and get back to you.</p>
+        {% else %}
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <svg class="h-8 w-8 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </div>
+        <h1 class="mt-6 text-2xl font-bold text-zinc-900 dark:text-zinc-100">Offer Declined</h1>
+        <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">Thank you for considering the position. We wish you all the best in your career.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}
+<footer class="mt-auto py-8 text-center text-sm text-zinc-400 dark:text-zinc-600">
+    &copy; {% now "Y" %} RecruitAI. All rights reserved.
+</footer>
+{% endblock %}

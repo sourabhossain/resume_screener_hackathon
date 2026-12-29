@@ -68,6 +68,7 @@ urlpatterns = [
     path('', include('apps.reference_checks.urls')),
     path('', include('apps.sei_assessment.urls')),
     path('portal/', include('apps.candidate_portal.urls')),
+    path('offers/', include('apps.offer_letters.urls')),
 
     # API URLs
     path('api/', include('apps.core.api_urls')),

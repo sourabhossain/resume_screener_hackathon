@@ -1,0 +1,26 @@
+{% if offers %}
+<div class="space-y-3">
+    {% for offer in offers %}
+    <a href="{% url 'offer_letters:detail' offer.pk %}" class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
+        <div class="min-w-0">
+            <p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ offer.position|default:offer.resume.job.title }}</p>
+            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ offer.created_at|date:"M d, Y" }}{% if offer.salary %} · {{ offer.salary }}{% endif %}</p>
+        </div>
+        {% with tone=offer.tone %}
+        <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold
+            {% if tone == 'emerald' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300
+            {% elif tone == 'rose' %}bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300
+            {% elif tone == 'sky' %}bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300
+            {% elif tone == 'amber' %}bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300
+            {% else %}bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400{% endif %}">
+            {{ offer.get_status_display }}
+        </span>
+        {% endwith %}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+<a href="{% url 'offer_letters:create' resume.uuid %}" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Create Offer Letter
+</a>

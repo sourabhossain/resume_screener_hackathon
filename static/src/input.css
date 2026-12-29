@@ -31,7 +31,7 @@
 }
 
 @layer components {
-    /* SSL Wireless brand lockup */
+    /* RecruitAI brand lockup */
     .brand-lockup {
         display: inline-flex;
         align-items: center;
@@ -193,24 +193,90 @@
         background: rgba(9, 9, 11, 0.78);
     }
     .card-hover {
-        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .card-hover:hover {
         transform: translateY(-2px);
         box-shadow: 0 12px 40px -16px rgba(15, 23, 42, 0.18);
+        border-color: #d4d4d8;
     }
     .dark .card-hover:hover {
         box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.55);
+        border-color: #3f3f46;
+    }
+    .page-card {
+        background: #ffffff;
+        border: 1px solid #e4e4e7;
+        border-radius: 1rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 24px -4px rgba(15, 23, 42, 0.06);
+    }
+    .dark .page-card {
+        background: #18181b;
+        border-color: #27272a;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 32px -8px rgba(0, 0, 0, 0.35);
     }
     .btn-primary {
         background-color: #1c1917;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 16px -6px rgba(0, 0, 0, 0.30);
-        transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }
     .btn-primary:hover {
         background-color: #0c0a09;
         transform: translateY(-1px);
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 8px 24px -8px rgba(0, 0, 0, 0.35);
+    }
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #3f3f46;
+        background-color: #ffffff;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-secondary:hover {
+        background-color: #fafafa;
+        border-color: #d4d4d8;
+        transform: translateY(-0.5px);
+    }
+    .dark .btn-secondary {
+        color: #d4d4d8;
+        background-color: #27272a;
+        border-color: #3f3f46;
+    }
+    .dark .btn-secondary:hover {
+        background-color: #3f3f46;
+        border-color: #52525b;
+    }
+    .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #dc2626;
+        background-color: #ffffff;
+        border: 1px solid #fecaca;
+        border-radius: 0.75rem;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-danger:hover {
+        background-color: #fef2f2;
+        border-color: #fca5a5;
+    }
+    .dark .btn-danger {
+        color: #f87171;
+        background-color: rgba(220, 38, 38, 0.08);
+        border-color: rgba(220, 38, 38, 0.25);
+    }
+    .dark .btn-danger:hover {
+        background-color: rgba(220, 38, 38, 0.14);
     }
     /* brand-blue focus ring */
     .btn-primary:focus-visible {
@@ -772,10 +838,17 @@
 }
 
 .animate-fade-in {
-    animation: fadeIn 0.6s ease-out forwards;
+    animation: fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+    animation: slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
 }
 .animate-pulse-soft {

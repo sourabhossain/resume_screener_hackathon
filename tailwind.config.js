@@ -58,6 +58,18 @@ module.exports = {
       boxShadow: {
         soft: '0 1px 2px rgba(0,0,0,.04), 0 4px 24px -4px rgba(15,23,42,.08)',
         'soft-dark': '0 1px 2px rgba(0,0,0,.2), 0 8px 32px -8px rgba(0,0,0,.45)',
+        'card': '0 1px 3px rgba(0,0,0,.03), 0 6px 28px -6px rgba(15,23,42,.10)',
+        'card-dark': '0 1px 3px rgba(0,0,0,.2), 0 10px 36px -6px rgba(0,0,0,.50)',
+        'elevated': '0 2px 6px rgba(0,0,0,.04), 0 12px 44px -12px rgba(15,23,42,.14)',
+        'elevated-dark': '0 2px 6px rgba(0,0,0,.3), 0 16px 48px -12px rgba(0,0,0,.60)',
+      },
+      borderRadius: {
+        '2xl': '1rem',
+        '3xl': '1.25rem',
+        '4xl': '1.5rem',
+      },
+      transitionTimingFunction: {
+        'smooth': 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },
