@@ -39,7 +39,7 @@
                  style="display:none"
                  class="absolute right-0 z-50 mt-2 w-56 origin-top-right overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
                 <div class="border-b border-zinc-100 px-4 py-3 dark:border-zinc-700">
-                    <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ profile.name }}</p>
+                    <p class="text-sm font-bold text-zinc-900 dark:text-white">{{ profile.name }}</p>
                     <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ email }}</p>
                 </div>
                 <a href="{% url 'candidate_portal:profile' %}"
@@ -61,7 +61,7 @@
 {% block content %}
 <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
     <div class="mb-8">
-        <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Welcome back, {{ profile.name|truncatewords:1 }}
         </h1>
         <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
@@ -75,11 +75,11 @@
         <div class="space-y-4">
         {% for app in applications %}
             <a href="{% url 'candidate_portal:application_detail' uuid=app.resume.uuid %}"
-               class="group block overflow-hidden rounded-2xl border border-zinc-200/80 bg-white transition-all hover:border-zinc-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
+               class="group block overflow-hidden rounded-2xl border border-zinc-200/70 bg-white card-hover dark:border-zinc-800/80 dark:bg-zinc-900">
                 <div class="p-5 sm:p-6">
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0 flex-1">
-                            <h3 class="text-base font-semibold text-zinc-900 group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-blue-light">
+                            <h3 class="text-base font-bold text-zinc-900 group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-blue-light">
                                 {{ app.resume.job.title }}
                             </h3>
                             <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -150,11 +150,11 @@
         <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Open Positions</h2>
         <div class="grid gap-4 sm:grid-cols-2">
             {% for job in open_jobs %}
-            <div class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all hover:border-zinc-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
-                <h3 class="text-base font-semibold text-zinc-900 dark:text-white">{{ job.title }}</h3>
+            <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white p-5 card-hover dark:border-zinc-800/80 dark:bg-zinc-900">
+                <h3 class="text-base font-bold text-zinc-900 dark:text-white">{{ job.title }}</h3>
                 <div class="mt-2 flex flex-wrap gap-2">
                     {% if job.employment_type %}
-                    <span class="inline-flex items-center rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-semibold text-primary-700 dark:bg-primary-950/40 dark:text-primary-300">{{ job.get_employment_type_display }}</span>
+                    <span class="inline-flex items-center rounded-full bg-brand-blue/5 px-2.5 py-0.5 text-xs font-semibold text-brand-blue ring-1 ring-inset ring-brand-blue/10 dark:bg-brand-blue/10 dark:text-brand-blue-light dark:ring-brand-blue/20">{{ job.get_employment_type_display }}</span>
                     {% endif %}
                     {% if job.location %}
                     <span class="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ job.location }}</span>

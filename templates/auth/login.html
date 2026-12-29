@@ -7,7 +7,7 @@
 <div class="flex justify-end px-4 pt-4 sm:px-6 lg:px-8">
     <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode); applyThemeColor(darkMode)"
             :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
-            class="rounded-lg border border-zinc-200/80 bg-white/70 p-2.5 backdrop-blur transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/55 dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
+            class="rounded-lg border border-zinc-200/80 bg-white/70 p-2.5 backdrop-blur transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/55 dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
             title="Toggle Dark Mode">
         <svg x-show="darkMode" class="h-5 w-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
@@ -22,18 +22,18 @@
 {% block content %}
 {% url 'core:careers' as brand_home_url %}
 <div class="flex min-h-[68vh] items-center justify-center py-4">
-    <div class="animate-fade-in grid w-full max-w-5xl overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-[0_28px_90px_-30px_rgba(15,23,42,0.35)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_28px_90px_-30px_rgba(0,0,0,0.8)] lg:grid-cols-2">
+    <div class="animate-fade-in grid w-full max-w-5xl overflow-hidden rounded-3xl border border-zinc-200/60 bg-white shadow-elevated dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-elevated-dark lg:grid-cols-2">
 
-        <div class="relative hidden overflow-hidden border-r border-zinc-200/70 bg-zinc-50 p-10 dark:border-zinc-800 dark:bg-zinc-950/40 lg:flex lg:flex-col lg:justify-between">
-            <div class="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand-blue/10 blur-3xl dark:bg-brand-blue/20" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-brand-red/5 blur-3xl dark:bg-brand-red/10" aria-hidden="true"></div>
+        <div class="relative hidden overflow-hidden border-r border-zinc-200/50 bg-gradient-to-br from-zinc-50 via-white to-zinc-50 p-10 dark:border-zinc-800/60 dark:from-zinc-950/60 dark:via-zinc-900 dark:to-zinc-950/60 lg:flex lg:flex-col lg:justify-between">
+            <div class="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-brand-blue/8 blur-3xl dark:bg-brand-blue/15" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-20 -left-16 h-72 w-72 rounded-full bg-indigo-500/4 blur-3xl dark:bg-indigo-400/8" aria-hidden="true"></div>
 
             <div class="relative">
                 {% include 'partials/brand_logo.html' with href=brand_home_url variant='nav' show_product=True show_product_tagline=True %}
             </div>
 
             <div class="relative mt-12">
-                <h2 class="text-2xl font-semibold leading-snug tracking-tight text-zinc-900 dark:text-white">
+                <h2 class="text-2xl font-bold leading-snug tracking-tight text-zinc-900 dark:text-white">
                     Screen candidates with confidence.
                 </h2>
                 <p class="mt-3 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
@@ -70,8 +70,8 @@
             </div>
 
             <div class="mb-8">
-                <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">Sign in</h1>
-                <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">Welcome back to the recruiter workspace.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Sign in</h1>
+                <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Welcome back to the recruiter workspace.</p>
             </div>
 
             <form method="post" hx-boost="false" class="space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
@@ -118,7 +118,7 @@
 
                 <div class="flex items-center justify-between pt-1">
                     <label class="flex cursor-pointer items-center gap-2">
-                        <input type="checkbox" name="remember" value="1" {% if request.POST.remember %}checked{% endif %} class="h-4 w-4 rounded border-zinc-300 text-primary-600 focus:ring-2 focus:ring-primary-500/35 focus:ring-offset-0 dark:border-zinc-600 dark:bg-zinc-900">
+                        <input type="checkbox" name="remember" value="1" {% if request.POST.remember %}checked{% endif %} class="h-4 w-4 rounded border-zinc-300 text-brand-blue focus:ring-2 focus:ring-brand-blue/35 focus:ring-offset-0 dark:border-zinc-600 dark:bg-zinc-900">
                         <span class="text-sm text-zinc-600 dark:text-zinc-400">Remember me</span>
                     </label>
                 </div>

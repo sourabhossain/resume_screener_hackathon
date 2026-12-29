@@ -6,15 +6,15 @@
 <div class="mx-auto">
 
     <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-sm print:hidden">
-        <a href="{% url 'core:job_list' %}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-primary-50 hover:text-primary-700 dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700">
+        <a href="{% url 'core:job_list' %}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-brand-blue/5 hover:text-brand-blue dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700">
             Jobs
         </a>
         <svg class="h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <a href="{% url 'core:job_detail' job.slug %}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-primary-50 hover:text-primary-700 dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700">
+        <a href="{% url 'core:job_detail' job.slug %}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-brand-blue/5 hover:text-brand-blue dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700">
             {{ job.title|truncatechars:28 }}
         </a>
         <svg class="h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="font-semibold text-zinc-900 dark:text-white">Rank Report</span>
+        <span class="font-bold text-zinc-900 dark:text-white">Rank Report</span>
     </nav>
 
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -69,13 +69,13 @@
     <div class="mb-5 flex flex-wrap gap-2 print:hidden">
         <a href="?phase="
            class="rounded-full px-4 py-1.5 text-sm font-semibold transition
-                  {% if not phase_filter %}bg-primary-600 text-white shadow-sm{% else %}bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700{% endif %}">
+                  {% if not phase_filter %}bg-brand-blue text-white shadow-sm{% else %}bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700{% endif %}">
             All Phases
         </a>
         {% for ph in all_phases %}
         <a href="?phase={{ ph }}"
            class="rounded-full px-4 py-1.5 text-sm font-semibold transition
-                  {% if phase_filter == ph %}bg-primary-600 text-white shadow-sm{% else %}bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700{% endif %}">
+                  {% if phase_filter == ph %}bg-brand-blue text-white shadow-sm{% else %}bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700{% endif %}">
             Interview {{ ph }}
         </a>
         {% endfor %}
@@ -83,7 +83,7 @@
     {% endif %}
 
     {% if candidates %}
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-zinc-100 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/60">
@@ -117,7 +117,7 @@
 
                     <td class="px-4 py-4">
                         <a href="{% url 'core:resume_detail' r.uuid %}" class="group/link">
-                            <p class="font-semibold text-zinc-900 group-hover/link:text-primary-600 dark:text-zinc-100 dark:group-hover/link:text-primary-400">{{ r.candidate_name }}</p>
+                            <p class="font-bold text-zinc-900 group-hover/link:text-brand-blue dark:text-zinc-100 dark:group-hover/link:text-brand-blue-light">{{ r.candidate_name }}</p>
                             <p class="text-xs text-zinc-400">{{ r.email|default:"" }}</p>
                         </a>
                     </td>
@@ -125,7 +125,7 @@
                     <td class="hidden px-4 py-4 sm:table-cell print:table-cell">
                         <div class="flex flex-wrap gap-1">
                             {% for ph in c.phases %}
-                            <span class="rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-semibold text-primary-700 dark:bg-primary-950/50 dark:text-primary-300">P{{ ph }}</span>
+                            <span class="rounded-full bg-brand-blue/10 px-2 py-0.5 text-[11px] font-semibold text-brand-blue dark:bg-brand-blue/10 dark:text-brand-blue-light">P{{ ph }}</span>
                             {% endfor %}
                         </div>
                     </td>

@@ -5,11 +5,11 @@
 {% block content %}
 <div class="mb-6">
     <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
-        <a href="{% url 'core:job_list' %}" class="transition hover:text-primary-600 dark:hover:text-primary-400">Jobs</a>
+        <a href="{% url 'core:job_list' %}" class="transition hover:text-brand-blue dark:hover:text-brand-blue-light">Jobs</a>
         <svg class="mx-2 h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
         </svg>
-        <a href="{% url 'core:job_detail' job.slug %}" class="transition hover:text-primary-600 dark:hover:text-primary-400">{{ job.title|truncatechars:40 }}</a>
+        <a href="{% url 'core:job_detail' job.slug %}" class="transition hover:text-brand-blue dark:hover:text-brand-blue-light">{{ job.title|truncatechars:40 }}</a>
         <svg class="mx-2 h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
         </svg>
@@ -42,26 +42,26 @@
             @change="addFiles($event.target.files)"
         >
 
-        <div class="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+        <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
 
             <div
                 role="button" tabindex="0" aria-label="Choose resume files (PDF or DOCX)"
                 @keydown.enter.prevent="$refs.fileInput.click()" @keydown.space.prevent="$refs.fileInput.click()"
                 class="m-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 sm:m-6 sm:py-14"
-                :class="dragOver ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/20' : 'border-zinc-300 bg-zinc-50 hover:border-primary-400 hover:bg-primary-50/40 dark:border-zinc-700 dark:bg-zinc-800/40 dark:hover:border-primary-600'"
+                :class="dragOver ? 'border-brand-blue bg-brand-blue/5 dark:bg-brand-blue/10' : 'border-zinc-300 bg-zinc-50 hover:border-brand-blue hover:bg-brand-blue/5 dark:border-zinc-700 dark:bg-zinc-800/40 dark:hover:border-brand-blue'"
                 @dragenter.prevent="dragOver = true"
                 @dragleave.prevent="dragOver = false"
                 @dragover.prevent
                 @drop.prevent="dragOver = false; addFiles($event.dataTransfer.files)"
                 @click="$refs.fileInput.click()"
             >
-                <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-950/50">
-                    <svg class="h-8 w-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-blue/10 dark:bg-brand-blue/10">
+                    <svg class="h-8 w-8 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
                     </svg>
                 </div>
                 <p class="text-base font-semibold text-zinc-800 dark:text-zinc-200">
-                    <span x-show="!dragOver">Drag &amp; drop files here, or <span class="text-primary-600 dark:text-primary-400">browse</span></span>
+                    <span x-show="!dragOver">Drag &amp; drop files here, or <span class="text-brand-blue dark:text-brand-blue-light">browse</span></span>
                     <span x-show="dragOver">Drop to add files</span>
                 </p>
                 <p class="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">PDF or DOCX · max 5 MB each · up to 20 files</p>

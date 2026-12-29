@@ -229,15 +229,18 @@
 </style>
 
 <div class="dash">
-    <div class="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div class="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
-            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">Recruitment workspace</p>
-            <h1 class="mb-2 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">Recruitment overview</h1>
-            <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {{ active_jobs }} active job{{ active_jobs|pluralize }} &middot; {{ total_jobs }} in total &middot; AI screening, assessments, verification and offers in one view.
+            <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-blue/15 bg-brand-blue/5 px-3 py-1 dark:border-brand-blue-light/15 dark:bg-brand-blue-light/5">
+                <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-blue dark:bg-brand-blue-light" style="animation: pulseSoft 2.5s ease-in-out infinite"></span>
+                <span class="text-xs font-semibold tracking-wide text-brand-blue dark:text-brand-blue-light">Recruitment workspace</span>
+            </div>
+            <h1 class="mb-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">Recruitment overview</h1>
+            <p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                {{ active_jobs }} active job{{ active_jobs|pluralize }} · {{ total_jobs }} in total · AI screening, assessments, verification and offers in one view.
             </p>
         </div>
-        <a href="{% url 'core:job_create' %}" class="btn-primary inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-6 py-3.5 text-sm font-semibold text-white shadow-md lg:self-auto">
+        <a href="{% url 'core:job_create' %}" class="btn-primary inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-6 py-3.5 text-sm font-semibold text-white lg:self-auto">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             <span>New job</span>
         </a>
@@ -720,14 +723,14 @@
         </section>
     </div>
 
-    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div class="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
-            <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-zinc-800">
+    <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <div class="flex items-center justify-between border-b border-zinc-100/80 px-6 py-5 dark:border-zinc-800/80">
                 <div>
-                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Recent jobs</h2>
-                    <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-500">Latest postings</p>
+                    <h2 class="text-base font-bold text-zinc-900 dark:text-white">Recent jobs</h2>
+                    <p class="mt-0.5 text-sm text-zinc-400 dark:text-zinc-500">Latest postings</p>
                 </div>
-                <a href="{% url 'core:job_list' %}" class="group flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-primary-600 transition-colors hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-950/50">
+                <a href="{% url 'core:job_list' %}" class="group inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-brand-blue transition-colors hover:bg-brand-blue/5 dark:text-brand-blue-light dark:hover:bg-brand-blue-light/10">
                     View all
                     <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                 </a>
@@ -737,7 +740,7 @@
                 <a href="{% url 'core:job_detail' job.slug %}" class="group block px-6 py-4 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/60">
                     <div class="flex items-start justify-between">
                         <div class="min-w-0 flex-1">
-                            <h3 class="truncate font-medium text-zinc-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">{{ job.title }}</h3>
+                            <h3 class="truncate font-medium text-zinc-900 transition-colors group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-blue-light">{{ job.title }}</h3>
                             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-500">{{ job.resume_count }} candidate{{ job.resume_count|pluralize }}</p>
                         </div>
                         <span class="ml-4 shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold
@@ -751,16 +754,16 @@
                 {% empty %}
                 <div class="px-6 py-12 text-center">
                     <p class="mb-2 text-zinc-500 dark:text-zinc-500">No jobs yet.</p>
-                    <a href="{% url 'core:job_create' %}" class="font-semibold text-primary-600 hover:underline dark:text-primary-400">Create your first job</a>
+                    <a href="{% url 'core:job_create' %}" class="font-semibold text-brand-blue hover:underline dark:text-brand-blue-light">Create your first job</a>
                 </div>
                 {% endfor %}
             </div>
         </div>
 
-        <div class="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
-            <div class="border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-6">
-                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Recent candidates</h2>
-                <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Latest submissions</p>
+        <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+            <div class="border-b border-zinc-100/80 px-5 py-5 dark:border-zinc-800/80 sm:px-6">
+                <h2 class="text-base font-bold text-zinc-900 dark:text-white">Recent candidates</h2>
+                <p class="mt-0.5 text-sm text-zinc-400 dark:text-zinc-500">Latest submissions</p>
             </div>
             <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {% for resume in recent_resumes %}
@@ -768,11 +771,11 @@
                     {% with display_name=resume.candidate_name|title %}
                     <div class="flex items-center justify-between gap-3 sm:gap-4">
                         <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-600 to-primary-700 text-sm font-semibold text-white shadow-sm ring-2 ring-white dark:ring-zinc-900">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-brand-blue-dark text-sm font-semibold text-white shadow-sm ring-2 ring-white dark:ring-zinc-900">
                                 {{ display_name|slice:":1"|upper }}
                             </div>
                             <div class="min-w-0 py-0.5">
-                                <h3 class="truncate text-[15px] font-semibold leading-snug tracking-tight text-zinc-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">{{ display_name }}</h3>
+                                <h3 class="truncate text-[15px] font-bold leading-snug tracking-tight text-zinc-900 transition-colors group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-blue-light">{{ display_name }}</h3>
                                 <p class="mt-0.5 truncate text-sm leading-snug text-zinc-500 dark:text-zinc-400" title="{{ resume.job.title }}">{{ resume.job.title|truncatechars:36 }}</p>
                             </div>
                         </div>

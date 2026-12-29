@@ -1,7 +1,7 @@
 {% with report=assessment.integrity_report %}
 <section class="my-8 rounded-2xl border p-5 sm:p-6 {% if report.flags %}border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20{% else %}border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900{% endif %}" aria-labelledby="integrity-title">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="integrity-title" class="text-base font-semibold text-zinc-900 dark:text-white">Sitting integrity</h2>
+        <h2 id="integrity-title" class="text-base font-bold text-zinc-900 dark:text-white">Sitting integrity</h2>
         <span class="text-sm font-semibold {% if report.flags %}text-amber-800 dark:text-amber-300{% else %}text-emerald-700 dark:text-emerald-400{% endif %}">
             {% if report.flags %}{{ report.flags }} flag{{ report.flags|pluralize }} recorded{% else %}Nothing recorded{% endif %}
         </span>
@@ -15,7 +15,7 @@
         {% for label, count in report.rows %}
         <li class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900">
             <span class="text-zinc-700 dark:text-zinc-300">{{ label }}</span>
-            <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ count }}</span>
+            <span class="font-bold tabular-nums text-zinc-900 dark:text-white">{{ count }}</span>
         </li>
         {% endfor %}
     </ul>

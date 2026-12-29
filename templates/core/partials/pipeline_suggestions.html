@@ -6,11 +6,11 @@
     {% for s in suggestions %}
     <a href="{% url 'core:resume_detail' s.uuid %}" hx-boost="false"
        class="group flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-zinc-50 active:bg-zinc-100 dark:hover:bg-zinc-800/70 dark:active:bg-zinc-800 {% if not forloop.last %}border-b border-zinc-50 dark:border-zinc-800/60{% endif %}">
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white shadow-sm group-hover:bg-primary-500">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-blue text-xs font-bold text-white shadow-sm group-hover:bg-brand-blue">
             {{ s.candidate_name|slice:":1"|upper }}
         </div>
         <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ s.candidate_name|title }}</p>
+            <p class="truncate text-sm font-bold text-zinc-900 dark:text-white">{{ s.candidate_name|title }}</p>
             <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {% if s.email %}
                 <span class="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -35,7 +35,7 @@
             </span>
             <span class="hidden text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 sm:inline">{{ s.status_label }}</span>
         </span>
-        <svg class="h-4 w-4 shrink-0 text-zinc-300 transition-colors group-hover:text-primary-400 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        <svg class="h-4 w-4 shrink-0 text-zinc-300 transition-colors group-hover:text-brand-blue-light dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
     </a>
     {% endfor %}
 </div>

@@ -7,7 +7,7 @@
 <div class="flex justify-end px-4 pt-4 sm:px-6 lg:px-8">
     <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode); applyThemeColor(darkMode)"
             :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
-            class="rounded-lg border border-zinc-200/80 bg-white/70 p-2.5 backdrop-blur transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/55 dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
+            class="rounded-lg border border-zinc-200/80 bg-white/70 p-2.5 backdrop-blur transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/55 dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
             title="Toggle Dark Mode">
         <svg x-show="darkMode" class="h-5 w-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
@@ -33,7 +33,7 @@
             </div>
 
             <div class="mb-6 text-center">
-                <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">Check your email</h1>
+                <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Check your email</h1>
                 <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                     We sent a 6-digit code to <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ email }}</span>
                 </p>

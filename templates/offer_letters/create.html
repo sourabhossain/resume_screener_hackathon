@@ -16,7 +16,7 @@
         {% csrf_token %}
 
         <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
-            <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Offer Details</h2>
+            <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">Offer Details</h2>
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="position" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Position</label>
@@ -43,7 +43,7 @@
 
         <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Offer Letter Content</h2>
+                <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">Offer Letter Content</h2>
                 {% if templates %}
                 <div class="select-picker" x-data="selectPicker()" @keydown.escape.stop="close(true)" @click.outside="close(false)">
                     <label for="template" class="sr-only">Choose template</label>
@@ -64,7 +64,7 @@
         </div>
 
         <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
-            <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Additional Terms</h2>
+            <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">Additional Terms</h2>
             <textarea name="additional_terms" rows="4"
                       class="form-input mt-4"
                       placeholder="Any additional terms or conditions..."></textarea>

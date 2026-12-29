@@ -56,12 +56,15 @@ module.exports = {
         },
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(0,0,0,.04), 0 4px 24px -4px rgba(15,23,42,.08)',
-        'soft-dark': '0 1px 2px rgba(0,0,0,.2), 0 8px 32px -8px rgba(0,0,0,.45)',
-        'card': '0 1px 3px rgba(0,0,0,.03), 0 6px 28px -6px rgba(15,23,42,.10)',
-        'card-dark': '0 1px 3px rgba(0,0,0,.2), 0 10px 36px -6px rgba(0,0,0,.50)',
-        'elevated': '0 2px 6px rgba(0,0,0,.04), 0 12px 44px -12px rgba(15,23,42,.14)',
-        'elevated-dark': '0 2px 6px rgba(0,0,0,.3), 0 16px 48px -12px rgba(0,0,0,.60)',
+        soft: '0 1px 2px rgba(0,0,0,.03), 0 2px 8px -2px rgba(15,23,42,.06), 0 6px 24px -4px rgba(15,23,42,.07)',
+        'soft-dark': '0 1px 2px rgba(0,0,0,.2), 0 4px 12px -2px rgba(0,0,0,.35), 0 8px 32px -8px rgba(0,0,0,.4)',
+        'card': '0 0 0 1px rgba(15,23,42,.03), 0 1px 3px rgba(0,0,0,.02), 0 8px 30px -6px rgba(15,23,42,.09)',
+        'card-dark': '0 0 0 1px rgba(255,255,255,.03), 0 1px 3px rgba(0,0,0,.2), 0 10px 36px -6px rgba(0,0,0,.50)',
+        'elevated': '0 0 0 1px rgba(15,23,42,.04), 0 4px 10px -2px rgba(15,23,42,.06), 0 16px 50px -12px rgba(15,23,42,.14)',
+        'elevated-dark': '0 0 0 1px rgba(255,255,255,.04), 0 4px 10px -2px rgba(0,0,0,.3), 0 20px 56px -12px rgba(0,0,0,.55)',
+        'glow': '0 0 20px -4px rgba(79,70,229,.15), 0 4px 24px -6px rgba(15,23,42,.08)',
+        'glow-dark': '0 0 24px -4px rgba(129,140,248,.12), 0 8px 32px -8px rgba(0,0,0,.45)',
+        'inner-glow': 'inset 0 1px 0 rgba(255,255,255,.06)',
       },
       borderRadius: {
         '2xl': '1rem',
@@ -70,6 +73,11 @@ module.exports = {
       },
       transitionTimingFunction: {
         'smooth': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'spring': 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'shimmer': 'linear-gradient(110deg, transparent 33%, rgba(255,255,255,.03) 50%, transparent 67%)',
       },
     },
   },

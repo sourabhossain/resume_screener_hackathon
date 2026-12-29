@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="mb-8">
-    <h1 class="mb-2 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">Talent Pool</h1>
+    <h1 class="mb-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Talent Pool</h1>
     <p class="text-zinc-600 dark:text-zinc-400">Candidates flagged for future opportunities</p>
 </div>
 
@@ -16,12 +16,12 @@
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
         <input type="search" name="q" value="{{ search_q }}" placeholder="Search candidates..." aria-label="Search candidates"
-               class="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+               class="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
     </form>
 </div>
 
 {% if page_obj.object_list %}
-<div class="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900">
+<div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900">
     <div class="relative overflow-x-auto">
     <table class="w-full min-w-[44rem] text-sm">
         <thead>
@@ -38,7 +38,7 @@
             {% for resume in page_obj %}
             <tr class="transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
                 <td class="px-5 py-3">
-                    <p class="font-semibold text-zinc-900 dark:text-white">{{ resume.candidate_name|title }}</p>
+                    <p class="font-bold text-zinc-900 dark:text-white">{{ resume.candidate_name|title }}</p>
                     {% if resume.email %}
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ resume.email }}</p>
                     {% endif %}
