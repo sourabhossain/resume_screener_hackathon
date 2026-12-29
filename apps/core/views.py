@@ -1215,8 +1215,44 @@ def _superuser_required(view_fn):
 
 @_superuser_required
 def user_list(request):
-    users = User.objects.order_by('-is_superuser', '-is_active', 'username')
-    return render(request, 'users/user_list.html', {'users': users})
+    from django.core.paginator import Paginator
+
+    SORT_MAP = {
+        'username': ['username'],
+        'email': ['email'],
+        'role': ['-is_superuser', '-is_staff'],
+        'status': ['-is_active'],
+        'last_login': ['-last_login'],
+    }
+    sort = request.GET.get('sort', '')
+    direction = request.GET.get('dir', 'asc')
+
+    if sort in SORT_MAP:
+        ordering = SORT_MAP[sort]
+        if direction == 'desc':
+            ordering = [
+                f[1:] if f.startswith('-') else f'-{f}'
+                for f in ordering
+            ]
+        users = User.objects.order_by(*ordering)
+    else:
+        users = User.objects.order_by('-is_superuser', '-is_active', 'username')
+
+    per_page = request.GET.get('per_page', '10')
+    try:
+        per_page = max(1, min(int(per_page), 100))
+    except (ValueError, TypeError):
+        per_page = 10
+
+    page_obj = Paginator(users, per_page).get_page(request.GET.get('page', 1))
+
+    return render(request, 'users/user_list.html', {
+        'users': page_obj,
+        'page_obj': page_obj,
+        'current_sort': sort,
+        'current_dir': direction,
+        'per_page': per_page,
+    })
 
 
 @_superuser_required
