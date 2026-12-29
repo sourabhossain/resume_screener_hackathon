@@ -24,7 +24,7 @@ class TestLinkExtractor:
 
     def test_email_addresses_degrees_and_file_names_are_not_links(self):
         from apps.core.services.link_extractor import LinkExtractor
-        text = ("Asha Rahman, asha.rahman@sslwireless.com. B.Sc in CSE, M.Com, B.Tech. "
+        text = ("Asha Rahman, asha.rahman@example.com. B.Sc in CSE, M.Com, B.Tech. "
                 "CV: asha_resume.pdf. Portfolio: asha.dev, https://www.behance.net/asha")
         urls = [l.url for l in LinkExtractor.extract(text)]
         assert urls == ['https://asha.dev', 'https://www.behance.net/asha']

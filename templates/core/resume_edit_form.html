@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ title }} · SSL Wireless Careers{% endblock %}
+{% block title %}{{ title }} · RecruitAI{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto">
@@ -92,7 +92,7 @@
                         <div x-show="!fileName"
                              {% if resume.file %}style="display:none"{% endif %}
                              class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors"
-                             :class="dragCounter > 0 ? 'border-[#284699] bg-[#284699]/5 dark:bg-[#284699]/15' : 'border-zinc-300 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500'"
+                             :class="dragCounter > 0 ? 'border-[#4F46E5] bg-[#4F46E5]/5 dark:bg-[#4F46E5]/15' : 'border-zinc-300 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500'"
                              @dragenter.prevent="dragCounter++"
                              @dragleave.prevent="dragCounter--"
                              @dragover.prevent

@@ -178,7 +178,7 @@ def test_r10_interview_double_submit_books_phase_twice(authenticated_client, sam
     from datetime import timedelta
     from apps.interviews import forms as iv_forms
     from apps.interviews.models import Interview
-    panel = django_user_model.objects.create_user('p1', email='p1@sslwireless.com', password='x')
+    panel = django_user_model.objects.create_user('p1', email='p1@example.com', password='x')
     r = Resume.objects.create(job=sample_job, candidate_name='nadia', email='nadia@example.com',
                               recruiter_status='assessment')
     day = (timezone.localdate() + timedelta(days=3))

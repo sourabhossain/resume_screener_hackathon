@@ -17,6 +17,6 @@ This link is for you only; please do not forward it. A calendar invitation is at
 {% else %}
 A calendar update is attached so the slot can be removed from your calendar.
 {% endif %}
-SSL Wireless HR
+RecruitAI Team
 {{ support_email }}
 {% endautoescape %}

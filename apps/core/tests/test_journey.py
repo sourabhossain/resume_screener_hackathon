@@ -26,10 +26,10 @@ def _commit_now(monkeypatch):
 
 @pytest.fixture
 def people(db, django_user_model, sample_job):
-    django_user_model.objects.create_user('recruiter', 'rec@sslwireless.com', 'pw12345!')
-    django_user_model.objects.create_user('hradmin', 'hr@sslwireless.com', 'hrpass123', is_staff=True,
+    django_user_model.objects.create_user('recruiter', 'rec@example.com', 'pw12345!')
+    django_user_model.objects.create_user('hradmin', 'hr@example.com', 'hrpass123', is_staff=True,
                                           first_name='Hasan', last_name='Rahman')
-    panel = django_user_model.objects.create_user('panel', 'panel@sslwireless.com', 'x',
+    panel = django_user_model.objects.create_user('panel', 'panel@example.com', 'x',
                                                   first_name='Panel', last_name='One')
     recruiter, hr = Client(), Client()
     recruiter.login(username='recruiter', password='pw12345!')
@@ -73,7 +73,7 @@ def test_a_candidate_goes_from_the_careers_page_to_onboarded(people):
     assert _status(recruiter, resume, 'shortlisted') == 'shortlisted'
     assert _status(recruiter, resume, 'phone_screen') == 'phone_screen'
     # Applying sends the thank-you note; shortlisting and screening send nothing.
-    assert _subjects('nadia@example.com') == [f'Thank you for applying for {job.title} at SSL Wireless']
+    assert _subjects('nadia@example.com') == [f'Thank you for applying for {job.title} at RecruitAI']
 
     # Assessment: one link, both parts taken, both reports open.
     _status(recruiter, resume, 'assessment')
@@ -170,7 +170,7 @@ def test_a_candidate_goes_from_the_careers_page_to_onboarded(people):
         'shortlisted', 'phone_screen', 'assessment', 'interviewing', 'selected', 'info_received',
         'bgv_completed', 'offer_extended', 'pre_onboarding', 'hired']
     assert len(_subjects('nadia@example.com')) == 5
-    assert len(_subjects('panel@sslwireless.com')) == 2
+    assert len(_subjects('panel@example.com')) == 2
     for url in (reverse('core:resume_detail', kwargs={'uuid': resume.uuid}), reverse('core:dashboard')):
         assert hr.get(url).status_code == 200
 
@@ -186,8 +186,8 @@ def test_a_rejected_candidate_gets_one_letter_and_nothing_else(people):
     recruiter.post(reverse('employee_form:send', kwargs={'uuid': resume.uuid}))
     recruiter.post(reverse('interviews:create', kwargs={'resume_uuid': resume.uuid}), {'phase': '1'})
 
-    assert _subjects('nadia@example.com') == [f'Thank you for applying for {job.title} at SSL Wireless',
-                                              f'Your application for {job.title} at SSL Wireless']
+    assert _subjects('nadia@example.com') == [f'Thank you for applying for {job.title} at RecruitAI',
+                                              f'Your application for {job.title} at RecruitAI']
 
 
 @pytest.mark.django_db

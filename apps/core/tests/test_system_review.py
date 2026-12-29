@@ -136,9 +136,9 @@ def test_job_description_links_only_allow_safe_schemes(href):
 
 def test_ordinary_links_in_a_job_description_survive():
     from apps.core.templatetags.md import markdown
-    html = str(markdown('# Role\n[apply](https://sslwireless.com/careers) or [mail](mailto:jobs@sslwireless.com)'))
-    assert 'href="https://sslwireless.com/careers"' in html
-    assert 'href="mailto:jobs@sslwireless.com"' in html
+    html = str(markdown('# Role\n[apply](https://recruitai.app/careers) or [mail](mailto:careers@recruitai.app)'))
+    assert 'href="https://recruitai.app/careers"' in html
+    assert 'href="mailto:careers@recruitai.app"' in html
 
 
 @pytest.mark.django_db

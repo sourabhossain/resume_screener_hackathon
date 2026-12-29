@@ -41,7 +41,7 @@ EARLIEST_PASSING_YEAR = 1950
 YES_NO = [('yes', 'Yes'), ('no', 'No')]
 
 CONTACT_PERMISSION = (
-    'May SSL Wireless HR or its authorised Background Check Agency contact '
+    'May RecruitAI HR or its authorised Background Check Agency contact '
 )
 
 RELATIONSHIP_CHOICES = [
@@ -268,7 +268,7 @@ SECTION_A = [
     _q('birth_certificate_copy', 'Upload Birth Certificate Copy (if applicable)',
        FILE, help=_UPLOAD_HELP, no=13),
     _q('verification_consent',
-       'Do you consent to SSL Wireless conducting identity, police, education, '
+       'Do you consent to RecruitAI conducting identity, police, education, '
        'employment, reference and other lawful background verification as part of '
        'the recruitment process?',
        RADIO, required=True, choices=[('yes', 'Yes, I consent'), ('no', 'No')], no=14),

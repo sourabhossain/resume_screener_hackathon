@@ -5,14 +5,14 @@ from django.urls import reverse
 
 @pytest.fixture
 def admin(db, django_user_model, client):
-    user = django_user_model.objects.create_superuser('boss', 'boss@sslwireless.com', 'pw12345!')
+    user = django_user_model.objects.create_superuser('boss', 'boss@example.com', 'pw12345!')
     client.login(username='boss', password='pw12345!')
     return user
 
 
 @pytest.fixture
 def member(db, django_user_model):
-    return django_user_model.objects.create_user('rina', 'rina@sslwireless.com', 'x')
+    return django_user_model.objects.create_user('rina', 'rina@example.com', 'x')
 
 
 def _edit(client, user, **data):
@@ -26,20 +26,20 @@ def _edit(client, user, **data):
 
 @pytest.mark.django_db
 def test_a_superuser_can_change_a_name_email_and_hr_access(client, admin, member):
-    response = _edit(client, member, first_name='Rina', last_name='Akter', email='rina.akter@sslwireless.com',
+    response = _edit(client, member, first_name='Rina', last_name='Akter', email='rina.akter@example.com',
                      is_staff='on')
 
     member.refresh_from_db()
     assert response.status_code == 302
-    assert (member.get_full_name(), member.email, member.is_staff) == ('Rina Akter', 'rina.akter@sslwireless.com', True)
+    assert (member.get_full_name(), member.email, member.is_staff) == ('Rina Akter', 'rina.akter@example.com', True)
 
 
 @pytest.mark.django_db
 def test_two_accounts_cannot_share_an_email(client, admin, member):
-    response = _edit(client, member, email='BOSS@sslwireless.com')
+    response = _edit(client, member, email='BOSS@example.com')
 
     member.refresh_from_db()
-    assert response.status_code == 200 and member.email == 'rina@sslwireless.com'
+    assert response.status_code == 200 and member.email == 'rina@example.com'
 
 
 @pytest.mark.django_db
@@ -58,7 +58,7 @@ def test_you_cannot_remove_your_own_superuser_access(client, admin):
 
 @pytest.mark.django_db
 def test_another_superuser_can_be_made_an_ordinary_user(client, admin, django_user_model):
-    other = django_user_model.objects.create_superuser('second', 's@sslwireless.com', 'x')
+    other = django_user_model.objects.create_superuser('second', 's@example.com', 'x')
 
     _edit(client, other, is_superuser=False)
 
@@ -68,7 +68,7 @@ def test_another_superuser_can_be_made_an_ordinary_user(client, admin, django_us
 
 @pytest.mark.django_db
 def test_only_a_superuser_can_edit_accounts(client, django_user_model, member):
-    django_user_model.objects.create_user('hr', 'hr@sslwireless.com', 'pw12345!', is_staff=True)
+    django_user_model.objects.create_user('hr', 'hr@example.com', 'pw12345!', is_staff=True)
     client.login(username='hr', password='pw12345!')
 
     _edit(client, member, first_name='Hacked')

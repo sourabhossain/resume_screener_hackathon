@@ -19,7 +19,7 @@ DRAFT_URL = reverse('core:job_description_draft')
 
 def _plausible_draft(archetype=jd_archetypes.TECHNICAL):
     """Long enough to clear the usability guard, in the right shape."""
-    return 'About SSL Wireless\n\n' + '\n\n'.join(
+    return 'About RecruitAI\n\n' + '\n\n'.join(
         f'{heading}\nA paragraph of real content under this heading, long '
         f'enough that the length guard does not reject the whole draft as a '
         f'stub that only looks like a description.'
@@ -140,9 +140,9 @@ def test_the_notes_are_marked_as_data_not_instructions():
 
 
 @pytest.mark.parametrize('wrapped,expected_start', [
-    ('```\n{body}\n```', 'About SSL Wireless'),
-    ('```markdown\n{body}\n```', 'About SSL Wireless'),
-    ('{body}', 'About SSL Wireless'),
+    ('```\n{body}\n```', 'About RecruitAI'),
+    ('```markdown\n{body}\n```', 'About RecruitAI'),
+    ('{body}', 'About RecruitAI'),
 ])
 def test_code_fences_are_stripped(wrapped, expected_start):
     body = _plausible_draft()
@@ -153,11 +153,11 @@ def test_code_fences_are_stripped(wrapped, expected_start):
 
 
 def test_markdown_heading_marks_are_stripped():
-    body = _plausible_draft().replace('About SSL Wireless', '## About SSL Wireless')
+    body = _plausible_draft().replace('About RecruitAI', '## About RecruitAI')
     with patch.object(jd.llm_client, 'invoke_text', return_value=body):
         out, _ = jd.generate('Backend Engineer')
     assert '##' not in out
-    assert out.startswith('About SSL Wireless')
+    assert out.startswith('About RecruitAI')
 
 
 def test_a_stub_is_refused_rather_than_pasted_into_the_form():
@@ -312,7 +312,7 @@ def test_a_draft_runs_and_can_be_collected(authenticated_client):
     # Celery runs eagerly under test, so the answer is already waiting.
     state = authenticated_client.get(_status_url(token)).json()
     assert state['status'] == 'done'
-    assert state['text'].startswith('About SSL Wireless')
+    assert state['text'].startswith('About RecruitAI')
 
 
 @pytest.mark.django_db

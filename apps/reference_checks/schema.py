@@ -45,15 +45,15 @@ HEADERS = {
 
 INTROS = {
     EMPLOYER: (
-        'SSL Wireless is conducting an employment background verification for the '
-        'candidate named below. The candidate has authorised SSL Wireless and/or its '
+        'RecruitAI is conducting an employment background verification for the '
+        'candidate named below. The candidate has authorised RecruitAI and/or its '
         'authorised background verification representative to verify employment '
         "information. Please provide factual information from your organisation's "
         'records and only information you are authorised to disclose.'
     ),
     PROFESSIONAL: (
-        'SSL Wireless is conducting a professional reference check for the candidate '
-        'named below. The candidate has authorised SSL Wireless and/or its authorised '
+        'RecruitAI is conducting a professional reference check for the candidate '
+        'named below. The candidate has authorised RecruitAI and/or its authorised '
         'background verification representative to contact the professional '
         'references provided as part of the recruitment process. Please answer based '
         'on your direct professional knowledge of the candidate and provide only '
@@ -101,7 +101,7 @@ CONCERN_CHOICES = [
 ]
 
 CLARIFICATION_LABEL = (
-    'May SSL Wireless HR or its authorised background verification representative '
+    'May RecruitAI HR or its authorised background verification representative '
     'contact you if clarification is required?'
 )
 
@@ -109,7 +109,7 @@ DECLARATION_CHOICES = [('yes', 'Confirmed'), ('no', 'Not confirmed')]
 EMPLOYER_DECLARATION = (
     'I confirm that the information provided above is accurate to the best of my '
     'knowledge, is based on information I am authorised to disclose, and may be used '
-    'by SSL Wireless for recruitment background verification. By submitting this form, '
+    'by RecruitAI for recruitment background verification. By submitting this form, '
     'I provide my confirmation.'
 )
 PROFESSIONAL_DECLARATION = (
@@ -122,7 +122,7 @@ PROFESSIONAL_DECLARATION = (
 
 CANDIDATE_NAME = _q('candidate_full_name', 'Candidate Full Name', required=True, no=1,
                     readonly=True)
-REFERENCE_ID_LABEL = 'SSL Wireless Verification Reference ID'
+REFERENCE_ID_LABEL = 'RecruitAI Verification Reference ID'
 
 # Stored values of the old (pre-FINAL) schema, so older replies still read in words.
 LEGACY_CHOICE_LABELS = {
@@ -212,9 +212,9 @@ EMPLOYER_STEPS = [
            RADIO, choices=REHIRE_CHOICES, no=19),
         _q('additional_information',
            'Any additional factual employment information or correction you would like '
-           'SSL Wireless to note?', TEXTAREA, no=20),
+           'RecruitAI to note?', TEXTAREA, no=20),
     ], 'conduct', description=(
-        'Please answer from official organisational records. SSL Wireless will compare '
+        'Please answer from official organisational records. RecruitAI will compare '
         'the information internally; you do not need to assess whether it matches '
         'information provided by the candidate.'
     )),
@@ -278,7 +278,7 @@ HIRE_AGAIN_CHOICES = [
 PROFESSIONAL_STEPS = [
     _step('candidate', 'Section A', 'Candidate & Reference Details', [
         CANDIDATE_NAME,
-        _q('position_applied_for', 'Position Applied For at SSL Wireless', no=2,
+        _q('position_applied_for', 'Position Applied For at RecruitAI', no=2,
            readonly=True),
         _q('verification_reference_id', REFERENCE_ID_LABEL, required=True, no=3,
            readonly=True),
@@ -456,7 +456,7 @@ ACADEMIC_STEPS = [
            choices=ADAPT_CHOICES),
         _q('recommend',
            'Would you recommend the candidate for the position they have applied for '
-           'at SSL Wireless?', SELECT, required=True, choices=ACADEMIC_RECOMMEND_CHOICES),
+           'at RecruitAI?', SELECT, required=True, choices=ACADEMIC_RECOMMEND_CHOICES),
         _q('recommend_explanation',
            'Please briefly explain your recommendation or reservations', TEXTAREA,
            required_if=when('recommend', 'reservations', 'unable')),

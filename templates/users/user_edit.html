@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Edit {{ target.username }} · SSL Wireless Careers{% endblock %}
+{% block title %}Edit {{ target.username }} · RecruitAI{% endblock %}
 
 {% block content %}
 <div class="mx-auto max-w-xl px-1 sm:px-0">
@@ -50,7 +50,7 @@
 
             <div>
                 <label for="id_email" class="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">Email address</label>
-                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" class="form-input" placeholder="john@sslwireless.com">
+                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" class="form-input" placeholder="john@example.com">
                 <p class="mt-1.5 text-xs text-zinc-400">Interview invitations and evaluation links go here. Without an email, this person cannot be put on an interview panel.</p>
                 {% for e in form.email.errors %}<p class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}
             </div>

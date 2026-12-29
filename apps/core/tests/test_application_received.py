@@ -26,8 +26,8 @@ def test_applying_sends_one_thank_you_email(sample_job):
 
     assert len(mail.outbox) == 1
     message = mail.outbox[0]
-    assert message.to == ['ali@example.com'] and message.reply_to == ['jobs@sslwireless.com']
-    assert message.subject == f'Thank you for applying for {sample_job.title} at SSL Wireless'
+    assert message.to == ['ali@example.com'] and message.reply_to == ['careers@recruitai.app']
+    assert message.subject == f'Thank you for applying for {sample_job.title} at RecruitAI'
     assert 'Dear Ali Hassan' in message.body and sample_job.title in message.body
     assert sample_job.title in message.alternatives[0][0]
 

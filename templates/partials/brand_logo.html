@@ -1,42 +1,54 @@
-{% load static %}
 {% with v=variant|default:"nav" %}
 <a href="{{ href|default:'#' }}"
    class="brand-lockup brand-lockup--{{ v }}{% if class %} {{ class }}{% endif %}"
    {% if aria_label %}aria-label="{{ aria_label }}"{% endif %}>
     {% if v == "icon" %}
-    <img src="{% static 'img/ssl-wireless-icon.png' %}"
-         alt="SSL Wireless"
-         class="brand-logo brand-logo--icon"
-         width="40"
-         height="40"
-         decoding="async">
+    <svg class="brand-logo brand-logo--icon" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+        <circle cx="20" cy="13" r="4.5" fill="white" opacity="0.95"/>
+        <path d="M12 28c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+        <path d="M28 11l3 3-3 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+        <path d="M31 14h-6" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    </svg>
     {% elif v == "hero" %}
-    <img src="{% static 'img/ssl-wireless-logo.png' %}"
-         alt="SSL Wireless"
-         class="brand-logo brand-logo--hero"
-         width="320"
-         height="105"
-         decoding="async">
+    <span class="inline-flex items-center gap-3">
+        <svg class="brand-logo brand-logo--hero" width="56" height="56" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+            <circle cx="20" cy="13" r="4.5" fill="white" opacity="0.95"/>
+            <path d="M12 28c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+            <path d="M28 11l3 3-3 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+            <path d="M31 14h-6" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+        <span class="text-2xl font-bold tracking-tight text-primary-900 dark:text-white">Recruit<span class="text-brand-blue">AI</span></span>
+    </span>
     {% elif v == "footer" %}
-    <img src="{% static 'img/ssl-wireless-logo-nav.png' %}"
-         alt="SSL Wireless"
-         class="brand-logo brand-logo--footer"
-         width="160"
-         height="52"
-         decoding="async">
+    <span class="inline-flex items-center gap-2">
+        <svg class="brand-logo brand-logo--footer" width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+            <circle cx="20" cy="13" r="4.5" fill="white" opacity="0.95"/>
+            <path d="M12 28c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+            <path d="M28 11l3 3-3 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+            <path d="M31 14h-6" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+        <span class="text-sm font-semibold text-primary-700 dark:text-zinc-300">Recruit<span class="text-brand-blue">AI</span></span>
+    </span>
     {% else %}
-    <img src="{% static 'img/ssl-wireless-logo-nav.png' %}"
-         alt="SSL Wireless"
-         class="brand-logo brand-logo--nav"
-         width="160"
-         height="52"
-         decoding="async">
+    <span class="inline-flex items-center gap-2">
+        <svg class="brand-logo brand-logo--nav" width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+            <circle cx="20" cy="13" r="4.5" fill="white" opacity="0.95"/>
+            <path d="M12 28c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+            <path d="M28 11l3 3-3 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+            <path d="M31 14h-6" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+        <span class="text-base font-bold tracking-tight text-primary-900 dark:text-white">Recruit<span class="text-brand-blue">AI</span></span>
+    </span>
     {% endif %}
     {% if show_product %}
     <span class="brand-product">
         <span class="brand-product__label">Careers</span>
         {% if show_product_tagline %}
-        <span class="brand-product__tagline">Hiring platform</span>
+        <span class="brand-product__tagline">AI-powered hiring</span>
         {% endif %}
     </span>
     {% endif %}

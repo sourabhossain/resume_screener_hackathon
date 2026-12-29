@@ -234,7 +234,7 @@ def test_rejecting_or_withdrawing_cancels_interviews_and_closes_every_open_link(
     from apps.reference_checks.models import ReferenceCheck
     from apps.sei_assessment.models import AssessmentInvitation
     monkeypatch.setattr('django.db.transaction.on_commit', lambda fn, *a, **k: fn())
-    panel = django_user_model.objects.create_user('panel', email='panel@sslwireless.com', password='x')
+    panel = django_user_model.objects.create_user('panel', email='panel@example.com', password='x')
     resume = Resume.objects.create(job=sample_job, candidate_name='Out Now', email='out@example.com',
                                    recruiter_status='selected', screening_status='completed',
                                    verification_status='completed')
@@ -255,7 +255,7 @@ def test_rejecting_or_withdrawing_cancels_interviews_and_closes_every_open_link(
 
     interview.refresh_from_db()
     assert interview.status == Interview.CANCELLED
-    assert sorted(m.to[0] for m in mail.outbox) == ['out@example.com', 'panel@sslwireless.com']
+    assert sorted(m.to[0] for m in mail.outbox) == ['out@example.com', 'panel@example.com']
     for row in (form, invitation, check):
         row.refresh_from_db()
         assert row.is_expired and row.otp_verified_at is None

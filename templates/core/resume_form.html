@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ title }} · SSL Wireless Careers{% endblock %}
+{% block title %}{{ title }} · RecruitAI{% endblock %}
 
 {% block content %}
 <div class="mx-auto max-w-3xl px-1 sm:px-0">
@@ -108,8 +108,8 @@
                                @change="if ($event.target.files[0]) handleFile($event.target.files[0])">
 
                         <div x-show="!fileName"
-                             class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#284699] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
-                             :class="dragCounter > 0 ? 'border-[#284699] bg-[#284699]/5 dark:bg-[#284699]/15' : 'border-zinc-300 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500'"
+                             class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
+                             :class="dragCounter > 0 ? 'border-[#4F46E5] bg-[#4F46E5]/5 dark:bg-[#4F46E5]/15' : 'border-zinc-300 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500'"
                              @dragenter.prevent="dragCounter++"
                              @dragleave.prevent="dragCounter--"
                              @dragover.prevent

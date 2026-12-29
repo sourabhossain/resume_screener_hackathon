@@ -99,7 +99,7 @@ _NAME_NUMBER = re.compile(r'\d{6,}')
 def clean_applicant_name(value, *, required=False):
     """A name typed on the public apply form.
 
-    It is echoed in the thank-you email SSL Wireless sends to whatever address
+    It is echoed in the thank-you email RecruitAI sends to whatever address
     was typed, so it must stay a name: a web address or a phone number in it
     would let anyone send company-signed mail with their own text in it.
     """

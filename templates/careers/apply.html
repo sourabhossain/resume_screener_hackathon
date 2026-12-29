@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% load md %}
 
-{% block title %}{% if applications_open %}{{ job.title }} · Apply{% else %}{{ job.title }} · No longer available{% endif %} · SSL Wireless Careers{% endblock %}
+{% block title %}{% if applications_open %}{{ job.title }} · Apply{% else %}{{ job.title }} · No longer available{% endif %} · RecruitAI{% endblock %}
 {% block meta_description %}{% if applications_open %}Apply for {{ job.title }}{% if job.location %} in {{ job.location }}{% endif %}. Upload your resume and submit your application.{% else %}{{ job.title }} is no longer accepting applications. Explore our current openings.{% endif %}{% endblock %}
-{% block og_title %}{{ job.title }} · SSL Wireless Careers{% endblock %}
+{% block og_title %}{{ job.title }} · RecruitAI{% endblock %}
 {% block og_description %}{% if applications_open %}Apply for {{ job.title }}{% if job.location %} in {{ job.location }}{% endif %}.{% else %}This position is no longer available.{% endif %}{% endblock %}
 
 {% block recruiter_nav %}{% endblock %}

@@ -155,7 +155,7 @@ RATING6 = ['Excellent', 'Very Good', 'Good', 'Satisfactory', 'Needs Improvement'
 EMPLOYER_PDF = [
     (1, 'Candidate Full Name', 'text', True, None),
     (2, 'Organisation / Employer Name', 'text', True, None),
-    (3, 'SSL Wireless Verification Reference ID', 'text', True, None),
+    (3, 'RecruitAI Verification Reference ID', 'text', True, None),
     (4, 'Your Full Name', 'text', True, None),
     (5, 'Your Designation / Position', 'text', True, None),
     (6, 'Department / Function', 'text', False, None),
@@ -182,22 +182,22 @@ EMPLOYER_PDF = [
     (19, 'Is the candidate eligible for rehire / re-employment?', 'radio', False,
      ['Yes', 'No', 'Conditional / With Reservations', 'Not Disclosed', 'Not Applicable']),
     (20, 'Any additional factual employment information or correction you would like '
-         'SSL Wireless to note?', 'textarea', False, None),
+         'RecruitAI to note?', 'textarea', False, None),
     (21, 'To your direct knowledge, is there any formal or substantiated performance, '
          'disciplinary, integrity or conduct concern recorded by the organisation that is '
          'relevant to employment verification?', 'radio', True,
      ['No', 'Yes', 'Not Disclosed / Unable to Comment']),
     (22, 'If Yes, please provide factual details that you are authorised to disclose.',
      'textarea', True, None),
-    (23, 'May SSL Wireless HR or its authorised background verification representative '
+    (23, 'May RecruitAI HR or its authorised background verification representative '
          'contact you if clarification is required?', 'radio', True, YES_NO),
     (24, 'Declaration', 'boolean', True, ['Confirmed', 'Not confirmed']),
 ]
 
 PROFESSIONAL_PDF = [
     (1, 'Candidate Full Name', 'text', True, None),
-    (2, 'Position Applied For at SSL Wireless', 'text', False, None),
-    (3, 'SSL Wireless Verification Reference ID', 'text', True, None),
+    (2, 'Position Applied For at RecruitAI', 'text', False, None),
+    (3, 'RecruitAI Verification Reference ID', 'text', True, None),
     (4, 'Your Full Name', 'text', True, None),
     (5, 'Your Designation / Position', 'text', True, None),
     (6, 'Your Organisation / Company / Institution', 'text', True, None),
@@ -243,7 +243,7 @@ PROFESSIONAL_PDF = [
                      'Not Applicable / Unable to Comment']),
     (24, 'Please explain your overall recommendation or any reservations.', 'textarea',
      True, None),
-    (25, 'May SSL Wireless HR or its authorised background verification representative '
+    (25, 'May RecruitAI HR or its authorised background verification representative '
          'contact you if clarification is required?', 'radio', True, YES_NO),
     (26, 'Declaration', 'boolean', True, ['Confirmed', 'Not confirmed']),
 ]
@@ -292,7 +292,7 @@ def test_sections_follow_the_pdf(kind, sections):
 def test_section_notes_are_verbatim():
     employer = {s['key']: s['description'] for s in schema.steps(schema.EMPLOYER)}
     assert employer['employment'] == (
-        'Please answer from official organisational records. SSL Wireless will compare '
+        'Please answer from official organisational records. RecruitAI will compare '
         'the information internally; you do not need to assess whether it matches '
         'information provided by the candidate.')
     assert employer['conduct'] == (
@@ -312,11 +312,11 @@ def test_headers_intros_and_declarations_are_verbatim():
     assert schema.HEADERS[schema.PROFESSIONAL] == (
         'CONFIDENTIAL — For recruitment background verification purposes only')
     assert schema.INTROS[schema.EMPLOYER].startswith(
-        'SSL Wireless is conducting an employment background verification')
+        'RecruitAI is conducting an employment background verification')
     assert schema.INTROS[schema.EMPLOYER].endswith(
         'only information you are authorised to disclose.')
     assert schema.INTROS[schema.PROFESSIONAL].startswith(
-        'SSL Wireless is conducting a professional reference check')
+        'RecruitAI is conducting a professional reference check')
     assert schema.INTROS[schema.PROFESSIONAL].endswith(
         'factual information that you are authorised to disclose.')
     employer = schema.questions_by_key(schema.EMPLOYER)['declaration']['statement']

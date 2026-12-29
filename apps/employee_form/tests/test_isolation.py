@@ -235,25 +235,25 @@ def test_from_address_defaults_to_the_authenticated_mailbox(monkeypatch):
     import importlib
     import config.settings.base as base
 
-    monkeypatch.setenv('EMAIL_HOST_USER', 'jobs@sslwireless.com')
+    monkeypatch.setenv('EMAIL_HOST_USER', 'careers@recruitai.app')
     monkeypatch.delenv('DEFAULT_FROM_EMAIL', raising=False)
     try:
-        assert importlib.reload(base).DEFAULT_FROM_EMAIL == 'SSL Wireless Careers <jobs@sslwireless.com>'
+        assert importlib.reload(base).DEFAULT_FROM_EMAIL == 'RecruitAI <careers@recruitai.app>'
     finally:
         monkeypatch.undo()
         importlib.reload(base)
 
 
 def test_invitation_is_sent_from_the_configured_address(candidate, settings):
-    settings.DEFAULT_FROM_EMAIL = 'SSL Wireless Careers <jobs@sslwireless.com>'
+    settings.DEFAULT_FROM_EMAIL = 'RecruitAI <careers@recruitai.app>'
     issue_invite(candidate)
-    assert mail.outbox[-1].from_email == 'SSL Wireless Careers <jobs@sslwireless.com>'
+    assert mail.outbox[-1].from_email == 'RecruitAI <careers@recruitai.app>'
 
 
 def test_unreachable_relay_is_recorded_on_the_form(candidate, monkeypatch):
     """Delivery is a background task, so a failure must be visible afterwards.
 
-    smtp.sslwireless.com resolves to 127.0.0.1; that must not fail silently and
+    smtp.recruitai.app resolves to 127.0.0.1; that must not fail silently and
     leave the recruiter waiting on a candidate who never got a link.
     """
     def unreachable(*a, **kw):

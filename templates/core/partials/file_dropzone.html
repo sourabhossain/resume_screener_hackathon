@@ -38,8 +38,8 @@
            @change="if ($event.target.files[0]) handleFile($event.target.files[0])">
 
     <label for="id_file" x-show="!fileName"
-           class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-zinc-50 px-6 py-10 text-center transition-colors hover:border-zinc-400 peer-focus-visible:ring-2 peer-focus-visible:ring-[#284699] peer-focus-visible:ring-offset-2 dark:bg-zinc-900 dark:hover:border-zinc-500 dark:peer-focus-visible:ring-offset-zinc-950"
-           :class="invalid ? 'border-rose-400 dark:border-rose-500' : (dragCounter > 0 ? 'border-[#284699] bg-[#284699]/5 dark:bg-[#284699]/15' : 'border-zinc-300 dark:border-zinc-700')"
+           class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-zinc-50 px-6 py-10 text-center transition-colors hover:border-zinc-400 peer-focus-visible:ring-2 peer-focus-visible:ring-[#4F46E5] peer-focus-visible:ring-offset-2 dark:bg-zinc-900 dark:hover:border-zinc-500 dark:peer-focus-visible:ring-offset-zinc-950"
+           :class="invalid ? 'border-rose-400 dark:border-rose-500' : (dragCounter > 0 ? 'border-[#4F46E5] bg-[#4F46E5]/5 dark:bg-[#4F46E5]/15' : 'border-zinc-300 dark:border-zinc-700')"
            @dragenter.prevent="dragCounter++"
            @dragleave.prevent="dragCounter--"
            @dragover.prevent

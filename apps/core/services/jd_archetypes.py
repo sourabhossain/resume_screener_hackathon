@@ -1,4 +1,4 @@
-"""The shapes SSL Wireless actually uses for job descriptions.
+"""The shapes RecruitAI actually uses for job descriptions.
 
 Derived from the postings the company has published, not invented. Reading
 eight of them side by side, there is no single house format -- there are four,
@@ -43,7 +43,7 @@ ARCHETYPES = {
         ),
         'skeleton': """\
 The Data Engineer owns the end-to-end data pipeline from raw ingestion to the
-warehouse. This role is the backbone of SSL Wireless's data platform — ensuring
+warehouse. This role is the backbone of RecruitAI's data platform — ensuring
 data flows reliably, is correctly modelled, and meets the quality standards
 required by analysts and AI/ML teams.
 
@@ -137,7 +137,7 @@ Required Skills & Competencies
             'depth expectations, one per line.'
         ),
         'skeleton': """\
-SSL Wireless is looking for a Head of Data to lead the company's overall data
+RecruitAI is looking for a Head of Data to lead the company's overall data
 function, including Data Science, Data Engineering, AI/ML, Analytics, Data
 Governance, and Data Platforms.
 
@@ -146,7 +146,7 @@ technical teams, ensuring reliable data infrastructure, and delivering
 business-focused data and AI solutions.
 
 Job Description / Responsibilities
-- Develop and lead the overall data strategy and roadmap for SSL Wireless
+- Develop and lead the overall data strategy and roadmap for RecruitAI
 - Supervise Data Science and Data Engineering teams to ensure smooth delivery
 - Establish and enforce data governance, data quality, PII protection, and compliance practices
 

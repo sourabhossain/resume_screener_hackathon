@@ -59,15 +59,15 @@ def calendar_file(interview, *, for_evaluator=None, cancel=False) -> str:
             description += f'\nEvaluation form: {evaluation_url(for_evaluator)}'
         attendee = (for_evaluator.display_name, evaluator_address(for_evaluator))
     else:
-        summary = f'Interview with SSL Wireless · {job}'
-        description = f'Your interview for {job} at SSL Wireless.'
+        summary = f'Interview with RecruitAI · {job}'
+        description = f'Your interview for {job} at RecruitAI.'
         attendee = (interview.resume.candidate_name.title(), interview.resume.email)
     if interview.location and interview.is_online:
         description += f'\nJoin: {interview.location}'
     lines = [
-        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SSL Wireless//Careers//EN',
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RecruitAI//Careers//EN',
         'CALSCALE:GREGORIAN', f'METHOD:{"CANCEL" if cancel else "PUBLISH"}', 'BEGIN:VEVENT',
-        f'UID:interview-{interview.pk}-{interview.created_at:%Y%m%d%H%M%S}@sslwireless.com',
+        f'UID:interview-{interview.pk}-{interview.created_at:%Y%m%d%H%M%S}@recruitai.app',
         f'SEQUENCE:{(interview.schedule_version or 0) + (1 if cancel else 0)}',
         f'STATUS:{"CANCELLED" if cancel else "CONFIRMED"}',
         f'DTSTAMP:{timezone.now().astimezone(dt_timezone.utc).strftime(stamp)}',
@@ -75,7 +75,7 @@ def calendar_file(interview, *, for_evaluator=None, cancel=False) -> str:
         f'DTEND:{end.astimezone(dt_timezone.utc).strftime(stamp)}',
         f'SUMMARY:{_ics_text(("Cancelled: " if cancel else "") + summary)}',
         f'DESCRIPTION:{_ics_text(description)}',
-        _calendar_address('ORGANIZER', 'SSL Wireless HR', parseaddr(settings.CAREERS_REPLY_TO)[1]),
+        _calendar_address('ORGANIZER', 'RecruitAI HR', parseaddr(settings.CAREERS_REPLY_TO)[1]),
     ]
     # RFC 5546 forbids ATTENDEE under METHOD:PUBLISH, and only the recipient is listed.
     if cancel and attendee[1]:
@@ -161,13 +161,13 @@ def send_evaluator_email(evaluation, *, reminder=False, cancelled=False, previou
 def send_candidate_email(interview, *, reminder=False, cancelled=False, previous=None):
     context = {**_context(interview), 'reminder': reminder, 'cancelled': cancelled, 'previous': previous}
     if cancelled:
-        subject = f'Interview cancelled: {context["job_title"]} at SSL Wireless'
+        subject = f'Interview cancelled: {context["job_title"]} at RecruitAI'
     elif previous:
-        subject = f'Interview rescheduled: {context["job_title"]} at SSL Wireless'
+        subject = f'Interview rescheduled: {context["job_title"]} at RecruitAI'
     elif reminder:
-        subject = f'Reminder: your interview tomorrow for {context["job_title"]} at SSL Wireless'
+        subject = f'Reminder: your interview tomorrow for {context["job_title"]} at RecruitAI'
     else:
-        subject = f'Interview invitation: {context["job_title"]} at SSL Wireless'
+        subject = f'Interview invitation: {context["job_title"]} at RecruitAI'
     calendar = calendar_file(interview, cancel=cancelled) if interview.starts_at else None
     _send(subject, 'candidate', context, interview.resume.email, calendar,
           method='CANCEL' if cancelled else 'PUBLISH')

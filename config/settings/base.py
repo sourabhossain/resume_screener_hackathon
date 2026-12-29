@@ -399,16 +399,16 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true',
 EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() in ('1', 'true', 'yes')
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '20'))
 # Defaults to the authenticated mailbox: Microsoft 365 (which hosts
-# sslwireless.com mail) rejects a From address that differs from the account
+# recruitai.app mail) rejects a From address that differs from the account
 # that logged in — "554 5.2.252 SendAsDenied" — unless Send As has been granted.
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
-    f'SSL Wireless Careers <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER
-    else 'SSL Wireless Careers <careers@localhost>'
+    f'RecruitAI <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER
+    else 'RecruitAI <careers@localhost>'
 )
 
 # Where a candidate's or referee's reply to any of our emails should land: the
 # sending mailbox is often a service account nobody reads.
-CAREERS_REPLY_TO = os.environ.get('CAREERS_REPLY_TO', 'jobs@sslwireless.com')
+CAREERS_REPLY_TO = os.environ.get('CAREERS_REPLY_TO', 'careers@recruitai.app')
 
 # Link verification runs a headless browser per CV; by default it waits until
 # the candidate is shortlisted (apps/core/services/verification_gate.py).

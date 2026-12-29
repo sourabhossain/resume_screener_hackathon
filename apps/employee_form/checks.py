@@ -24,7 +24,7 @@ def check_site_base_url(app_configs, **kwargs):
         errors.append(Error(
             'SITE_BASE_URL is empty, so candidate form links cannot be built.',
             hint='Set SITE_BASE_URL to the address candidates reach, '
-                 'e.g. https://careers.sslwireless.com',
+                 'e.g. https://app.recruitai.app',
             id='employee_form.E001',
         ))
         return errors
@@ -83,7 +83,7 @@ def check_email_delivery(app_configs, **kwargs):
             'EMAIL_BACKEND is SMTP but EMAIL_HOST is empty, so invitations '
             'cannot be sent.',
             hint='Set EMAIL_HOST (Microsoft 365 tenants use smtp.office365.com). '
-                 'Note that smtp.sslwireless.com resolves to 127.0.0.1 and is '
+                 'Note that smtp.recruitai.app resolves to 127.0.0.1 and is '
                  'not reachable.',
             id='employee_form.E003',
         ))

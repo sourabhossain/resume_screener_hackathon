@@ -22,7 +22,7 @@ from .models import AssessmentInvitation, SEIAssessment
 
 logger = logging.getLogger(__name__)
 
-SUPPORT_EMAIL = 'jobs@sslwireless.com'
+SUPPORT_EMAIL = 'careers@recruitai.app'
 
 
 # ── candidate side ───────────────────────────────────────────────────────

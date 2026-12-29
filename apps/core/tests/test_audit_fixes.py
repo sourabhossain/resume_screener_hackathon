@@ -89,7 +89,7 @@ def test_the_public_apply_form_rejects_a_word_bomb_and_accepts_a_real_file(sampl
 
 @pytest.mark.parametrize('name,ok', [
     ('Md. Rahman', True), ('Md.Rahman', True), ('Nusrat Jahan Chowdhury', True), ('আরিফ হোসেন', True),
-    ('Valued Customer. Your payout is on hold: confirm at sslwireless-payouts.com', False),
+    ('Valued Customer. Your payout is on hold: confirm at recruitai-payouts.com', False),
     ('Call 01700000000 now', False), ('www.example.org', False), ('see https://x.y', False), ('A' * 121, False),
 ])
 def test_the_applicant_name_must_stay_a_name(name, ok):

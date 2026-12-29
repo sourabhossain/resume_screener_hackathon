@@ -282,7 +282,7 @@ def _send_rejection_email(resume_id, user_id):
     context = {'candidate_name': ' '.join((resume.candidate_name or '').split()).title() or 'Candidate',
                'job_title': resume.job.title}
     message = EmailMultiAlternatives(
-        subject=' '.join(f'Your application for {resume.job.title} at SSL Wireless'.split()),
+        subject=' '.join(f'Your application for {resume.job.title} at RecruitAI'.split()),
         body=render_to_string('core/email/rejection.txt', context),
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[resume.email],
@@ -325,7 +325,7 @@ def send_application_received_email(resume_id: int) -> str:
     context = {'candidate_name': ' '.join((resume.candidate_name or '').split()).title() or 'Candidate',
                'job_title': resume.job.title}
     message = EmailMultiAlternatives(
-        subject=' '.join(f'Thank you for applying for {resume.job.title} at SSL Wireless'.split()),
+        subject=' '.join(f'Thank you for applying for {resume.job.title} at RecruitAI'.split()),
         body=render_to_string('core/email/application_received.txt', context),
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[resume.email],

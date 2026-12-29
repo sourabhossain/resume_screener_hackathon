@@ -30,8 +30,8 @@ def is_local(base: str) -> bool:
 def site_base_url() -> str:
     """SITE_BASE_URL, guaranteed to carry a scheme.
 
-    `careers.sslwireless.com` looks perfectly reasonable in a .env, and every
-    other check passes it. What it produces is `href="careers.sslwireless.com/
+    `app.recruitai.app` looks perfectly reasonable in a .env, and every
+    other check passes it. What it produces is `href="app.recruitai.app/
     verification/..."`, which a mail client reads as a relative path and cannot
     open -- the button is simply dead, in every email, with nothing in any log.
 

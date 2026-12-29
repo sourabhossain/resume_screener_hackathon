@@ -17,12 +17,11 @@ module.exports = {
         sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // SSL Wireless brand palette (from official logo).
         brand: {
-          blue: '#284699',
-          'blue-dark': '#1e3578',
-          'blue-light': '#3d5fbd',
-          red: '#e62832',
+          blue: '#4F46E5',
+          'blue-dark': '#3730A3',
+          'blue-light': '#818CF8',
+          red: '#EF4444',
         },
         // Brand "ink" — a warm near-black scale (replaces the generic indigo).
         primary: {

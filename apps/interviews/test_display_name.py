@@ -18,7 +18,7 @@ def _evaluation(interview, **fields):
 
 @pytest.mark.django_db
 def test_the_full_name_is_shown_and_follows_the_account(interview, django_user_model):
-    panel = django_user_model.objects.create_user('panel', 'panel@sslwireless.com', 'x')
+    panel = django_user_model.objects.create_user('panel', 'panel@example.com', 'x')
     evaluation = _evaluation(interview, evaluator=panel, interviewer_name='panel')
     assert evaluation.display_name == 'panel'
 
@@ -32,7 +32,7 @@ def test_the_full_name_is_shown_and_follows_the_account(interview, django_user_m
 def test_an_outside_evaluator_or_a_removed_account_keeps_the_recorded_name(interview, django_user_model):
     outside = _evaluation(interview, interviewer_name='Guest Panelist')
     assert outside.display_name == 'Guest Panelist'
-    gone = django_user_model.objects.create_user('gone', 'gone@sslwireless.com', 'x', first_name='Old', last_name='Name')
+    gone = django_user_model.objects.create_user('gone', 'gone@example.com', 'x', first_name='Old', last_name='Name')
     removed = _evaluation(interview, evaluator=gone, interviewer_name='Old Name')
     gone.delete()
     removed.refresh_from_db()
@@ -41,7 +41,7 @@ def test_an_outside_evaluator_or_a_removed_account_keeps_the_recorded_name(inter
 
 @pytest.mark.django_db
 def test_the_interview_page_shows_the_full_name(authenticated_client, interview, django_user_model):
-    panel = django_user_model.objects.create_user('hr.user', 'hr@sslwireless.com', 'x',
+    panel = django_user_model.objects.create_user('hr.user', 'hr@example.com', 'x',
                                                   first_name='Sourab', last_name='Hossain')
     _evaluation(interview, evaluator=panel, interviewer_name='hr.user')
     html = authenticated_client.get(f'/interviews/{interview.pk}/').content.decode()

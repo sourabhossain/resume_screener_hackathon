@@ -58,7 +58,7 @@ LEGACY_LABELS = {'employer': {'disciplinary_action': 'Was any formal disciplinar
                   'rating_reliability': 'Reliability / accountability',
                   'rating_teamwork': 'Teamwork / collaboration',
                   'recommend': 'Would you recommend the candidate for the position they have '
-                               'applied for at SSL Wireless?',
+                               'applied for at RecruitAI?',
                   'recommend_explanation': 'Please explain your recommendation',
                   'referee_contact': 'Mobile / office contact',
                   'referee_designation': 'Your designation',

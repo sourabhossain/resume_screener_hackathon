@@ -293,7 +293,7 @@ TOTAL_FACTOR = 0.7        # published; exact would be 100/144
 DIMENSION_MAX_RAW = ITEMS_PER_DIMENSION * MAX_RATING
 TOTAL_MAX_RAW = len(ITEMS) * MAX_RATING
 
-# An SSL Wireless hiring rule, NOT part of the instrument. The sheet sets norms
+# An RecruitAI hiring rule, NOT part of the instrument. The sheet sets norms
 # and interpretation text and says nothing about hiring; this line is the only
 # place the company's own cut-off lives, so changing the policy is one edit.
 #

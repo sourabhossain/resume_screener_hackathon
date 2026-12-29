@@ -1,4 +1,4 @@
-"""Drafting a job description in the shape SSL Wireless actually uses.
+"""Drafting a job description in the shape RecruitAI actually uses.
 
 There is no single house format. Reading the company's own postings there are
 four, chosen by function rather than seniority -- see jd_archetypes, which holds
@@ -79,7 +79,7 @@ def build_system_prompt(archetype: str) -> str:
             '\nThese sections are optional and belong only where the brief '
             'calls for them:\n' + '\n'.join(optional) + '\n')
 
-    return f"""You draft job descriptions for SSL Wireless, a Bangladeshi \
+    return f"""You draft job descriptions for RecruitAI, a Bangladeshi \
 FinTech and payment services company, in the company's own house style.
 
 Company facts. These exist so that any reference you make is accurate. They are NOT content to include:

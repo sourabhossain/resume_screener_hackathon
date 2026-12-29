@@ -77,7 +77,7 @@ def _start(hr_client, candidate):
 CANDIDATE_SECTION = {
     'candidate_full_name': 'Ayesha Rahman',
     'position_applied_for': 'Senior Python Developer',
-    'entity': 'ssl_wireless',
+    'entity': 'recruitai',
     'department': 'engineering',
     'assessed_by': 'Hasan Rahman, HR Manager',
     'date_of_assessment': '2026-08-01',
@@ -203,7 +203,7 @@ def test_a_section_saves_on_its_own(hr_client, candidate):
 
     mapping.refresh_from_db()
     assert mapping.is_step_complete('candidate')
-    assert mapping.answers['entity'] == 'ssl_wireless'
+    assert mapping.answers['entity'] == 'recruitai'
     assert mapping.last_saved_by.username == 'assessor'
 
 
@@ -436,7 +436,7 @@ def test_saving_keeps_another_section_saved_concurrently(hr_client, candidate):
 
     mapping.refresh_from_db()
     assert mapping.answers['suitability_summary'] == 'Written by the other assessor'
-    assert mapping.answers['entity'] == 'ssl_wireless'
+    assert mapping.answers['entity'] == 'recruitai'
     assert set(mapping.completed_steps) == {'candidate', 'summary'}
 
 

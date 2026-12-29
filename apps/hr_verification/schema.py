@@ -1,6 +1,6 @@
 """HR Background Verification & Joining Form, declared as data.
 
-Source: "SSL Wireless – HR Background Verification & Joining Form" (PDF), Q1-Q99
+Source: "RecruitAI – HR Background Verification & Joining Form" (PDF), Q1-Q99
 in seven sections, same wording, types, required marks and option order.
 Short→TEXT, Paragraph→TEXTAREA, Dropdown→SELECT, Multiple choice→RADIO,
 Checkboxes→CHECKBOX, File→FILE (PDF or image). Branching is `show_if` /

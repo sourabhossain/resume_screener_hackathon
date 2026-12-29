@@ -174,7 +174,7 @@ def test_the_email_never_names_the_test(sample_job, keys):
     assert _giveaways(sent.subject) == []
     assert _giveaways(sent.body) == []
     assert _giveaways(sent.alternatives[0][0]) == []
-    assert 'jobs@sslwireless.com' in sent.body
+    assert 'careers@recruitai.app' in sent.body
 
 
 # ── order and screens ────────────────────────────────────────────────────
@@ -277,7 +277,7 @@ def test_the_last_screen_quotes_a_reference_not_the_token(client, both):
     assert both.reference_id in html
     assert 'Thank you, Tania' in html
     assert 'working days' not in html
-    assert 'jobs@sslwireless.com' in html
+    assert 'careers@recruitai.app' in html
 
 
 @pytest.mark.django_db

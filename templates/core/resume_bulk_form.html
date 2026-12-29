@@ -47,7 +47,7 @@
             <div
                 role="button" tabindex="0" aria-label="Choose resume files (PDF or DOCX)"
                 @keydown.enter.prevent="$refs.fileInput.click()" @keydown.space.prevent="$refs.fileInput.click()"
-                class="m-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#284699] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 sm:m-6 sm:py-14"
+                class="m-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 sm:m-6 sm:py-14"
                 :class="dragOver ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/20' : 'border-zinc-300 bg-zinc-50 hover:border-primary-400 hover:bg-primary-50/40 dark:border-zinc-700 dark:bg-zinc-800/40 dark:hover:border-primary-600'"
                 @dragenter.prevent="dragOver = true"
                 @dragleave.prevent="dragOver = false"

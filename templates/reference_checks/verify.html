@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Verify your code · SSL Wireless{% endblock %}
+{% block title %}Verify your code · RecruitAI{% endblock %}
 
 {% block recruiter_nav %}{% endblock %}
 {% block recruiter_logout %}{% endblock %}
@@ -22,7 +22,7 @@
             </h1>
             <p class="mt-2 text-center text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                 We emailed a {{ check.OTP_DIGITS }}-digit code along with this link. Enter it to open the
-                {{ form_title|lower }} SSL Wireless asked you about.
+                {{ form_title|lower }} RecruitAI asked you about.
             </p>
 
             {% if check.otp_is_locked %}
@@ -47,7 +47,7 @@
                            inputmode="numeric" autocomplete="one-time-code"
                            maxlength="12" placeholder="000000" autofocus
                            {% if check.otp_is_locked %}disabled{% endif %}
-                           class="w-full rounded-xl border border-zinc-300 bg-white px-4 py-4 text-center text-3xl font-bold tracking-[0.35em] text-zinc-900 placeholder-zinc-300 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-[#284699]/25 disabled:cursor-not-allowed disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-700 dark:disabled:bg-zinc-900">
+                           class="w-full rounded-xl border border-zinc-300 bg-white px-4 py-4 text-center text-3xl font-bold tracking-[0.35em] text-zinc-900 placeholder-zinc-300 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 disabled:cursor-not-allowed disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-700 dark:disabled:bg-zinc-900">
                     {% if error %}
                     <p class="mt-2 text-center text-xs font-medium text-rose-600 dark:text-rose-400">{{ error }}</p>
                     {% endif %}

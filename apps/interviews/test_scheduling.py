@@ -21,7 +21,7 @@ def _commit_now(monkeypatch):
 
 @pytest.fixture
 def staff(db, django_user_model):
-    return [django_user_model.objects.create_user(f'panel{i}', email=f'panel{i}@sslwireless.com',
+    return [django_user_model.objects.create_user(f'panel{i}', email=f'panel{i}@example.com',
                                                   first_name=f'Panel{i}', last_name='Member', password='x')
             for i in range(3)]
 
@@ -63,7 +63,7 @@ def test_one_submit_creates_the_panel_and_emails_everyone(authenticated_client, 
     assert response.url == reverse('interviews:detail', kwargs={'pk': interview.pk})
     assert interview.scheduled_time.strftime('%H:%M') == '10:00'
     assert [e.interviewer_email for e in interview.evaluations.all()] == [
-        'panel0@sslwireless.com', 'panel1@sslwireless.com']
+        'panel0@example.com', 'panel1@example.com']
     assert all(e.invited_at for e in interview.evaluations.all())
     interview.refresh_from_db()
     assert interview.candidate_notified_at is not None
@@ -74,7 +74,7 @@ def test_one_submit_creates_the_panel_and_emails_everyone(authenticated_client, 
 def test_each_evaluator_gets_their_own_link_and_a_calendar_file(authenticated_client, candidate, staff):
     _schedule(authenticated_client, candidate, staff[:1])
 
-    email = _to('panel0@sslwireless.com')[0]
+    email = _to('panel0@example.com')[0]
     ev = InterviewEvaluation.objects.get(evaluator=staff[0])
     assert str(ev.token) in email.body
     assert 'Nadia Islam' in email.subject and 'Conference Room 3' in email.body
@@ -97,7 +97,7 @@ def test_the_candidate_email_has_the_time_and_place_but_never_the_internal_notes
     assert '10:00 AM' in email.body and 'Conference Room 3' in email.body
     assert 'gap in 2024' not in email.body and 'gap in 2024' not in html
     assert str(InterviewEvaluation.objects.get().token) not in email.body
-    assert email.reply_to == ['jobs@sslwireless.com']
+    assert email.reply_to == ['careers@recruitai.app']
     assert _calendar(email)[0] == 'interview.ics'
 
 
@@ -106,7 +106,7 @@ def test_leaving_the_candidate_box_clear_emails_only_the_panel(authenticated_cli
     _schedule(authenticated_client, candidate, staff[:1], notify_candidate=None)
 
     assert _to('nadia@example.com') == []
-    assert len(_to('panel0@sslwireless.com')) == 1
+    assert len(_to('panel0@example.com')) == 1
 
 
 @pytest.mark.django_db
@@ -173,7 +173,7 @@ def test_adding_a_staff_member_emails_them_at_once(authenticated_client, candida
     authenticated_client.post(reverse('interviews:detail', kwargs={'pk': interview.pk}), {'evaluator': staff[2].pk})
 
     assert interview.evaluations.filter(evaluator=staff[2]).exists()
-    assert len(_to('panel2@sslwireless.com')) == 1
+    assert len(_to('panel2@example.com')) == 1
 
 
 @pytest.mark.django_db
@@ -195,11 +195,11 @@ def test_resend_and_renew_email_the_evaluator_again(authenticated_client, candid
     mail.outbox.clear()
 
     authenticated_client.post(reverse('interviews:evaluation_resend', kwargs={'token': ev.token}))
-    assert len(_to('panel0@sslwireless.com')) == 1
+    assert len(_to('panel0@example.com')) == 1
 
     authenticated_client.post(reverse('interviews:evaluation_renew', kwargs={'token': ev.token}))
     ev.refresh_from_db()
-    assert len(_to('panel0@sslwireless.com')) == 2
+    assert len(_to('panel0@example.com')) == 2
     assert str(ev.token) in mail.outbox[-1].body
 
 
@@ -228,7 +228,7 @@ def test_the_day_before_the_panel_and_candidate_are_reminded_once(authenticated_
 
     assert first == {'evaluators': 1, 'candidates': 1}
     assert again == {'evaluators': 0, 'candidates': 0}
-    assert [m.to for m in mail.outbox] == [['panel0@sslwireless.com'], ['nadia@example.com']]
+    assert [m.to for m in mail.outbox] == [['panel0@example.com'], ['nadia@example.com']]
     assert all(m.subject.startswith('Reminder') for m in mail.outbox)
 
 
@@ -255,11 +255,11 @@ def test_the_calendar_file_escapes_text_and_keeps_lines_short(candidate):
     interview = Interview.objects.create(
         resume=candidate, scheduled_date=timezone.localdate() + timedelta(days=2),
         scheduled_time=timezone.datetime(2000, 1, 1, 15, 30).time(), duration_minutes=90,
-        location='Room 3, Level 7; SSL Wireless, Gulshan 1, Dhaka 1212, Bangladesh, near the long road')
+        location='Room 3, Level 7; RecruitAI, Gulshan 1, Dhaka 1212, Bangladesh, near the long road')
 
     ics = calendar_file(interview)
 
-    assert 'LOCATION:Room 3\\, Level 7\\; SSL Wireless' in ics.replace('\r\n ', '')
+    assert 'LOCATION:Room 3\\, Level 7\\; RecruitAI' in ics.replace('\r\n ', '')
     assert all(len(line.encode()) <= 75 for line in ics.split('\r\n'))
     assert 'T093000Z' in ics and 'T110000Z' in ics
 
@@ -311,21 +311,21 @@ def test_a_member_who_has_left_is_not_reminded_or_resent(authenticated_client, c
                                       kwargs={'token': InterviewEvaluation.objects.get(evaluator=staff[0]).token}))
     send_interview_reminders()
 
-    assert _to('panel0@sslwireless.com') == []
-    assert len(_to('panel1@sslwireless.com')) == 1
+    assert _to('panel0@example.com') == []
+    assert len(_to('panel1@example.com')) == 1
 
 
 @pytest.mark.django_db
 def test_a_changed_staff_address_is_followed(authenticated_client, candidate, staff):
     _schedule(authenticated_client, candidate, staff[:1])
-    staff[0].email = 'new.address@sslwireless.com'
+    staff[0].email = 'new.address@example.com'
     staff[0].save()
     mail.outbox.clear()
 
     authenticated_client.post(reverse('interviews:evaluation_resend',
                                       kwargs={'token': InterviewEvaluation.objects.get().token}))
 
-    assert len(_to('new.address@sslwireless.com')) == 1
+    assert len(_to('new.address@example.com')) == 1
 
 
 @pytest.mark.django_db
@@ -341,7 +341,7 @@ def test_cancelling_or_deleting_tells_everyone_who_was_invited(authenticated_cli
         authenticated_client.post(reverse('interviews:delete', kwargs={'pk': interview.pk}))
 
     assert sorted(m.to[0] for m in mail.outbox) == [
-        'nadia@example.com', 'panel0@sslwireless.com', 'panel1@sslwireless.com']
+        'nadia@example.com', 'panel0@example.com', 'panel1@example.com']
     candidate_email = _to('nadia@example.com')[0]
     assert candidate_email.subject.startswith('Interview cancelled')
     _, calendar, part = _calendar(candidate_email)
@@ -375,7 +375,7 @@ def test_the_evaluator_can_open_the_cv_from_the_page_and_the_email(authenticated
     response = client.get(cv)
 
     assert cv in page
-    assert cv in _to('panel0@sslwireless.com')[0].body
+    assert cv in _to('panel0@example.com')[0].body
     assert response.status_code == 200
     assert b''.join(response.streaming_content).startswith(b'%PDF')
     assert response['Cache-Control'] == 'private, no-store, max-age=0'
@@ -421,7 +421,7 @@ def test_rescheduling_keeps_the_panel_and_tells_everyone_the_new_time(authentica
     assert interview.schedule_version == 1
     assert sorted(str(t) for t in interview.evaluations.values_list('token', flat=True)) == tokens
     assert sorted(m.to[0] for m in mail.outbox) == [
-        'nadia@example.com', 'panel0@sslwireless.com', 'panel1@sslwireless.com']
+        'nadia@example.com', 'panel0@example.com', 'panel1@example.com']
     candidate_email = _to('nadia@example.com')[0]
     assert candidate_email.subject.startswith('Interview rescheduled')
     assert '3:30 PM' in candidate_email.body and '10:00 AM' in candidate_email.body
@@ -482,7 +482,7 @@ def test_the_evaluator_reschedule_email_has_both_times_and_the_cv(authenticated_
 
     _reschedule(authenticated_client, interview)
 
-    email = _to('panel0@sslwireless.com')[0]
+    email = _to('panel0@example.com')[0]
     assert email.subject.startswith('Rescheduled: interview')
     assert '10:00 AM' in email.body and '3:30 PM' in email.body
     assert reverse('interviews:evaluation_cv', kwargs={'token': InterviewEvaluation.objects.get().token}) in email.body
@@ -497,8 +497,8 @@ def test_a_member_who_has_left_is_not_told_of_the_new_time(authenticated_client,
 
     _reschedule(authenticated_client, Interview.objects.get())
 
-    assert _to('panel1@sslwireless.com') == []
-    assert len(_to('panel0@sslwireless.com')) == 1
+    assert _to('panel1@example.com') == []
+    assert len(_to('panel0@example.com')) == 1
 
 
 @pytest.mark.django_db
@@ -661,7 +661,7 @@ def test_removing_an_evaluator_tells_them_and_completes_the_interview(authentica
 
     authenticated_client.post(reverse('interviews:evaluation_delete', kwargs={'token': ev.token}))
 
-    assert [m.to for m in mail.outbox] == [['panel1@sslwireless.com']]
+    assert [m.to for m in mail.outbox] == [['panel1@example.com']]
     assert mail.outbox[0].subject.startswith('Removed from interview panel')
     assert 'removed from the panel' in mail.outbox[0].body
     assert _calendar(mail.outbox[0])[2].get_param('method') == 'CANCEL'
@@ -674,16 +674,16 @@ def test_removing_an_evaluator_tells_them_and_completes_the_interview(authentica
 def test_the_calendar_file_names_the_organizer_and_only_the_recipient(authenticated_client, candidate, staff):
     _schedule(authenticated_client, candidate, staff[:2])
     interview = Interview.objects.get()
-    organizer = 'ORGANIZER;CN="SSL Wireless HR":mailto:jobs@sslwireless.com'
+    organizer = 'ORGANIZER;CN="RecruitAI HR":mailto:careers@recruitai.app'
     invite = _unfolded(_to('nadia@example.com')[0])
     assert organizer in invite and 'ATTENDEE' not in invite
     mail.outbox.clear()
 
     _status(authenticated_client, interview, 'cancel')
 
-    cancellation = _unfolded(_to('panel0@sslwireless.com')[0])
+    cancellation = _unfolded(_to('panel0@example.com')[0])
     assert organizer in cancellation
-    assert 'ATTENDEE;CN="Panel0 Member":mailto:panel0@sslwireless.com' in cancellation
+    assert 'ATTENDEE;CN="Panel0 Member":mailto:panel0@example.com' in cancellation
     assert 'nadia@example.com' not in cancellation and 'panel1@' not in cancellation
 
 

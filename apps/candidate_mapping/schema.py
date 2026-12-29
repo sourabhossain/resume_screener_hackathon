@@ -60,7 +60,7 @@ def _q(key, label, qtype=TEXT, required=False, help='', choices=None,
 
 # ── Choice sets ──────────────────────────────────────────────────────────
 ENTITY_CHOICES = [
-    ('ssl_wireless', 'SSL Wireless'),
+    ('recruitai', 'RecruitAI'),
     ('sslcommerz', 'SSLCOMMERZ'),
 ]
 

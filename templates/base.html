@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}SSL Wireless Careers{% endblock %}</title>
+    <title>{% block title %}RecruitAI{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Screen resumes with structured AI scoring, clear tiers, and consistent criteria across every role.{% endblock %}">
     <meta name="theme-color" id="theme-color-meta" content="#fafafa">
     <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
     {% block social_meta %}
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{% block og_title %}SSL Wireless Careers{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}RecruitAI{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Find a role that fits you and submit your resume.{% endblock %}">
     <meta name="twitter:card" content="summary">
     {% endblock %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}?v=26">
     <script src="{% static 'js/status-picker.js' %}?v=13"></script>
     <script src="{% static 'js/cv-viewer.js' %}?v=9"></script>
@@ -768,7 +768,7 @@
                 <form method="get" action="{% if user.is_authenticated %}{% url 'core:job_list' %}{% else %}{% url 'core:careers' %}{% endif %}" @submit="mobileMenuOpen = false">
                     <div class="relative">
                         <input type="search" name="q" placeholder="Search jobs..." aria-label="Search jobs"
-                               class="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-3 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-[#284699]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder-zinc-500">
+                               class="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-3 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder-zinc-500">
                         <svg class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
@@ -899,7 +899,7 @@
                         Candidate Portal
                     </a>
                     <p class="text-center text-sm text-zinc-500 dark:text-zinc-500 md:text-right">
-                        © {% now "Y" %} <span class="font-medium text-zinc-700 dark:text-zinc-300">SSL Wireless</span>. All rights reserved.
+                        © {% now "Y" %} <span class="font-medium text-zinc-700 dark:text-zinc-300">RecruitAI</span>. All rights reserved.
                     </p>
                 </div>
             </div>

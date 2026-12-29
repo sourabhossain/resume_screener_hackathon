@@ -41,8 +41,8 @@ Before you begin, please note:
   {{ part.minimum }} of {{ part.question_count }} answered cannot be scored and would have to be taken again.{% endif %}
 {% endfor %}
 Your answers are confidential and are used only for this recruitment decision.
-Need help? Write to jobs@sslwireless.com.
+Need help? Write to careers@recruitai.app.
 
 Thank you,
-SSL Wireless HR
+RecruitAI Team
 {% endautoescape %}

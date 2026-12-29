@@ -2,7 +2,7 @@
   <p>Dear {{ candidate_name|title }},</p>
 
   <p>Thank you for your application for the position of
-    <strong>{{ job_title }}</strong> at SSL Wireless. As the next step we would
+    <strong>{{ job_title }}</strong> at RecruitAI. As the next step we would
     like you to complete
     {% if part_count > 1 %}a short assessment in {{ part_count }} parts, {{ total_minutes }} minutes of answering in total{% elif multi %}the remaining part of your assessment: {{ parts.0.question_count }} {{ parts.0.noun_plural }}, {{ parts.0.minutes }} minutes once you begin{% else %}a short assessment: {{ parts.0.question_count }} {{ parts.0.noun_plural }}, {{ parts.0.minutes }} minutes once you begin{% endif %}.</p>
 
@@ -17,7 +17,7 @@
     {% for part in parts %}
     <tr>
       <td style="width:34px;padding:10px 0;vertical-align:top;border-top:1px solid #e4e4e7">
-        <span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#e8ecf7;color:#284699;text-align:center;font-weight:700;font-size:12px">{{ part.number }}</span>
+        <span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#e8ecf7;color:#4F46E5;text-align:center;font-weight:700;font-size:12px">{{ part.number }}</span>
       </td>
       <td style="padding:10px 0;border-top:1px solid #e4e4e7">
         <strong>Part {{ part.number }}</strong><br>
@@ -33,7 +33,7 @@
 
   <p style="margin:28px 0">
     <a href="{{ assessment_url }}"
-       style="background:#284699;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;display:inline-block">
+       style="background:#4F46E5;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;display:inline-block">
       Open your assessment
     </a>
   </p>
@@ -65,8 +65,8 @@
 
   <p style="color:#52525b;font-size:14px;margin-top:24px">
     Your answers are confidential and are used only for this recruitment decision.
-    Need help? Write to <a href="mailto:jobs@sslwireless.com" style="color:#284699">jobs@sslwireless.com</a>.
+    Need help? Write to <a href="mailto:careers@recruitai.app" style="color:#4F46E5">careers@recruitai.app</a>.
   </p>
 
-  <p>Thank you,<br>SSL Wireless HR</p>
+  <p>Thank you,<br>RecruitAI Team</p>
 </div>

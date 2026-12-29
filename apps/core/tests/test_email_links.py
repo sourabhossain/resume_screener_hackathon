@@ -1,7 +1,7 @@
 """The links in outgoing email must be clickable.
 
 Every emailed link is built from SITE_BASE_URL, a plain string somebody types
-into a .env file. `localhost:8000` and `careers.sslwireless.com` both look
+into a .env file. `localhost:8000` and `app.recruitai.app` both look
 right there and both pass every other guard, but a mail client reads a link
 with no scheme as relative: the button renders, and clicking it does nothing.
 Nothing in any log says so -- the recipient simply never answers.
@@ -13,8 +13,8 @@ from django.core import mail
 
 from apps.core.links import absolute_url, has_scheme, site_base_url
 
-SCHEMELESS = ['localhost:8000', 'careers.sslwireless.com',
-              'careers.sslwireless.com/hire', '10.0.0.5:8080']
+SCHEMELESS = ['localhost:8000', 'app.recruitai.app',
+              'app.recruitai.app/hire', '10.0.0.5:8080']
 
 
 @pytest.mark.parametrize('base', SCHEMELESS)
@@ -28,7 +28,7 @@ def test_a_base_url_without_a_scheme_still_produces_an_absolute_link(settings, b
 @pytest.mark.parametrize('base,expected', [
     ('localhost:8000', 'http://'),
     ('127.0.0.1:8000', 'http://'),
-    ('careers.sslwireless.com', 'https://'),
+    ('app.recruitai.app', 'https://'),
     ('10.0.0.5', 'https://'),
 ])
 def test_only_local_addresses_are_assumed_to_be_plain_http(settings, base, expected):
@@ -37,9 +37,9 @@ def test_only_local_addresses_are_assumed_to_be_plain_http(settings, base, expec
 
 
 @pytest.mark.parametrize('base', [
-    'https://careers.sslwireless.com',
+    'https://app.recruitai.app',
     'http://localhost:8000',
-    'https://careers.sslwireless.com/',
+    'https://app.recruitai.app/',
 ])
 def test_a_base_url_that_already_has_a_scheme_is_left_alone(settings, base):
     settings.SITE_BASE_URL = base
@@ -60,13 +60,13 @@ def _run_site_check():
 
 
 def test_a_missing_scheme_is_reported_by_manage_py_check(settings):
-    settings.SITE_BASE_URL = 'careers.sslwireless.com'
+    settings.SITE_BASE_URL = 'app.recruitai.app'
     assert 'employee_form.W003' in _run_site_check()
 
 
 def test_a_full_url_reports_nothing(settings):
     settings.DEBUG = False
-    settings.SITE_BASE_URL = 'https://careers.sslwireless.com'
+    settings.SITE_BASE_URL = 'https://app.recruitai.app'
     assert _run_site_check() == []
 
 
@@ -93,7 +93,7 @@ def test_a_local_link_is_fine_when_nothing_is_actually_delivered(settings):
 
 def test_a_reachable_address_with_real_email_is_fine(settings):
     settings.DEBUG = True
-    settings.SITE_BASE_URL = 'https://careers.sslwireless.com'
+    settings.SITE_BASE_URL = 'https://app.recruitai.app'
     settings.EMAIL_BACKEND = SMTP
     assert 'employee_form.W004' not in _run_site_check()
 
@@ -102,10 +102,10 @@ def test_a_reachable_address_with_real_email_is_fine(settings):
     ('http://localhost:8000', True),
     ('localhost:8000', True),
     ('https://127.0.0.1', True),
-    ('https://careers.sslwireless.com', False),
+    ('https://app.recruitai.app', False),
     # The substring test this replaced called these local, because the words
     # appear inside the hostname.
-    ('https://localhost.sslwireless.com', False),
+    ('https://localhost.recruitai.app', False),
     ('https://my-127.0.0.1-host.com', False),
 ])
 def test_only_a_genuinely_local_host_counts_as_local(base, local):
@@ -134,7 +134,7 @@ def test_every_link_in_a_verification_request_is_absolute(settings, sample_job):
     from apps.reference_checks import services
     from apps.reference_checks.models import ReferenceCheck
 
-    settings.SITE_BASE_URL = 'careers.sslwireless.com'      # the broken shape
+    settings.SITE_BASE_URL = 'app.recruitai.app'      # the broken shape
     resume = Resume.objects.create(job=sample_job, candidate_name='Ayesha Rahman',
                                    email='ayesha@example.com')
     check = ReferenceCheck.objects.create(
@@ -147,7 +147,7 @@ def test_every_link_in_a_verification_request_is_absolute(settings, sample_job):
     for href in _button_hrefs(message):
         assert has_scheme(href), f'dead button: href={href!r}'
     # the plain-text part carries the same link for clients that strip HTML
-    assert 'https://careers.sslwireless.com/verification/' in message.body
+    assert 'https://app.recruitai.app/verification/' in message.body
 
 
 @pytest.mark.django_db
@@ -156,7 +156,7 @@ def test_every_link_in_a_candidate_invitation_is_absolute(settings, sample_job):
     from apps.employee_form import services
     from apps.employee_form.models import EmployeeForm
 
-    settings.SITE_BASE_URL = 'careers.sslwireless.com'
+    settings.SITE_BASE_URL = 'app.recruitai.app'
     resume = Resume.objects.create(job=sample_job, candidate_name='Ayesha Rahman',
                                    email='ayesha@example.com')
     form = EmployeeForm.objects.create(resume=resume)
@@ -166,7 +166,7 @@ def test_every_link_in_a_candidate_invitation_is_absolute(settings, sample_job):
     message = mail.outbox[-1]
     for href in _button_hrefs(message):
         assert has_scheme(href), f'dead button: href={href!r}'
-    assert 'https://careers.sslwireless.com/information-form/' in message.body
+    assert 'https://app.recruitai.app/information-form/' in message.body
 
 
 # ── the preflight command must keep up with the tasks ────────────────────

@@ -52,7 +52,7 @@ def _require_portal_auth(view):
 def _send_otp_email(email, otp):
     context = {'otp': otp, 'valid_minutes': PortalSession.OTP_VALIDITY_MINUTES}
     msg = EmailMultiAlternatives(
-        subject='Your verification code — SSL Wireless Careers',
+        subject='Your verification code — RecruitAI',
         body=render_to_string('candidate_portal/email/otp.txt', context),
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[email],
