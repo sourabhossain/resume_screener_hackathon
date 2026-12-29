@@ -83,7 +83,7 @@ services:
     command:
       - sh
       - -c
-      - "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 127.0.0.1:4060 --workers 3 --threads 4 --worker-class gthread --timeout 30 --max-requests 1000 --max-requests-jitter 100 --access-logfile - --error-logfile -"
+      - "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 127.0.0.1:${APP_PORT:-4060} --workers 3 --threads 4 --worker-class gthread --timeout 30 --max-requests 1000 --max-requests-jitter 100 --access-logfile - --error-logfile -"
     env_file:
       - .env
     depends_on:
@@ -102,7 +102,7 @@ services:
       # urlopen and then hang on the TLS handshake.
       # Host is the first ALLOWED_HOSTS entry: Django refuses "localhost" with
       # a 400 once ALLOWED_HOSTS names only the public domain.
-      test: ["CMD", "python", "-c", "import json,os,sys,urllib.request as u; h=(os.environ.get('ALLOWED_HOSTS','').split(',')[0].strip().lstrip('.') or 'localhost').replace('*','localhost'); r=u.urlopen(u.Request('http://127.0.0.1:4060/health/', headers={'X-Forwarded-Proto':'https','Host':h}), timeout=5); sys.exit(0 if r.status==200 and json.load(r).get('status')=='healthy' else 1)"]
+      test: ["CMD", "sh", "-c", "python -c \"import json,os,sys,urllib.request as u; p=os.environ.get('APP_PORT','4060'); h=(os.environ.get('ALLOWED_HOSTS','').split(',')[0].strip().lstrip('.') or 'localhost').replace('*','localhost'); r=u.urlopen(u.Request('http://127.0.0.1:'+p+'/health/', headers={'X-Forwarded-Proto':'https','Host':h}), timeout=5); sys.exit(0 if r.status==200 and json.load(r).get('status')=='healthy' else 1)\""]
       interval: 30s
       timeout: 10s
       retries: 3

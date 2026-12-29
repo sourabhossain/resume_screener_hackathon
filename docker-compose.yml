@@ -52,11 +52,11 @@ services:
     command:
       - sh
       - -c
-      - "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 4 --worker-class gthread --timeout 30 --max-requests 1000 --max-requests-jitter 100 --reload --access-logfile - --error-logfile -"
+      - "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${APP_PORT:-8000} --workers 3 --threads 4 --worker-class gthread --timeout 30 --max-requests 1000 --max-requests-jitter 100 --reload --access-logfile - --error-logfile -"
     volumes:
       - .:/app
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${APP_PORT:-8000}:${APP_PORT:-8000}"
     env_file:
       - .env
     depends_on:
@@ -77,7 +77,7 @@ services:
       - CLAMAV_HOST=clamav
       - CLAMAV_PORT=3310
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=5)"]
+      test: ["CMD", "sh", "-c", "python -c \"import os,urllib.request; urllib.request.urlopen('http://localhost:'+os.environ.get('APP_PORT','8000')+'/health/', timeout=5)\""]
       interval: 30s
       timeout: 10s
       retries: 3

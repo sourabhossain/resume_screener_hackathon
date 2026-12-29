@@ -415,4 +415,5 @@ VERIFY_LINKS_AFTER_SHORTLIST = os.environ.get('VERIFY_LINKS_AFTER_SHORTLIST', 'T
 
 # Absolute base URL used to build candidate-facing links in emails. Emails are
 # sent outside a request context, so the host cannot be derived from one.
-SITE_BASE_URL = os.environ.get('SITE_BASE_URL', 'http://localhost:8000')
+_app_port = os.environ.get('APP_PORT', '8000')
+SITE_BASE_URL = os.environ.get('SITE_BASE_URL', f'http://localhost:{_app_port}')
