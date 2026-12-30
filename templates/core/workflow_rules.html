@@ -3,16 +3,23 @@
 {% block title %}Workflow Rules · RecruitAI{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-5xl">
-    <div class="mb-8 flex items-center justify-between">
+<div>
+    <div class="mb-8 flex items-start gap-4 sm:gap-5">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 to-rose-600 text-white shadow-lg shadow-rose-500/30 sm:h-14 sm:w-14" aria-hidden="true">
+            <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Workflow Rules</h1>
-            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Automate actions when candidates reach specific statuses</p>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Automate actions when candidates reach specific statuses.</p>
         </div>
     </div>
 
-    <div class="mb-6 page-card p-6">
-        <h2 class="mb-4 text-sm font-bold text-zinc-900 dark:text-white">Create Rule</h2>
+    <div class="mb-8 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+        <div class="border-b border-zinc-100 bg-zinc-50/80 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-900/60">
+            <h2 class="font-bold text-zinc-900 dark:text-white">Create Rule</h2>
+            <p class="mt-0.5 text-xs text-zinc-400">Define trigger conditions and automatic actions.</p>
+        </div>
+        <div class="p-6">
         <form method="post" action="{% url 'core:workflow_rule_create' %}" class="grid gap-4 sm:grid-cols-2">
             {% csrf_token %}
             <div>
@@ -67,17 +74,24 @@
                        class="form-input w-full rounded-lg text-sm">
             </div>
             <div class="sm:col-span-2">
-                <button type="submit" aria-label="Create workflow rule" class="btn-brand rounded-xl px-5 py-2.5 text-sm font-semibold text-white">Create Rule</button>
+                <button type="submit" aria-label="Create workflow rule" class="btn-brand inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Create Rule
+                </button>
             </div>
         </form>
+        </div>
     </div>
 
     {% if rules %}
-    <div class="page-card">
+    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+        <div class="border-b border-zinc-100 px-6 py-4 dark:border-zinc-800">
+            <h2 class="font-bold text-zinc-900 dark:text-white">Active Rules</h2>
+        </div>
         <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
             {% for rule in rules %}
-            <div class="flex items-center gap-4 px-6 py-4">
-                <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
+                <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
                         <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ rule.name }}</span>
                         {% if not rule.is_active %}
@@ -108,9 +122,12 @@
         </div>
     </div>
     {% else %}
-    <div class="page-card px-6 py-12 text-center">
-        <svg class="mx-auto mb-4 h-12 w-12 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-        <p class="text-sm text-zinc-500 dark:text-zinc-400">No workflow rules yet. Create one above to automate recruitment actions.</p>
+    <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
+        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500" aria-hidden="true">
+            <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+        </div>
+        <p class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">No workflow rules yet</p>
+        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Create one above to automate recruitment actions.</p>
     </div>
     {% endif %}
 </div>

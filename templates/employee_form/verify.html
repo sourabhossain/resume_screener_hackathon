@@ -73,7 +73,7 @@
             <form method="post" action="{% url 'employee_form:resend_code' token=form_obj.token %}" hx-boost="false" class="mt-3">
                 {% csrf_token %}
                 <button type="submit"
-                        class="w-full rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                        class="btn-secondary w-full justify-center">
                     Send me a new code
                 </button>
             </form>

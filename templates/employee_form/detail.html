@@ -26,7 +26,7 @@
         prevDoc() { if (this.docs.length) this.index = (this.index - 1 + this.docs.length) % this.docs.length; }
      }">
 
-<div class="mx-auto max-w-5xl pb-20">
+<div class="pb-20">
 
     <nav class="mb-5 flex flex-wrap items-center gap-2 text-sm print:hidden" aria-label="Breadcrumb">
         <a href="{% url 'core:resume_detail' uuid=resume.uuid %}"

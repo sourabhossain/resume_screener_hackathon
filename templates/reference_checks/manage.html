@@ -4,7 +4,7 @@
 {% block title %}Reference checks · {{ resume.candidate_name|title }}{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-5xl pb-20">
+<div class="pb-20">
 
     <nav class="mb-5 flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
         <a href="{% url 'core:resume_detail' uuid=resume.uuid %}"
@@ -97,7 +97,7 @@
 
                 {% if row.check.is_submitted %}
                 <a href="{% url 'reference_checks:response' uuid=resume.uuid pk=row.check.pk %}"
-                   class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                   class="btn-secondary">
                     Read response
                 </a>
                 {% endif %}

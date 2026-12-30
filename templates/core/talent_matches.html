@@ -24,7 +24,7 @@
         <form method="post" action="{% url 'core:talent_match_refresh' job.slug %}" hx-boost="false" class="shrink-0">
             {% csrf_token %}
             <input type="hidden" name="view" value="{{ view }}">
-            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+            <button type="submit" class="btn-secondary w-full justify-center">
                 <svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 {% if any_matches %}Find more matches{% else %}Find matches{% endif %}
             </button>
