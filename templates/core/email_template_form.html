@@ -44,7 +44,7 @@
             <label for="id_body_html" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">HTML Body</label>
             <textarea name="body_html" id="id_body_html" rows="10"
                       class="form-input w-full rounded-xl font-mono text-sm">{{ tpl.body_html|default:'' }}</textarea>
-            <p class="mt-1 text-xs text-zinc-400">Use {{ '{{' }}candidate_name{{ '}}' }}, {{ '{{' }}job_title{{ '}}' }}, {{ '{{' }}status{{ '}}' }} as placeholders.</p>
+            <p class="mt-1 text-xs text-zinc-400">Use {% templatetag openvariable %}candidate_name{% templatetag closevariable %}, {% templatetag openvariable %}job_title{% templatetag closevariable %}, {% templatetag openvariable %}status{% templatetag closevariable %} as placeholders.</p>
         </div>
 
         <div>

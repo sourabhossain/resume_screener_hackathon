@@ -5,6 +5,7 @@ the rules are checked, the change is recorded in the history, and whatever a
 status sends (the assessment link, the information form) goes out once.
 """
 import logging
+import threading
 
 from django.db import transaction
 from django.db.models import Q as models_Q
@@ -228,7 +229,21 @@ def close_open_steps_for_job(job):
     logger.info('status.closed_open_steps_for_job job=%s links=%s', job.pk, closed)
 
 
+_workflow_depth = threading.local()
+
 def _run_workflow_rules(resume, new_status, user):
+    depth = getattr(_workflow_depth, 'value', 0)
+    if depth >= 3:
+        logger.warning('workflow.max_depth resume=%s status=%s', resume.pk, new_status)
+        return
+    _workflow_depth.value = depth + 1
+    try:
+        _do_run_workflow_rules(resume, new_status, user)
+    finally:
+        _workflow_depth.value = depth
+
+
+def _do_run_workflow_rules(resume, new_status, user):
     from .models import WorkflowRule, ResumeNote
     rules = WorkflowRule.objects.filter(
         is_active=True, trigger='status_enter', trigger_value=new_status

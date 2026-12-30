@@ -212,7 +212,11 @@ def activity_feed(request):
     from itertools import chain
     from .models import ResumeNote, StatusChange
 
-    days = int(request.GET.get('days', 7))
+    try:
+        days = int(request.GET.get('days', 7))
+    except (ValueError, TypeError):
+        days = 7
+    days = min(max(days, 1), 365)
     cutoff = timezone.now() - timezone.timedelta(days=days)
 
     status_changes = (
@@ -251,7 +255,11 @@ def analytics_view(request):
     from django.db.models.functions import TruncDate
     from .models import StatusChange
 
-    days = int(request.GET.get('days', 90))
+    try:
+        days = int(request.GET.get('days', 90))
+    except (ValueError, TypeError):
+        days = 90
+    days = min(max(days, 1), 365)
     cutoff = timezone.now() - timezone.timedelta(days=days)
     job_slug = request.GET.get('job', '')
     job_filter = Q()
@@ -2014,6 +2022,7 @@ def download_resumes_zip(request, slug):
 @login_required
 def resume_pdf_report(request, uuid):
     import io
+    from xml.sax.saxutils import escape as xml_escape
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -2030,7 +2039,7 @@ def resume_pdf_report(request, uuid):
                                    textColor=colors.HexColor('#4F46E5'))
     elements = []
 
-    elements.append(Paragraph(f'Candidate Report — {resume.candidate_name}', title_style))
+    elements.append(Paragraph(f'Candidate Report — {xml_escape(resume.candidate_name or "")}', title_style))
     elements.append(Paragraph(f'{resume.job.title}', styles['Heading3']))
     elements.append(Spacer(1, 0.5 * cm))
 
@@ -2059,7 +2068,7 @@ def resume_pdf_report(request, uuid):
         elements.append(Paragraph('AI Assessment', heading_style))
         for line in (resume.reasoning or '').split('\n'):
             if line.strip():
-                elements.append(Paragraph(line.strip(), styles['Normal']))
+                elements.append(Paragraph(xml_escape(line.strip()), styles['Normal']))
         elements.append(Spacer(1, 0.3 * cm))
 
     history = list(resume.status_changes.order_by('created_at'))
@@ -2101,9 +2110,12 @@ def email_template_list(request):
 def email_template_create(request):
     from .models import EmailTemplate
     if request.method == 'POST':
+        category = request.POST.get('category', 'general')
+        if category not in dict(EmailTemplate.CATEGORY_CHOICES):
+            category = 'general'
         EmailTemplate.objects.create(
             name=request.POST.get('name', '').strip()[:100],
-            category=request.POST.get('category', 'general'),
+            category=category,
             subject=request.POST.get('subject', '').strip()[:255],
             body_html=request.POST.get('body_html', ''),
             body_text=request.POST.get('body_text', ''),
@@ -2121,7 +2133,8 @@ def email_template_edit(request, pk):
     tpl = get_object_or_404(EmailTemplate, pk=pk)
     if request.method == 'POST':
         tpl.name = request.POST.get('name', '').strip()[:100]
-        tpl.category = request.POST.get('category', 'general')
+        category = request.POST.get('category', 'general')
+        tpl.category = category if category in dict(EmailTemplate.CATEGORY_CHOICES) else 'general'
         tpl.subject = request.POST.get('subject', '').strip()[:255]
         tpl.body_html = request.POST.get('body_html', '')
         tpl.body_text = request.POST.get('body_text', '')
@@ -2134,10 +2147,10 @@ def email_template_edit(request, pk):
 
 
 @login_required
+@require_POST
 def email_template_delete(request, pk):
     from .models import EmailTemplate
-    if request.method == 'POST':
-        EmailTemplate.objects.filter(pk=pk).delete()
+    EmailTemplate.objects.filter(pk=pk).delete()
     return redirect('core:email_template_list')
 
 
@@ -2158,12 +2171,27 @@ def workflow_rule_list(request):
 @require_POST
 def workflow_rule_create(request):
     from .models import WorkflowRule
+    job_raw = request.POST.get('job')
+    job_id = None
+    if job_raw:
+        try:
+            job_id = int(job_raw)
+            Job.objects.filter(pk=job_id).get()
+        except (ValueError, Job.DoesNotExist):
+            messages.error(request, 'Invalid job selected.')
+            return redirect('core:workflow_rule_list')
+    trigger = request.POST.get('trigger', 'status_enter')
+    if trigger not in dict(WorkflowRule.TRIGGER_CHOICES):
+        trigger = 'status_enter'
+    action = request.POST.get('action', 'add_note')
+    if action not in dict(WorkflowRule.ACTION_CHOICES):
+        action = 'add_note'
     WorkflowRule.objects.create(
         name=request.POST.get('name', 'New Rule')[:100],
-        job_id=request.POST.get('job') or None,
-        trigger=request.POST.get('trigger', 'status_enter'),
+        job_id=job_id,
+        trigger=trigger,
         trigger_value=request.POST.get('trigger_value', '')[:100],
-        action=request.POST.get('action', 'add_note'),
+        action=action,
         action_value=request.POST.get('action_value', '')[:200],
         is_active=True,
         created_by=request.user,
