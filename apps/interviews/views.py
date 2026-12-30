@@ -705,7 +705,10 @@ def scorecard_create(request, job_slug):
 
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
-        max_rating = int(request.POST.get('max_rating', 5))
+        try:
+            max_rating = int(request.POST.get('max_rating', 5))
+        except (ValueError, TypeError):
+            max_rating = 5
 
         criteria_labels = request.POST.getlist('criteria_label')
         criteria_descs = request.POST.getlist('criteria_desc')
@@ -740,7 +743,10 @@ def scorecard_edit(request, pk):
 
     if request.method == 'POST':
         sc.name = request.POST.get('name', '').strip()
-        sc.max_rating = int(request.POST.get('max_rating', 5))
+        try:
+            sc.max_rating = int(request.POST.get('max_rating', 5))
+        except (ValueError, TypeError):
+            sc.max_rating = 5
         sc.is_active = 'is_active' in request.POST
 
         criteria_labels = request.POST.getlist('criteria_label')

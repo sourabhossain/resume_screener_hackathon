@@ -185,6 +185,12 @@ class ResumeViewSet(viewsets.ModelViewSet):
     partial_update=extend_schema(tags=['Webhooks'], summary='Patch webhook'),
     destroy=extend_schema(tags=['Webhooks'], summary='Delete webhook'),
 )
+@method_decorator(ratelimit(key='user_or_ip', rate='30/m', method='GET', block=True), name='list')
+@method_decorator(ratelimit(key='user_or_ip', rate='30/m', method='GET', block=True), name='retrieve')
+@method_decorator(ratelimit(key='user_or_ip', rate='10/m', method='POST', block=True), name='create')
+@method_decorator(ratelimit(key='user_or_ip', rate='10/m', method='PUT', block=True), name='update')
+@method_decorator(ratelimit(key='user_or_ip', rate='10/m', method='PATCH', block=True), name='partial_update')
+@method_decorator(ratelimit(key='user_or_ip', rate='10/m', method='DELETE', block=True), name='destroy')
 class WebhookViewSet(viewsets.ModelViewSet):
     serializer_class = WebhookSerializer
     permission_classes = [IsAuthenticated]

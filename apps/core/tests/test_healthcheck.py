@@ -44,4 +44,4 @@ def test_health_answers_what_the_probe_checks(client):
     response = client.get('/health/')
 
     assert response.status_code == 200
-    assert json.loads(response.content)['status'] == 'healthy'
+    assert json.loads(response.content)['status'] == 'ok'

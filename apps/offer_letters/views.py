@@ -160,7 +160,8 @@ def respond(request, token):
 
     if request.method == 'POST':
         action = request.POST.get('action')
-        client_ip = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip() or request.META.get('REMOTE_ADDR')
+        from config.client_ip import client_ip as _get_ip
+        client_ip = _get_ip(request)
 
         if action == 'accept':
             offer.status = OfferLetter.ACCEPTED

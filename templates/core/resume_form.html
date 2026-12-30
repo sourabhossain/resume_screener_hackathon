@@ -36,7 +36,7 @@
         
         <form method="post" enctype="multipart/form-data" hx-boost="false" class="space-y-8 p-5 sm:p-8" x-data="{ submitting: false }" @submit="submitting = true">
             {% csrf_token %}
-            
+            {% if form.non_field_errors %}<div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">{{ form.non_field_errors.0 }}</div>{% endif %}
             <div class="space-y-8">
 
                 <div>
@@ -44,17 +44,20 @@
                         Candidate Name <span class="text-red-500">*</span>
                     </label>
                     {{ form.candidate_name }}
+                    {% if form.candidate_name.errors %}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.candidate_name.errors.0 }}</p>{% endif %}
                 </div>
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-3">Email Address</label>
                         {{ form.email }}
+                        {% if form.email.errors %}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.email.errors.0 }}</p>{% endif %}
                         <p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">Auto-detected from CV if left blank</p>
                     </div>
                     <div>
                         <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-3">Phone Number</label>
                         {{ form.phone }}
+                        {% if form.phone.errors %}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ form.phone.errors.0 }}</p>{% endif %}
                         <p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">Auto-detected from CV if left blank</p>
                     </div>
                 </div>

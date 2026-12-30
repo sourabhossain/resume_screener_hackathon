@@ -180,10 +180,10 @@ def health_check(request):
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
-        return JsonResponse({'status': 'healthy', 'database': 'connected', 'version': '1.0.0'})
+        return JsonResponse({'status': 'ok'})
     except Exception as e:
         logger.error(f"Health check database connectivity failed: {e}")
-        return JsonResponse({'status': 'unhealthy', 'database': 'disconnected'}, status=503)
+        return JsonResponse({'status': 'error'}, status=503)
 
 
 @login_required
@@ -1347,7 +1347,7 @@ def careers_list(request):
         'page_obj': page_obj,
         'search_query': search_query,
         'suggestions': suggestions,
-        'jsonld': mark_safe(json.dumps(jsonld_items, ensure_ascii=False)) if jsonld_items else '',
+        'jsonld': mark_safe(json.dumps(jsonld_items, ensure_ascii=False).replace('</', '<\\/')) if jsonld_items else '',
     }
 
     if request.headers.get('HX-Request') and not request.headers.get('HX-Boosted'):
@@ -1403,7 +1403,7 @@ def careers_apply(request, slug):
             'job': job,
             'applications_open': False,
             'other_jobs': other_jobs,
-            'jsonld': _safe(_json.dumps(job_jsonld, ensure_ascii=False)),
+            'jsonld': _safe(_json.dumps(job_jsonld, ensure_ascii=False).replace('</', '<\\/')),
         })
 
     portal_apply_url = reverse('candidate_portal:apply', kwargs={'slug': slug})
@@ -2040,7 +2040,7 @@ def resume_pdf_report(request, uuid):
     elements = []
 
     elements.append(Paragraph(f'Candidate Report — {xml_escape(resume.candidate_name or "")}', title_style))
-    elements.append(Paragraph(f'{resume.job.title}', styles['Heading3']))
+    elements.append(Paragraph(xml_escape(resume.job.title), styles['Heading3']))
     elements.append(Spacer(1, 0.5 * cm))
 
     info_data = [

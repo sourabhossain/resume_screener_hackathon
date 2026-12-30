@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.shortcuts import redirect, render, get_object_or_404
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django_ratelimit.decorators import ratelimit
 
 from apps.core.models import Job, Resume
@@ -19,6 +20,12 @@ logger = logging.getLogger(__name__)
 
 PORTAL_SESSION_KEY = '_portal_session'
 PORTAL_NEXT_KEY = '_portal_next'
+
+
+def _safe_next_url(url, request):
+    if url and url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return url
+    return ''
 
 
 def _get_session(request):
@@ -263,13 +270,13 @@ def login_view(request):
     if ps:
         return redirect('candidate_portal:dashboard')
 
-    next_url = request.GET.get('next', '')
+    next_url = _safe_next_url(request.GET.get('next', ''), request)
 
     error = ''
     email = ''
     if request.method == 'POST':
         email = (request.POST.get('email') or '').strip().lower()
-        next_url = request.POST.get('next', next_url)
+        next_url = _safe_next_url(request.POST.get('next', next_url), request)
         if not email or '@' not in email:
             error = 'Please enter a valid email address.'
         else:
@@ -322,7 +329,7 @@ def verify_view(request):
             elif ps.check_otp(code):
                 request.session[PORTAL_SESSION_KEY] = sk
                 CandidateProfile.objects.get_or_create(email=ps.email)
-                next_url = request.session.pop(PORTAL_NEXT_KEY, '')
+                next_url = _safe_next_url(request.session.pop(PORTAL_NEXT_KEY, ''), request)
                 profile = CandidateProfile.objects.get(email=ps.email)
                 if not profile.is_complete:
                     if next_url:
@@ -366,7 +373,7 @@ def profile_setup_view(request):
             profile.name = name
             profile.phone = phone
             profile.save()
-            next_url = request.session.pop(PORTAL_NEXT_KEY, '')
+            next_url = _safe_next_url(request.session.pop(PORTAL_NEXT_KEY, ''), request)
             if next_url:
                 return redirect(next_url)
             return redirect('candidate_portal:dashboard')
@@ -711,6 +718,24 @@ def update_resume_view(request, uuid):
     if uploaded_file.size > 5 * 1024 * 1024:
         from django.contrib import messages
         messages.error(request, 'File size must be under 5 MB.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    MAGIC = {'.pdf': b'%PDF', '.docx': b'PK\x03\x04'}
+    uploaded_file.seek(0)
+    header = uploaded_file.read(8)
+    uploaded_file.seek(0)
+    expected = MAGIC.get(ext.lower())
+    if expected and not header.startswith(expected):
+        from django.contrib import messages
+        messages.error(request, 'File content does not match the expected format.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    from apps.core.services.malware_scan import scan_upload
+    try:
+        scan_upload(uploaded_file)
+    except Exception:
+        from django.contrib import messages
+        messages.error(request, 'File failed security scan. Please try another file.')
         return redirect('candidate_portal:application_detail', uuid=uuid)
 
     resume.file = uploaded_file
