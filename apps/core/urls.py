@@ -9,6 +9,8 @@ app_name = 'core'
 urlpatterns = [
     # Dashboard
     path('', views.dashboard, name='dashboard'),
+    path('activity/', views.activity_feed, name='activity_feed'),
+    path('analytics/', views.analytics_view, name='analytics'),
     path('health/', views.health_check, name='health_check'),
 
     # Public candidate (careers) pages — no login required
@@ -40,6 +42,7 @@ urlpatterns = [
     path('jobs/<slug:job_slug>/resumes/suggestions/', views.pipeline_suggestions, name='pipeline_suggestions'),
     path('jobs/<slug:job_slug>/resumes/add/', views.resume_create, name='resume_create'),
     path('jobs/<slug:job_slug>/resumes/bulk/', views.resume_bulk_create, name='resume_bulk_create'),
+    path('jobs/<slug:slug>/resumes/bulk-status/', views.resume_bulk_status_update, name='resume_bulk_status_update'),
     path('resumes/<uuid:uuid>/', views.resume_detail, name='resume_detail'),
     path('resumes/<uuid:uuid>/edit/', views.resume_edit, name='resume_edit'),
     path('resumes/<uuid:uuid>/delete/', views.resume_delete, name='resume_delete'),
@@ -69,12 +72,25 @@ urlpatterns = [
     path('screening-failed/', views.screening_failed_list, name='screening_failed'),
     path('screening-failed/rescreen/', views.screening_rescreen_bulk, name='screening_rescreen_bulk'),
 
-    # CSV export
+    # Exports
     path('jobs/<slug:slug>/export/', views.job_export_csv, name='job_export_csv'),
     path('jobs/<slug:slug>/ranking.xlsx', views.job_ranking_xlsx, name='job_ranking_xlsx'),
+    path('resumes/<uuid:uuid>/report.pdf', views.resume_pdf_report, name='resume_pdf_report'),
 
     # Bulk CV download (streaming ZIP)
     path('jobs/<slug:slug>/resumes/download/', views.download_resumes_zip, name='download_resumes_zip'),
+
+    # Email templates
+    path('email-templates/', views.email_template_list, name='email_template_list'),
+    path('email-templates/create/', views.email_template_create, name='email_template_create'),
+    path('email-templates/<int:pk>/edit/', views.email_template_edit, name='email_template_edit'),
+    path('email-templates/<int:pk>/delete/', views.email_template_delete, name='email_template_delete'),
+
+    # Workflow automation
+    path('workflows/', views.workflow_rule_list, name='workflow_rule_list'),
+    path('workflows/create/', views.workflow_rule_create, name='workflow_rule_create'),
+    path('workflows/<int:pk>/toggle/', views.workflow_rule_toggle, name='workflow_rule_toggle'),
+    path('workflows/<int:pk>/delete/', views.workflow_rule_delete, name='workflow_rule_delete'),
 
     # User management — superuser only
     path('users/', views.user_list, name='user_list'),

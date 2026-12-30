@@ -201,7 +201,137 @@ def dashboard(request):
         job__is_deleted=False).select_related('job').only(
         'uuid', 'candidate_name', 'final_score', 'recommendation', 'tier', 'created_at',
         'job__title', 'job__slug').order_by('-created_at')[:5]
+    from .models import Activity
+    context['recent_activities'] = Activity.objects.select_related(
+        'actor', 'resume', 'job').order_by('-created_at')[:15]
     return render(request, 'core/dashboard.html', context)
+
+
+@login_required
+def activity_feed(request):
+    from itertools import chain
+    from .models import ResumeNote, StatusChange
+
+    days = int(request.GET.get('days', 7))
+    cutoff = timezone.now() - timezone.timedelta(days=days)
+
+    status_changes = (
+        StatusChange.objects
+        .filter(created_at__gte=cutoff)
+        .select_related('resume__job', 'changed_by')
+        .order_by('-created_at')[:100]
+    )
+
+    notes = (
+        ResumeNote.objects
+        .filter(created_at__gte=cutoff)
+        .select_related('resume__job', 'author')
+        .order_by('-created_at')[:100]
+    )
+
+    events = sorted(
+        chain(
+            [{'type': 'status', 'ts': sc.created_at, 'obj': sc} for sc in status_changes],
+            [{'type': 'note', 'ts': n.created_at, 'obj': n} for n in notes],
+        ),
+        key=lambda e: e['ts'],
+        reverse=True,
+    )[:100]
+
+    return render(request, 'core/activity_feed.html', {
+        'events': events,
+        'days': days,
+        'days_options': [7, 14, 30, 90],
+    })
+
+
+@login_required
+def analytics_view(request):
+    from django.db.models import Avg, Count, F, Q
+    from django.db.models.functions import TruncDate
+    from .models import StatusChange
+
+    days = int(request.GET.get('days', 90))
+    cutoff = timezone.now() - timezone.timedelta(days=days)
+    job_slug = request.GET.get('job', '')
+    job_filter = Q()
+    selected_job = None
+    if job_slug:
+        selected_job = Job.objects.filter(slug=job_slug).first()
+        if selected_job:
+            job_filter = Q(job=selected_job)
+
+    resumes_qs = Resume.objects.filter(created_at__gte=cutoff, is_deleted=False).filter(job_filter)
+
+    source_stats = list(
+        resumes_qs.values('source')
+        .annotate(total=Count('id'), avg_score=Avg('final_score'))
+        .order_by('-total')
+    )
+
+    status_changes_qs = StatusChange.objects.filter(
+        created_at__gte=cutoff,
+    ).select_related('resume')
+    if selected_job:
+        status_changes_qs = status_changes_qs.filter(resume__job=selected_job)
+
+    hired_changes = status_changes_qs.filter(to_status='hired')
+    time_to_hire_data = []
+    for sc in hired_changes.select_related('resume')[:200]:
+        delta = (sc.created_at - sc.resume.created_at).days
+        time_to_hire_data.append(delta)
+
+    avg_time_to_hire = round(sum(time_to_hire_data) / len(time_to_hire_data), 1) if time_to_hire_data else None
+
+    stage_counts = {}
+    stage_order = ['new', 'shortlisted', 'phone_screen', 'assessment', 'interviewing',
+                   'selected', 'info_received', 'bgv_completed', 'offer_extended',
+                   'pre_onboarding', 'hired']
+    for stage in stage_order:
+        stage_counts[stage] = resumes_qs.filter(recruiter_status=stage).count()
+
+    conversion_rates = []
+    for i in range(len(stage_order) - 1):
+        from_count = sum(stage_counts[s] for s in stage_order[i:])
+        to_count = sum(stage_counts[s] for s in stage_order[i + 1:])
+        rate = round(to_count * 100 / from_count, 1) if from_count else 0
+        conversion_rates.append({
+            'from': stage_order[i],
+            'to': stage_order[i + 1],
+            'from_label': dict(Resume.RECRUITER_STATUS_CHOICES).get(stage_order[i], stage_order[i]),
+            'to_label': dict(Resume.RECRUITER_STATUS_CHOICES).get(stage_order[i + 1], stage_order[i + 1]),
+            'rate': rate,
+            'from_count': from_count,
+            'to_count': to_count,
+        })
+
+    daily_apps = list(
+        resumes_qs
+        .annotate(day=TruncDate('created_at'))
+        .values('day')
+        .annotate(count=Count('id'))
+        .order_by('day')
+    )
+    max_daily = max((d['count'] for d in daily_apps), default=1)
+
+    jobs = Job.objects.order_by('title')
+
+    return render(request, 'core/analytics.html', {
+        'source_stats': source_stats,
+        'avg_time_to_hire': avg_time_to_hire,
+        'time_to_hire_count': len(time_to_hire_data),
+        'conversion_rates': conversion_rates,
+        'daily_apps': daily_apps,
+        'days': days,
+        'days_options': [30, 60, 90, 180, 365],
+        'jobs': jobs,
+        'selected_job': selected_job,
+        'total_applications': resumes_qs.count(),
+        'total_hired': stage_counts.get('hired', 0),
+        'total_rejected': resumes_qs.filter(recruiter_status='rejected').count(),
+        'max_daily': max_daily,
+        'daily_apps_last_day': daily_apps[-1]['day'] if daily_apps else None,
+    })
 
 
 @login_required
@@ -302,6 +432,23 @@ def job_detail(request, slug):
     status_filter = _recruiter_status_filter(request)
     if status_filter != 'all':
         resumes = resumes.filter(recruiter_status=status_filter)
+
+    source_filter = request.GET.get('source', '').strip()
+    if source_filter:
+        resumes = resumes.filter(source=source_filter)
+    min_score = request.GET.get('min_score', '').strip()
+    max_score = request.GET.get('max_score', '').strip()
+    if min_score:
+        try:
+            resumes = resumes.filter(final_score__gte=float(min_score))
+        except ValueError:
+            pass
+    if max_score:
+        try:
+            resumes = resumes.filter(final_score__lte=float(max_score))
+        except ValueError:
+            pass
+
     seen_counts = _seen_counts(resumes)
     seen_filter = _seen_filter(request)
     resumes = _apply_seen_filter(resumes, seen_filter)
@@ -339,6 +486,10 @@ def job_detail(request, slug):
                 {'value': value, 'label': label, 'tone': Resume.RECRUITER_STATUS_TONES.get(value, 'zinc')}
                 for value, label in Resume.RECRUITER_STATUS_CHOICES
             ],
+            'source_filter': source_filter,
+            'min_score': min_score,
+            'max_score': max_score,
+            'source_options': sources.CHOICES,
             'talent_matches': talent_match.summary(job),
             'tracked_links': sources.tracked_links(request, job),
             'total_count': download_counts['total'],
@@ -399,6 +550,23 @@ def pipeline_search(request, job_slug):
     status_filter = _recruiter_status_filter(request)
     if status_filter != 'all':
         resumes = resumes.filter(recruiter_status=status_filter)
+
+    tier_filter = request.GET.get('tier', '').strip()
+    if tier_filter in ('top', 'mid', 'low'):
+        resumes = resumes.filter(tier=tier_filter)
+    recommendation_filter = request.GET.get('recommendation', '').strip()
+    if recommendation_filter in ('interview', 'talent_pool', 'reject'):
+        resumes = resumes.filter(recommendation=recommendation_filter)
+    source_filter = request.GET.get('source', '').strip()
+    if source_filter:
+        resumes = resumes.filter(source=source_filter)
+    score_min = request.GET.get('score_min', '').strip()
+    score_max = request.GET.get('score_max', '').strip()
+    if score_min and score_min.replace('.', '', 1).isdigit():
+        resumes = resumes.filter(final_score__gte=float(score_min))
+    if score_max and score_max.replace('.', '', 1).isdigit():
+        resumes = resumes.filter(final_score__lte=float(score_max))
+
     seen_counts = _seen_counts(resumes)
     seen_filter = _seen_filter(request)
     resumes = _apply_seen_filter(resumes, seen_filter)
@@ -409,10 +577,13 @@ def pipeline_search(request, job_slug):
         **_pipeline_page(resumes, request),
         **_sort_context(sort),
         **seen_counts,
-        # A fresh first page also refreshes the counts and sort note above the table.
         'oob_summary': True,
         'search_q': search_q,
         'recruiter_status_filter': status_filter,
+        'tier_filter': tier_filter,
+        'recommendation_filter': recommendation_filter,
+        'score_min': score_min,
+        'score_max': score_max,
         'seen_filter': seen_filter,
         'job': job,
     })
@@ -484,6 +655,68 @@ def resume_create(request, job_slug):
     return render(request, 'core/resume_form.html', {'form': form, 'job': job, 'title': 'Add Resume'})
 
 
+def _build_activity_timeline(resume):
+    from apps.interviews.models import Interview
+    from apps.offer_letters.models import OfferLetter
+
+    events = []
+
+    for sc in resume.status_changes.select_related('changed_by').order_by('-created_at')[:50]:
+        by = None
+        if sc.source == 'auto':
+            by = 'System'
+        elif sc.changed_by:
+            by = sc.changed_by.get_full_name() or sc.changed_by.username
+        events.append({
+            'type': 'status', 'timestamp': sc.created_at,
+            'title': sc.to_label,
+            'detail': f'from {sc.from_label}' if sc.from_status else '',
+            'by': by,
+        })
+
+    for note in resume.notes.select_related('author').order_by('-created_at')[:30]:
+        events.append({
+            'type': 'note', 'timestamp': note.created_at,
+            'title': 'Note added',
+            'detail': (note.text or '')[:120],
+            'by': (note.author.get_full_name() or note.author.username) if note.author else None,
+        })
+
+    for iv in Interview.objects.filter(resume=resume).order_by('-created_at')[:20]:
+        label = iv.get_status_display() if hasattr(iv, 'get_status_display') else iv.status
+        events.append({
+            'type': 'interview', 'timestamp': iv.created_at,
+            'title': f'Interview {label}',
+            'detail': f'{iv.get_phase_display()} · {iv.scheduled_date}' if iv.scheduled_date else iv.get_phase_display(),
+            'by': None,
+        })
+
+    for ol in OfferLetter.objects.filter(resume=resume).select_related('created_by').order_by('-created_at')[:10]:
+        events.append({
+            'type': 'offer', 'timestamp': ol.created_at,
+            'title': f'Offer {ol.get_status_display()}',
+            'detail': f'Sent {ol.sent_at.strftime("%-d %b %Y")}' if ol.sent_at else '',
+            'by': (ol.created_by.get_full_name() or ol.created_by.username) if ol.created_by else None,
+        })
+
+    eif = getattr(resume, 'employee_form', None)
+    if eif and eif.invited_at:
+        events.append({
+            'type': 'form', 'timestamp': eif.invited_at,
+            'title': 'Information form sent',
+            'detail': '', 'by': None,
+        })
+        if eif.is_submitted and eif.submitted_at:
+            events.append({
+                'type': 'form', 'timestamp': eif.submitted_at,
+                'title': 'Information form submitted',
+                'detail': '', 'by': None,
+            })
+
+    events.sort(key=lambda e: e['timestamp'], reverse=True)
+    return events[:60]
+
+
 def _candidate_forms_context(request, resume) -> dict:
     """Everything the three form cards on the candidate page need.
 
@@ -529,9 +762,11 @@ def _candidate_forms_context(request, resume) -> dict:
     for row in job_assessments:
         row['part'] = part_numbers.get(row['sitting'].pk) if row['sitting'] else None
 
+    activity = _build_activity_timeline(resume)
+
     return {
         'resume': resume,
-        # The recruitment-progress card: checklist, rejection email, history.
+        'activity_timeline': activity,
         'status_history': list(resume.status_changes.select_related('changed_by')[:30]),
         'show_checklist': resume.recruiter_status in ('offer_extended', 'pre_onboarding', 'hired'),
         'show_rejection': resume.recruiter_status == 'rejected' or bool(resume.rejection_email_sent_at),
@@ -644,10 +879,26 @@ def resume_rejection_send(request, uuid):
 
 @login_required
 def resume_detail(request, uuid):
-    resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
+    resume = get_object_or_404(
+        Resume.objects.select_related('job', 'job__owner')
+        .prefetch_related('status_changes__changed_by', 'notes__author',
+                          'sittings__invitation', 'interviews'),
+        uuid=uuid)
     _mark_seen(resume)
-    return render(request, 'core/resume_detail.html',
-                  _candidate_forms_context(request, resume))
+    from .models import log_audit
+    log_audit(resume=resume, user=request.user, action='view', request=request)
+    ctx = _candidate_forms_context(request, resume)
+    if resume.email:
+        ctx['cross_applications'] = (
+            Resume.objects
+            .filter(email__iexact=resume.email, is_deleted=False)
+            .exclude(pk=resume.pk)
+            .select_related('job')
+            .order_by('-created_at')[:10]
+        )
+    if request.GET.get('print') == '1':
+        return render(request, 'core/resume_print.html', ctx)
+    return render(request, 'core/resume_detail.html', ctx)
 
 
 @login_required
@@ -1045,16 +1296,52 @@ def careers_list(request):
     # (and its full description) into memory on each request.
     page_obj = Paginator(jobs_qs, 12).get_page(request.GET.get('page', 1))
 
+    import json
+    from django.utils.safestring import mark_safe
+    employment_type_map = {
+        'full_time': 'FULL_TIME', 'part_time': 'PART_TIME',
+        'contract': 'CONTRACTOR', 'freelance': 'OTHER', 'internship': 'INTERN',
+    }
+    jsonld_items = []
+    base = request.build_absolute_uri('/')[:-1]
+    for job in page_obj:
+        item = {
+            '@context': 'https://schema.org/',
+            '@type': 'JobPosting',
+            'title': job.title,
+            'description': job.description or job.title,
+            'datePosted': (job.posted_date or job.created_at.date()).isoformat(),
+            'hiringOrganization': {
+                '@type': 'Organization',
+                'name': 'SSLWIRELESS',
+            },
+            'jobLocation': {
+                '@type': 'Place',
+                'address': {
+                    '@type': 'PostalAddress',
+                    'addressLocality': job.location or 'Dhaka',
+                    'addressCountry': 'BD',
+                },
+            },
+        }
+        if job.closing_date:
+            item['validThrough'] = job.closing_date.isoformat()
+        if job.employment_type:
+            item['employmentType'] = employment_type_map.get(job.employment_type, 'OTHER')
+        if getattr(job, 'location_type', None) in ('remote', 'hybrid'):
+            item['jobLocationType'] = 'TELECOMMUTE'
+        if job.slug:
+            item['url'] = f'{base}/careers/{job.slug}/'
+        jsonld_items.append(item)
+
     context = {
         'jobs': page_obj,
         'page_obj': page_obj,
         'search_query': search_query,
         'suggestions': suggestions,
+        'jsonld': mark_safe(json.dumps(jsonld_items, ensure_ascii=False)) if jsonld_items else '',
     }
 
-    # HTMX live-search request → return just the results + OOB suggestions.
-    # Boosted navigation (e.g. "All positions") also sends HX-Request but needs
-    # the full page so hx-select="#main-content" can swap the shell.
     if request.headers.get('HX-Request') and not request.headers.get('HX-Boosted'):
         return render(request, 'careers/_search_response.html', context)
 
@@ -1089,10 +1376,26 @@ def careers_apply(request, slug):
             .exclude(pk=job.pk)
             .order_by('-created_at')[:4]
         )
+        import json as _json
+        from django.utils.safestring import mark_safe as _safe
+        job_jsonld = {
+            '@context': 'https://schema.org/',
+            '@type': 'JobPosting',
+            'title': job.title,
+            'description': job.description or job.title,
+            'datePosted': (job.posted_date or job.created_at.date()).isoformat(),
+            'hiringOrganization': {'@type': 'Organization', 'name': 'SSLWIRELESS'},
+            'jobLocation': {'@type': 'Place', 'address': {
+                '@type': 'PostalAddress',
+                'addressLocality': job.location or 'Dhaka', 'addressCountry': 'BD'}},
+        }
+        if job.closing_date:
+            job_jsonld['validThrough'] = job.closing_date.isoformat()
         return render(request, 'careers/apply.html', {
             'job': job,
             'applications_open': False,
             'other_jobs': other_jobs,
+            'jsonld': _safe(_json.dumps(job_jsonld, ensure_ascii=False)),
         })
 
     portal_apply_url = reverse('candidate_portal:apply', kwargs={'slug': slug})
@@ -1338,6 +1641,51 @@ def resume_status_update(request, uuid):
 
 
 @login_required
+@require_POST
+def resume_bulk_status_update(request, slug):
+    job = get_object_or_404(Job, slug=slug)
+    uuids_raw = request.POST.getlist('uuids')
+    new_status = request.POST.get('new_status', '').strip()
+    valid = {c[0] for c in Resume.RECRUITER_STATUS_CHOICES}
+
+    if new_status not in valid:
+        return JsonResponse({'ok': False, 'message': 'Invalid status.'}, status=400)
+
+    if not uuids_raw:
+        return JsonResponse({'ok': False, 'message': 'No candidates selected.'}, status=400)
+
+    parsed = []
+    for raw in uuids_raw[:200]:
+        try:
+            parsed.append(uuid.UUID(str(raw)))
+        except (ValueError, AttributeError):
+            pass
+
+    resumes = list(
+        Resume.objects.filter(uuid__in=parsed, job=job, is_deleted=False)
+        .select_related('job')
+    )
+
+    from apps.core.status import StatusError, change_status
+
+    ok_count = 0
+    errors = []
+    for resume in resumes:
+        try:
+            change_status(resume, new_status, user=request.user)
+            ok_count += 1
+        except StatusError as exc:
+            errors.append(f'{resume.candidate_name}: {exc}')
+
+    label = dict(Resume.RECRUITER_STATUS_CHOICES).get(new_status, new_status)
+    parts = [f'{ok_count} candidate{"s" if ok_count != 1 else ""} moved to "{label}".']
+    if errors:
+        parts.append(f'{len(errors)} failed: {"; ".join(errors[:5])}')
+
+    return JsonResponse({'ok': True, 'message': ' '.join(parts), 'updated': ok_count, 'failed': len(errors)})
+
+
+@login_required
 def talent_pool(request):
     from django.core.paginator import Paginator
     resumes_qs = (
@@ -1476,6 +1824,8 @@ def job_export_csv(request, slug):
     import csv
 
     job = get_object_or_404(Job, slug=slug)
+    from .models import log_audit
+    log_audit(job=job, user=request.user, action='export', detail='CSV export', request=request)
     # Only the exported columns, streamed in chunks: 10,000 full rows (CV text
     # included) cached in memory for the length of the download is what this avoids.
     resumes = (
@@ -1659,6 +2009,188 @@ def download_resumes_zip(request, slug):
     response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
     response['Content-Length'] = len(zs)
     return response
+
+
+@login_required
+def resume_pdf_report(request, uuid):
+    import io
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
+                            topMargin=2 * cm, bottomMargin=2 * cm)
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('Title2', parent=styles['Title'], fontSize=16, spaceAfter=12)
+    heading_style = ParagraphStyle('H2', parent=styles['Heading2'], fontSize=12, spaceAfter=6,
+                                   textColor=colors.HexColor('#4F46E5'))
+    elements = []
+
+    elements.append(Paragraph(f'Candidate Report — {resume.candidate_name}', title_style))
+    elements.append(Paragraph(f'{resume.job.title}', styles['Heading3']))
+    elements.append(Spacer(1, 0.5 * cm))
+
+    info_data = [
+        ['Name', resume.candidate_name or '-'],
+        ['Email', resume.email or '-'],
+        ['Phone', resume.phone or '-'],
+        ['Applied', resume.created_at.strftime('%B %d, %Y') if resume.created_at else '-'],
+        ['Status', resume.get_recruiter_status_display()],
+        ['Score', f'{resume.final_score}/100' if resume.final_score is not None else '-'],
+        ['Tier', (resume.tier or '-').title()],
+        ['Recommendation', (resume.recommendation or '-').replace('_', ' ').title()],
+    ]
+    info_table = Table(info_data, colWidths=[4 * cm, 12 * cm])
+    info_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('LINEBELOW', (0, -1), (-1, -1), 0.5, colors.grey),
+    ]))
+    elements.append(info_table)
+    elements.append(Spacer(1, 0.5 * cm))
+
+    if resume.reasoning:
+        elements.append(Paragraph('AI Assessment', heading_style))
+        for line in (resume.reasoning or '').split('\n'):
+            if line.strip():
+                elements.append(Paragraph(line.strip(), styles['Normal']))
+        elements.append(Spacer(1, 0.3 * cm))
+
+    history = list(resume.status_changes.order_by('created_at'))
+    if history:
+        elements.append(Paragraph('Status History', heading_style))
+        status_labels = dict(Resume.RECRUITER_STATUS_CHOICES)
+        h_data = [['Date', 'Status']]
+        for sc in history:
+            h_data.append([
+                sc.created_at.strftime('%b %d, %Y %I:%M %p'),
+                status_labels.get(sc.to_status, sc.to_status),
+            ])
+        h_table = Table(h_data, colWidths=[5 * cm, 11 * cm])
+        h_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ('LINEBELOW', (0, 0), (-1, 0), 0.5, colors.black),
+            ('LINEBELOW', (0, -1), (-1, -1), 0.5, colors.grey),
+        ]))
+        elements.append(h_table)
+
+    doc.build(elements)
+    buf.seek(0)
+    name_slug = slugify(resume.candidate_name or 'candidate')[:40]
+    response = HttpResponse(buf.read(), content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="report_{name_slug}.pdf"'
+    return response
+
+
+@login_required
+def email_template_list(request):
+    from .models import EmailTemplate
+    templates = EmailTemplate.objects.all()
+    return render(request, 'core/email_templates.html', {'templates': templates})
+
+
+@login_required
+def email_template_create(request):
+    from .models import EmailTemplate
+    if request.method == 'POST':
+        EmailTemplate.objects.create(
+            name=request.POST.get('name', '').strip()[:100],
+            category=request.POST.get('category', 'general'),
+            subject=request.POST.get('subject', '').strip()[:255],
+            body_html=request.POST.get('body_html', ''),
+            body_text=request.POST.get('body_text', ''),
+            created_by=request.user,
+        )
+        return redirect('core:email_template_list')
+    return render(request, 'core/email_template_form.html', {
+        'categories': EmailTemplate.CATEGORY_CHOICES,
+    })
+
+
+@login_required
+def email_template_edit(request, pk):
+    from .models import EmailTemplate
+    tpl = get_object_or_404(EmailTemplate, pk=pk)
+    if request.method == 'POST':
+        tpl.name = request.POST.get('name', '').strip()[:100]
+        tpl.category = request.POST.get('category', 'general')
+        tpl.subject = request.POST.get('subject', '').strip()[:255]
+        tpl.body_html = request.POST.get('body_html', '')
+        tpl.body_text = request.POST.get('body_text', '')
+        tpl.save()
+        return redirect('core:email_template_list')
+    return render(request, 'core/email_template_form.html', {
+        'tpl': tpl,
+        'categories': EmailTemplate.CATEGORY_CHOICES,
+    })
+
+
+@login_required
+def email_template_delete(request, pk):
+    from .models import EmailTemplate
+    if request.method == 'POST':
+        EmailTemplate.objects.filter(pk=pk).delete()
+    return redirect('core:email_template_list')
+
+
+@login_required
+def workflow_rule_list(request):
+    from .models import WorkflowRule
+    rules = WorkflowRule.objects.select_related('job', 'created_by').all()
+    return render(request, 'core/workflow_rules.html', {
+        'rules': rules,
+        'trigger_choices': WorkflowRule.TRIGGER_CHOICES,
+        'action_choices': WorkflowRule.ACTION_CHOICES,
+        'status_choices': Resume.RECRUITER_STATUS_CHOICES,
+        'jobs': Job.objects.filter(is_deleted=False).order_by('title'),
+    })
+
+
+@login_required
+@require_POST
+def workflow_rule_create(request):
+    from .models import WorkflowRule
+    WorkflowRule.objects.create(
+        name=request.POST.get('name', 'New Rule')[:100],
+        job_id=request.POST.get('job') or None,
+        trigger=request.POST.get('trigger', 'status_enter'),
+        trigger_value=request.POST.get('trigger_value', '')[:100],
+        action=request.POST.get('action', 'add_note'),
+        action_value=request.POST.get('action_value', '')[:200],
+        is_active=True,
+        created_by=request.user,
+    )
+    messages.success(request, 'Workflow rule created.')
+    return redirect('core:workflow_rule_list')
+
+
+@login_required
+@require_POST
+def workflow_rule_toggle(request, pk):
+    from .models import WorkflowRule
+    WorkflowRule.objects.filter(pk=pk).update(
+        is_active=Case(
+            When(is_active=True, then=Value(False)),
+            default=Value(True),
+        )
+    )
+    return redirect('core:workflow_rule_list')
+
+
+@login_required
+@require_POST
+def workflow_rule_delete(request, pk):
+    from .models import WorkflowRule
+    WorkflowRule.objects.filter(pk=pk).delete()
+    return redirect('core:workflow_rule_list')
 
 
 from django.contrib.auth import views as auth_views  # noqa: E402
@@ -1876,3 +2408,5 @@ def talent_match_dismiss(request, pk):
     else:
         talent_match.set_dismissed(match, request.user, request.POST.get('restore') != '1')
     return _talent_match_redirect(match.job, request.POST.get('view'))
+
+

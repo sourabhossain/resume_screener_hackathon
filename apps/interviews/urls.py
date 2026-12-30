@@ -25,4 +25,5 @@ urlpatterns = [
     path('evaluate/<uuid:token>/', views.evaluate, name='evaluate'),
     path('evaluate/<uuid:token>/done/', views.evaluate_done, name='evaluate_done'),
     path('evaluate/<uuid:token>/cv/', views.evaluation_cv, name='evaluation_cv'),
+    path('schedule/<uuid:token>/', views.self_schedule, name='self_schedule'),
 ]

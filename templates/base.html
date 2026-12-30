@@ -15,7 +15,7 @@
     {% endblock %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=32">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=34">
     <script src="{% static 'js/status-picker.js' %}?v=13"></script>
     <script src="{% static 'js/cv-viewer.js' %}?v=9"></script>
     <script>try { localStorage.removeItem('htmx-history-cache'); } catch (e) {}</script>
@@ -595,6 +595,30 @@
                             </span>
                         </a>
                         {% endif %}
+                        <a href="{% url 'core:activity_feed' %}" class="nav-link text-zinc-600 dark:text-zinc-400">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Activity
+                            </span>
+                        </a>
+                        <a href="{% url 'core:analytics' %}" class="nav-link text-zinc-600 dark:text-zinc-400">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                                Analytics
+                            </span>
+                        </a>
+                        <a href="{% url 'core:email_template_list' %}" class="nav-link text-zinc-600 dark:text-zinc-400">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                Templates
+                            </span>
+                        </a>
+                        <a href="{% url 'core:workflow_rule_list' %}" class="nav-link text-zinc-600 dark:text-zinc-400">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                                Workflows
+                            </span>
+                        </a>
                         <a href="{% url 'core:careers' %}" target="_blank" rel="noopener noreferrer" hx-boost="false"
                            class="nav-link text-zinc-600 dark:text-zinc-400" title="Open the public careers page in a new tab">
                             <span class="flex items-center gap-2">
@@ -821,6 +845,50 @@
                 </a>
                 {% endif %}
 
+                <a href="{% url 'core:activity_feed' %}" @click="mobileMenuOpen = false"
+                   class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue/10 dark:bg-brand-blue/10">
+                        <svg class="h-5 w-5 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Activity</p>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-500">Team activity feed</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'core:analytics' %}" @click="mobileMenuOpen = false"
+                   class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/40">
+                        <svg class="h-5 w-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Analytics</p>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-500">Recruitment metrics</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'core:email_template_list' %}" @click="mobileMenuOpen = false"
+                   class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40">
+                        <svg class="h-5 w-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Templates</p>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-500">Email templates</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'core:workflow_rule_list' %}" @click="mobileMenuOpen = false"
+                   class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/40">
+                        <svg class="h-5 w-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Workflows</p>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-500">Automation rules</p>
+                    </div>
+                </a>
+
                 <a href="{% url 'core:careers' %}" target="_blank" rel="noopener noreferrer" hx-boost="false" @click="mobileMenuOpen = false"
                    class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
                     <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950/40">
@@ -908,5 +976,59 @@
     </footer>
     {% endblock %}
 
+    <script>
+    (function(){
+        var gPressed = false, gTimer;
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
+            if (e.key === '/' && !e.ctrlKey && !e.metaKey) {
+                var searchInput = document.querySelector('input[type="search"], input[name="q"]');
+                if (searchInput) { e.preventDefault(); searchInput.focus(); }
+            }
+            if (e.key === 'Escape') {
+                var active = document.activeElement;
+                if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) { active.blur(); }
+                var modal = document.getElementById('keyboard-help');
+                if (modal) modal.remove();
+            }
+            if (e.key === '?' && e.shiftKey) {
+                e.preventDefault();
+                var existing = document.getElementById('keyboard-help');
+                if (existing) { existing.remove(); return; }
+                var d = document.createElement('div');
+                d.id = 'keyboard-help';
+                d.setAttribute('role', 'dialog');
+                d.setAttribute('aria-label', 'Keyboard shortcuts');
+                d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5)';
+                d.innerHTML = '<div style="background:white;border-radius:12px;padding:24px 28px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)">'
+                    + '<h2 style="font-size:16px;font-weight:700;margin:0 0 16px">Keyboard Shortcuts</h2>'
+                    + '<div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px">'
+                    + '<kbd style="background:#f4f4f5;padding:2px 8px;border-radius:4px;font-family:monospace">/</kbd><span>Focus search</span>'
+                    + '<kbd style="background:#f4f4f5;padding:2px 8px;border-radius:4px;font-family:monospace">Esc</kbd><span>Close / blur</span>'
+                    + '<kbd style="background:#f4f4f5;padding:2px 8px;border-radius:4px;font-family:monospace">g d</kbd><span>Go to Dashboard</span>'
+                    + '<kbd style="background:#f4f4f5;padding:2px 8px;border-radius:4px;font-family:monospace">g j</kbd><span>Go to Jobs</span>'
+                    + '<kbd style="background:#f4f4f5;padding:2px 8px;border-radius:4px;font-family:monospace">?</kbd><span>Show this help</span>'
+                    + '</div>'
+                    + '<button onclick="this.closest(\'#keyboard-help\').remove()" style="margin-top:16px;padding:6px 16px;border-radius:8px;background:#4F46E5;color:white;border:none;cursor:pointer;font-size:14px;font-weight:600">Close</button>'
+                    + '</div>';
+                d.addEventListener('click', function(ev) { if (ev.target === d) d.remove(); });
+                document.body.appendChild(d);
+                return;
+            }
+            if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+                gPressed = true;
+                clearTimeout(gTimer);
+                gTimer = setTimeout(function(){ gPressed = false; }, 1000);
+                return;
+            }
+            if (gPressed) {
+                gPressed = false;
+                clearTimeout(gTimer);
+                if (e.key === 'd') { e.preventDefault(); window.location.href = '{% url "core:dashboard" %}'; }
+                else if (e.key === 'j') { e.preventDefault(); window.location.href = '{% url "core:job_list" %}'; }
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

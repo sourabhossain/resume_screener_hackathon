@@ -594,6 +594,45 @@
                 {% endif %}
             </section>
 
+            {% if time_to_hire.count %}
+            <section class="dash-card">
+                <div class="dash-card-head">
+                    <div>
+                        <h2 class="dash-card-title">Time to hire</h2>
+                        <p class="dash-card-sub">{{ time_to_hire.count }} candidate{{ time_to_hire.count|pluralize }} onboarded</p>
+                    </div>
+                </div>
+                <div class="dash-stats">
+                    <div class="dash-stat"><p>Average</p><strong>{{ time_to_hire.avg_days }} days</strong></div>
+                    <div class="dash-stat"><p>Median</p><strong>{{ time_to_hire.median_days }} days</strong></div>
+                    <div class="dash-stat"><p>Fastest</p><strong>{{ time_to_hire.min_days }} days</strong></div>
+                    <div class="dash-stat"><p>Slowest</p><strong>{{ time_to_hire.max_days }} days</strong></div>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if avg_stage_time %}
+            <section class="dash-card">
+                <div class="dash-card-head">
+                    <div>
+                        <h2 class="dash-card-title">Average time per stage</h2>
+                        <p class="dash-card-sub">Days candidates spend at each step</p>
+                    </div>
+                </div>
+                <div style="display:grid;gap:.35rem;padding:.5rem 0">
+                    {% for s in avg_stage_time %}{% if s.avg_days %}
+                    <div style="display:grid;grid-template-columns:9rem 1fr 3.5rem;align-items:center;gap:.5rem;font-size:.8125rem">
+                        <span style="color:var(--ink-3)">{{ s.label }}</span>
+                        <div style="height:1.25rem;background:var(--wash);border-radius:.375rem;overflow:hidden">
+                            <div style="height:100%;width:{% widthratio s.avg_days 90 100 %}%;background:var(--s1);border-radius:.375rem;min-width:4px"></div>
+                        </div>
+                        <span style="font-weight:600;text-align:right">{{ s.avg_days }}d</span>
+                    </div>
+                    {% endif %}{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
             {% if hr_view %}
             <section class="dash-card">
                 <div class="dash-card-head">
@@ -803,6 +842,22 @@
                 <div class="px-6 py-12 text-center"><p class="text-zinc-500 dark:text-zinc-500">No candidates yet.</p></div>
                 {% endfor %}
             </div>
+        </div>
+    </div>
+
+    <div class="mt-6 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark lg:col-span-2">
+        <div class="flex items-center justify-between border-b border-zinc-100/80 px-6 py-5 dark:border-zinc-800/80">
+            <div>
+                <h2 class="text-base font-bold text-zinc-900 dark:text-white">Team Activity</h2>
+                <p class="mt-0.5 text-sm text-zinc-400 dark:text-zinc-500">Recent actions across the team</p>
+            </div>
+            <a href="{% url 'core:activity_feed' %}" class="group inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-brand-blue transition-colors hover:bg-brand-blue/5 dark:text-brand-blue-light dark:hover:bg-brand-blue-light/10">
+                View all
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </a>
+        </div>
+        <div class="p-4">
+            {% include 'core/partials/activity_feed.html' with activities=recent_activities %}
         </div>
     </div>
 </div>

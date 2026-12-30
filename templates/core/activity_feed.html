@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Activity Feed · RecruitAI{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Activity Feed</h1>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Recent team activity across all jobs</p>
+        </div>
+        <div class="flex gap-2">
+            {% for d in days_options %}
+            <a href="?days={{ d }}" class="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors {% if days == d %}bg-brand-blue text-white{% else %}bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700{% endif %}">{{ d }}d</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if events %}
+    <div class="relative">
+        <div class="absolute left-6 top-0 bottom-0 w-px bg-zinc-200 dark:bg-zinc-700 sm:left-8"></div>
+        <div class="space-y-1">
+            {% for event in events %}
+            <div class="relative flex gap-4 py-3 pl-14 sm:pl-16">
+                {% if event.type == 'status' %}
+                <div class="absolute left-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue/10 ring-4 ring-white dark:ring-zinc-950 sm:left-6">
+                    <div class="h-2 w-2 rounded-full bg-brand-blue dark:bg-brand-blue-light"></div>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ event.obj.changed_by.get_short_name|default:"System" }}</span>
+                        <span class="text-sm text-zinc-500 dark:text-zinc-400">moved</span>
+                        <a href="{% url 'core:resume_detail' event.obj.resume.uuid %}" class="text-sm font-medium text-brand-blue hover:underline dark:text-brand-blue-light">{{ event.obj.resume.candidate_name|title }}</a>
+                        <span class="text-sm text-zinc-500 dark:text-zinc-400">to</span>
+                        <span class="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ event.obj.to_label }}</span>
+                    </div>
+                    <div class="mt-1 flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+                        <span>{{ event.obj.resume.job.title }}</span>
+                        <span>·</span>
+                        <span>{{ event.ts|naturaltime }}</span>
+                    </div>
+                </div>
+                {% elif event.type == 'note' %}
+                <div class="absolute left-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 ring-4 ring-white dark:bg-amber-900/40 dark:ring-zinc-950 sm:left-6">
+                    <div class="h-2 w-2 rounded-full bg-amber-500 dark:bg-amber-400"></div>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ event.obj.author.get_short_name|default:"Unknown" }}</span>
+                        <span class="text-sm text-zinc-500 dark:text-zinc-400">noted on</span>
+                        <a href="{% url 'core:resume_detail' event.obj.resume.uuid %}" class="text-sm font-medium text-brand-blue hover:underline dark:text-brand-blue-light">{{ event.obj.resume.candidate_name|title }}</a>
+                    </div>
+                    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300 line-clamp-2">{{ event.obj.text|truncatechars:200 }}</p>
+                    <div class="mt-1 flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+                        <span>{{ event.obj.resume.job.title }}</span>
+                        <span>·</span>
+                        <span>{{ event.ts|naturaltime }}</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="py-16 text-center">
+        <svg class="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <h3 class="mt-4 text-sm font-semibold text-zinc-900 dark:text-white">No recent activity</h3>
+        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Activity from the last {{ days }} days will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

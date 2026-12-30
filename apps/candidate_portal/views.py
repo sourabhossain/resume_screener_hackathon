@@ -213,13 +213,29 @@ def _build_tasks(resume):
                 interview.scheduled_date,
                 interview.scheduled_time or datetime.min.time(),
             )
-        tasks.append({
-            'type': 'interview', 'label': 'Interview',
-            'status': 'info', 'status_label': interview.get_status_display() if hasattr(interview, 'get_status_display') else 'Scheduled',
-            'detail': f'{scheduled_at.strftime("%b %d, %Y at %I:%M %p") if scheduled_at else "Date TBD"}'
-                      f'{" · " + interview.location if interview.location else ""}',
-            'icon': 'video-camera', 'url': None,
-        })
+        needs_pick = (
+            interview.self_schedule
+            and interview.scheduling_token
+            and interview.status == 'scheduled'
+            and not interview.scheduling_slots.filter(is_selected=True).exists()
+        )
+        if needs_pick:
+            tasks.append({
+                'type': 'interview', 'label': 'Interview — Pick a Time',
+                'status': 'action', 'status_label': 'Choose Slot',
+                'detail': 'Select your preferred interview time.',
+                'icon': 'video-camera',
+                'url': reverse('interviews:self_schedule', kwargs={'token': interview.scheduling_token}),
+                'external': True,
+            })
+        else:
+            tasks.append({
+                'type': 'interview', 'label': 'Interview',
+                'status': 'info', 'status_label': interview.get_status_display() if hasattr(interview, 'get_status_display') else 'Scheduled',
+                'detail': f'{scheduled_at.strftime("%b %d, %Y at %I:%M %p") if scheduled_at else "Date TBD"}'
+                          f'{" · " + interview.location if interview.location else ""}',
+                'icon': 'video-camera', 'url': None,
+            })
 
     return tasks
 
@@ -230,7 +246,11 @@ def _build_pending_actions(resume):
 
 
 def _get_pending_count(email):
-    resumes = Resume.objects.filter(email__iexact=email, is_deleted=False)
+    resumes = Resume.objects.filter(
+        email__iexact=email, is_deleted=False,
+    ).select_related(
+        'job', 'employee_form', 'assessment_invitation',
+    ).prefetch_related('offer_letters', 'interviews', 'assessment_invitation__sittings')
     total = 0
     for r in resumes:
         total += len(_build_pending_actions(r))
@@ -394,7 +414,8 @@ def dashboard_view(request):
     resumes = (
         Resume.objects
         .filter(email__iexact=ps.email, is_deleted=False)
-        .select_related('job')
+        .select_related('job', 'employee_form', 'assessment_invitation')
+        .prefetch_related('offer_letters', 'interviews', 'assessment_invitation__sittings')
         .order_by('-created_at')
     )
 
@@ -468,6 +489,13 @@ def apply_view(request, slug):
             'total_pending': _get_pending_count(ps.email),
         })
 
+    other_applications = list(
+        Resume.objects.filter(email__iexact=ps.email, is_deleted=False)
+        .exclude(job=job)
+        .select_related('job')
+        .values_list('job__title', flat=True)
+    )
+
     error = ''
     if request.method == 'POST':
         uploaded_file = request.FILES.get('file')
@@ -519,6 +547,7 @@ def apply_view(request, slug):
         'profile': profile,
         'email': ps.email,
         'error': error,
+        'other_applications': other_applications,
         'total_pending': _get_pending_count(ps.email),
     })
 
@@ -529,14 +558,24 @@ def application_detail_view(request, uuid):
     profile = request.candidate_profile
     resume = get_object_or_404(
         Resume.objects
-        .select_related('job')
-        .prefetch_related('interviews', 'offer_letters'),
+        .select_related('job', 'employee_form', 'assessment_invitation')
+        .prefetch_related('interviews__scheduling_slots', 'interviews', 'offer_letters', 'status_changes'),
         uuid=uuid, email__iexact=ps.email, is_deleted=False,
     )
 
     pipeline, status_info = _build_pipeline(resume.recruiter_status)
     tasks = _build_tasks(resume)
     has_actions = any(t['status'] == 'action' for t in tasks)
+
+    status_labels = dict(Resume.RECRUITER_STATUS_CHOICES)
+    history = sorted([
+        {
+            'label': status_labels.get(sc.to_status, sc.to_status),
+            'date': sc.created_at,
+            'from_label': status_labels.get(sc.from_status, sc.from_status) if sc.from_status else '',
+        }
+        for sc in resume.status_changes.all()
+    ], key=lambda h: h['date'])
 
     return render(request, 'candidate_portal/application_detail.html', {
         'resume': resume,
@@ -546,6 +585,7 @@ def application_detail_view(request, uuid):
         'tasks': tasks,
         'has_actions': has_actions,
         'is_terminal': resume.recruiter_status in ('hired', 'rejected', 'withdrawn'),
+        'history': history,
         'profile': profile,
         'email': ps.email,
         'total_pending': _get_pending_count(ps.email),
@@ -607,6 +647,85 @@ def offer_view(request, uuid, pk):
     from apps.offer_letters.models import OfferLetter
     offer = get_object_or_404(OfferLetter, pk=pk, resume=resume)
     return redirect('offer_letters:respond', token=offer.token)
+
+
+@_require_portal_auth
+def withdraw_view(request, uuid):
+    if request.method != 'POST':
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    ps = request.portal_session
+    resume = get_object_or_404(
+        Resume.objects.select_related('job'),
+        uuid=uuid, email__iexact=ps.email, is_deleted=False,
+    )
+
+    if resume.recruiter_status in ('withdrawn', 'rejected', 'hired'):
+        from django.contrib import messages
+        messages.warning(request, 'This application cannot be withdrawn.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    from apps.core.status import StatusError, change_status
+    reason = (request.POST.get('reason') or '').strip()[:200]
+    try:
+        change_status(resume, 'withdrawn', reason=reason or 'Candidate withdrew via portal')
+    except StatusError:
+        from django.contrib import messages
+        messages.error(request, 'Could not withdraw. Please try again.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    from django.contrib import messages
+    messages.success(request, f'Your application for {resume.job.title} has been withdrawn.')
+    return redirect('candidate_portal:dashboard')
+
+
+@_require_portal_auth
+def update_resume_view(request, uuid):
+    if request.method != 'POST':
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    ps = request.portal_session
+    resume = get_object_or_404(
+        Resume.objects.select_related('job'),
+        uuid=uuid, email__iexact=ps.email, is_deleted=False,
+    )
+
+    if resume.recruiter_status in ('hired', 'rejected', 'withdrawn'):
+        from django.contrib import messages
+        messages.warning(request, 'This application can no longer be updated.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    uploaded_file = request.FILES.get('file')
+    if not uploaded_file:
+        from django.contrib import messages
+        messages.error(request, 'No file uploaded.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    import os
+    _, ext = os.path.splitext(uploaded_file.name)
+    if ext.lower() not in ('.pdf', '.docx'):
+        from django.contrib import messages
+        messages.error(request, 'Only PDF and DOCX files are allowed.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    if uploaded_file.size > 5 * 1024 * 1024:
+        from django.contrib import messages
+        messages.error(request, 'File size must be under 5 MB.')
+        return redirect('candidate_portal:application_detail', uuid=uuid)
+
+    resume.file = uploaded_file
+    resume.file_hash = compute_file_hash(uploaded_file)
+    resume.save(update_fields=['file', 'file_hash', 'updated_at'])
+
+    if resume.screening_status in ('completed', 'failed'):
+        resume.screening_status = 'pending'
+        resume.save(update_fields=['screening_status', 'updated_at'])
+        from apps.core.services.screening_queue import queue_screening
+        queue_screening(resume.id)
+
+    from django.contrib import messages
+    messages.success(request, 'Your resume has been updated.')
+    return redirect('candidate_portal:application_detail', uuid=uuid)
 
 
 def logout_view(request):

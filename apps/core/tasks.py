@@ -396,3 +396,128 @@ def screen_talent_match_task(self, match_id: int, job_type: str = ''):
         return {'error': str(exc)}
     talent_match.record_result(match, result)
     return {'match': match_id, 'status': match.status, 'score': match.final_score}
+
+
+STATUS_EMAIL_MESSAGES = {
+    'shortlisted': (
+        'Application Update',
+        'Your application has been shortlisted for further review.',
+    ),
+    'phone_screen': (
+        'Phone Screening',
+        "We'd like to schedule a phone screening with you. Please check your portal for details.",
+    ),
+    'interviewing': (
+        'Interview Invitation',
+        "You've been invited for an interview. Please check your portal for scheduling details.",
+    ),
+    'selected': (
+        'Congratulations!',
+        "Congratulations! You've been selected. Please check your portal for the next steps.",
+    ),
+    'info_received': (
+        'Information Received',
+        "We've received your information. Thank you for completing your submission.",
+    ),
+    'bgv_completed': (
+        'Verification Complete',
+        'Your background verification is complete. Please check your portal for an update.',
+    ),
+    'offer_extended': (
+        'Offer Letter',
+        'An offer letter is waiting for your review. Please log in to your portal to respond.',
+    ),
+    'pre_onboarding': (
+        'Pre-Onboarding',
+        'Your onboarding process has begun. Please check your portal for the next steps.',
+    ),
+    'hired': (
+        'Welcome to the Team!',
+        'Welcome aboard! Your onboarding is now complete.',
+    ),
+}
+
+SKIP_STATUS_EMAIL = frozenset({'new', 'rejected', 'withdrawn', 'assessment'})
+
+
+@shared_task(name='apps.core.tasks.send_status_update_email', ignore_result=True,
+             soft_time_limit=60, time_limit=90)
+def send_status_update_email(resume_id: int, to_status: str) -> str:
+    from django.conf import settings
+    from django.core.mail import EmailMultiAlternatives
+    from django.template.loader import render_to_string
+    from django.urls import reverse
+    from apps.core.links import absolute_url
+    from apps.core.models import Resume
+    from apps.core.utils import claim_send
+
+    if to_status in SKIP_STATUS_EMAIL:
+        return 'skipped'
+
+    claim_key = f'status-update-{to_status}'
+    if not claim_send(claim_key, resume_id, seconds=3600):
+        return 'already_sent'
+
+    resume = Resume.objects.select_related('job').filter(pk=resume_id).first()
+    if resume is None:
+        return 'missing'
+    if not (resume.email or '').strip():
+        return 'no_email'
+
+    heading, message = STATUS_EMAIL_MESSAGES.get(
+        to_status, ('Application Update', 'There is an update on your application.'))
+
+    candidate_name = ' '.join((resume.candidate_name or '').split()).title() or 'Candidate'
+    portal_url = absolute_url(reverse('candidate_portal:dashboard'))
+
+    context = {
+        'candidate_name': candidate_name,
+        'job_title': resume.job.title,
+        'heading': heading,
+        'message': message,
+        'portal_url': portal_url,
+        'to_status': to_status,
+    }
+
+    subject = f'{heading} — {resume.job.title} at RecruitAI'
+
+    email = EmailMultiAlternatives(
+        subject=subject,
+        body=render_to_string('core/email/status_update.txt', context),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[resume.email],
+        reply_to=[settings.CAREERS_REPLY_TO],
+    )
+    email.attach_alternative(
+        render_to_string('core/email/status_update.html', context), 'text/html')
+    try:
+        email.send(fail_silently=False)
+    except Exception:
+        logger.exception('status_update_email.failed resume=%s status=%s', resume_id, to_status)
+        return 'failed'
+    logger.info('status_update_email.sent resume=%s status=%s', resume_id, to_status)
+    return 'sent'
+
+
+@shared_task(ignore_result=True, soft_time_limit=30, time_limit=45)
+def fire_webhooks(event: str, payload: dict):
+    import hashlib
+    import hmac
+    import json
+    import requests
+    from apps.core.models import Webhook
+
+    hooks = Webhook.objects.filter(is_active=True)
+    for hook in hooks:
+        if event not in (hook.events or []):
+            continue
+        body = json.dumps(payload, default=str)
+        headers = {'Content-Type': 'application/json'}
+        if hook.secret:
+            sig = hmac.new(hook.secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+            headers['X-Webhook-Signature'] = sig
+        try:
+            resp = requests.post(hook.url, data=body, headers=headers, timeout=10)
+            logger.info('webhook.delivered hook=%s event=%s status=%s', hook.pk, event, resp.status_code)
+        except Exception:
+            logger.exception('webhook.failed hook=%s event=%s', hook.pk, event)

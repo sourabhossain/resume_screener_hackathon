@@ -1,0 +1,14 @@
+{% autoescape off %}Dear {{ candidate_name }},
+
+{{ heading }} — {{ job_title }}
+
+{{ message }}
+
+View your application in the portal:
+{{ portal_url }}
+
+Questions? Contact jobs@sslwireless.com
+
+Kind regards,
+RecruitAI Team
+{% endautoescape %}

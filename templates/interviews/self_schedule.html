@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include 'partials/error_head.html' %}
+<title>Schedule Your Interview · {{ interview.resume.job.title }} · RecruitAI</title>
+</head>
+<body class="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+<div class="flex min-h-screen items-start justify-center px-4 py-10 sm:py-16">
+    <div class="w-full max-w-lg">
+        <div class="mb-8 text-center">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-blue to-indigo-600 shadow-lg">
+                <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Schedule Your Interview</h1>
+            <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{{ interview.get_phase_display }} for <strong class="text-zinc-700 dark:text-zinc-200">{{ interview.resume.job.title }}</strong></p>
+        </div>
+
+        {% if confirmed %}
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-800 dark:bg-emerald-950/30">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/40">
+                <svg class="h-6 w-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h2 class="text-lg font-bold text-emerald-800 dark:text-emerald-200">Interview Confirmed</h2>
+            <p class="mt-2 text-sm text-emerald-700 dark:text-emerald-300">
+                {{ confirmed.date|date:"l, j F Y" }} at {{ confirmed.start_time|time:"g:i A" }} – {{ confirmed.end_time|time:"g:i A" }}
+            </p>
+            {% if interview.mode == 'online' and interview.location %}
+            <p class="mt-2 text-sm text-emerald-600 dark:text-emerald-400">Meeting link: <a href="{{ interview.location }}" class="underline">{{ interview.location|truncatechars:40 }}</a></p>
+            {% elif interview.location %}
+            <p class="mt-2 text-sm text-emerald-600 dark:text-emerald-400">Location: {{ interview.location }}</p>
+            {% endif %}
+            <p class="mt-4 text-xs text-emerald-600 dark:text-emerald-400">You will receive a confirmation email shortly.</p>
+        </div>
+
+        {% elif grouped_slots %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="space-y-4">
+                {% for date, slots in grouped_slots.items %}
+                <div class="rounded-2xl border border-zinc-200/70 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <h3 class="mb-3 text-sm font-bold text-zinc-900 dark:text-white">{{ date|date:"l, j F Y" }}</h3>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        {% for slot in slots %}
+                        <label class="group relative flex cursor-pointer items-center gap-3 rounded-xl border-2 border-zinc-200 px-4 py-3 transition hover:border-brand-blue hover:bg-brand-blue/5 has-[:checked]:border-brand-blue has-[:checked]:bg-brand-blue/5 dark:border-zinc-700 dark:hover:border-brand-blue dark:hover:bg-brand-blue/10 dark:has-[:checked]:border-brand-blue dark:has-[:checked]:bg-brand-blue/10">
+                            <input type="radio" name="slot" value="{{ slot.pk }}" class="h-4 w-4 border-zinc-300 text-brand-blue focus:ring-brand-blue dark:border-zinc-600" required>
+                            <div>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ slot.start_time|time:"g:i A" }} – {{ slot.end_time|time:"g:i A" }}</span>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" style="background: linear-gradient(180deg, #6366F1 0%, #4F46E5 100%);" class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:opacity-90">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Confirm This Time
+            </button>
+        </form>
+
+        {% else %}
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center dark:border-amber-800 dark:bg-amber-950/30">
+            <p class="text-sm font-medium text-amber-800 dark:text-amber-200">No available time slots at the moment. Please contact us at <a href="mailto:jobs@sslwireless.com" class="underline">jobs@sslwireless.com</a>.</p>
+        </div>
+        {% endif %}
+
+        <p class="mt-6 text-center text-xs text-zinc-400 dark:text-zinc-500">{{ interview.resume.candidate_name|title }} · {{ interview.resume.job.title }}</p>
+    </div>
+</div>
+</body>
+</html>

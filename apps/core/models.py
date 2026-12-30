@@ -620,3 +620,171 @@ class TalentMatch(models.Model):
         if self.final_score >= cfg['TOP_TIER_THRESHOLD']:
             return 'top'
         return 'mid' if self.final_score >= cfg['MID_TIER_THRESHOLD'] else 'low'
+
+
+class AuditLog(models.Model):
+    ACTION_CHOICES = [
+        ('view', 'Viewed'),
+        ('edit', 'Edited'),
+        ('download', 'Downloaded'),
+        ('export', 'Exported'),
+        ('email', 'Email sent'),
+        ('note', 'Note added'),
+        ('status', 'Status changed'),
+        ('login', 'Logged in'),
+    ]
+    resume = models.ForeignKey('Resume', on_delete=models.CASCADE, related_name='audit_logs',
+                               null=True, blank=True)
+    job = models.ForeignKey('Job', on_delete=models.CASCADE, related_name='audit_logs',
+                            null=True, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                             null=True, blank=True)
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    detail = models.CharField(max_length=500, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'audit_log'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['-created_at'], name='audit_created_idx'),
+            models.Index(fields=['resume', '-created_at'], name='audit_resume_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.action} {self.resume_id or self.job_id} by {self.user_id}'
+
+
+def log_audit(*, resume=None, job=None, user=None, action, detail='', request=None):
+    ip = None
+    if request:
+        xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+        ip = xff.split(',')[0].strip() or request.META.get('REMOTE_ADDR')
+    AuditLog.objects.create(
+        resume=resume, job=job, user=user, action=action,
+        detail=detail[:500], ip_address=ip,
+    )
+
+
+class EmailTemplate(models.Model):
+    CATEGORY_CHOICES = [
+        ('status', 'Status Update'),
+        ('rejection', 'Rejection'),
+        ('offer', 'Offer'),
+        ('general', 'General'),
+    ]
+
+    name = models.CharField(max_length=100, unique=True)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='general')
+    subject = models.CharField(max_length=255)
+    body_html = models.TextField()
+    body_text = models.TextField(blank=True)
+    is_default = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['category', 'name']
+
+    def __str__(self):
+        return f'{self.name} ({self.get_category_display()})'
+
+
+class Webhook(models.Model):
+    EVENT_CHOICES = [
+        ('status_change', 'Candidate status changed'),
+        ('application_new', 'New application received'),
+        ('screening_done', 'Screening completed'),
+    ]
+
+    name = models.CharField(max_length=100)
+    url = models.URLField()
+    secret = models.CharField(max_length=64, blank=True)
+    events = models.JSONField(default=list)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.name
+
+
+class Activity(models.Model):
+    ACTION_TYPES = [
+        ('status_change', 'Status Change'),
+        ('note_added', 'Note Added'),
+        ('interview_scheduled', 'Interview Scheduled'),
+        ('interview_completed', 'Interview Completed'),
+        ('form_sent', 'Form Sent'),
+        ('assessment_sent', 'Assessment Sent'),
+        ('candidate_applied', 'Candidate Applied'),
+        ('offer_extended', 'Offer Extended'),
+        ('rejection_sent', 'Rejection Sent'),
+        ('verification_completed', 'Verification Completed'),
+    ]
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='activities')
+    resume = models.ForeignKey(
+        'Resume', on_delete=models.CASCADE,
+        null=True, blank=True, related_name='activities')
+    job = models.ForeignKey(
+        'Job', on_delete=models.CASCADE,
+        null=True, blank=True, related_name='activities')
+    action_type = models.CharField(max_length=30, choices=ACTION_TYPES)
+    description = models.CharField(max_length=500)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['action_type', '-created_at']),
+            models.Index(fields=['job', '-created_at']),
+        ]
+
+    def __str__(self):
+        return f'{self.get_action_type_display()}: {self.description[:60]}'
+
+
+class WorkflowRule(models.Model):
+    TRIGGER_CHOICES = [
+        ('status_enter', 'Candidate enters status'),
+        ('score_above', 'Score is above threshold'),
+        ('score_below', 'Score is below threshold'),
+        ('days_in_status', 'Days in current status exceeds'),
+    ]
+
+    ACTION_CHOICES = [
+        ('advance_status', 'Move to next status'),
+        ('set_status', 'Set specific status'),
+        ('send_email', 'Send email notification'),
+        ('add_note', 'Add automatic note'),
+    ]
+
+    name = models.CharField(max_length=100)
+    job = models.ForeignKey('Job', on_delete=models.CASCADE, related_name='workflow_rules',
+                            null=True, blank=True)
+    trigger = models.CharField(max_length=20, choices=TRIGGER_CHOICES)
+    trigger_value = models.CharField(max_length=100)
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    action_value = models.CharField(max_length=200, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name

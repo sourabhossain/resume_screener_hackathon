@@ -59,6 +59,7 @@ admin.site.login = _auth_cache_required(
         ratelimit(key=_normalized_username, rate='5/m', method='POST', block=True)(admin.site.login)))
 
 urlpatterns = [
+    path('i18n/', include('django.conf.urls.i18n')),
     path('admin/', admin.site.urls),
     path('', include('apps.core.urls')),
     path('', include('apps.interviews.urls')),

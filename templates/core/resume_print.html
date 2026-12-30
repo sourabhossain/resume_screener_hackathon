@@ -1,0 +1,119 @@
+{% load static humanize %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ resume.candidate_name|title }} — {{ resume.job.title }} · RecruitAI</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #18181b; font-size: 13px; line-height: 1.5; padding: 32px; max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+    h2 { font-size: 15px; font-weight: 700; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #4F46E5; color: #4F46E5; }
+    .meta { color: #71717a; font-size: 12px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+    .field { display: flex; gap: 8px; }
+    .field-label { font-weight: 600; color: #52525b; min-width: 120px; }
+    .field-value { color: #18181b; }
+    .score-bar { display: inline-block; height: 6px; border-radius: 3px; background: #e4e4e7; width: 80px; position: relative; vertical-align: middle; margin-left: 8px; }
+    .score-fill { height: 100%; border-radius: 3px; background: #4F46E5; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e4e4e7; font-size: 12px; }
+    th { background: #f4f4f5; font-weight: 600; color: #52525b; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e4e4e7; color: #a1a1aa; font-size: 11px; text-align: center; }
+    @media print {
+        body { padding: 16px; }
+        .no-print { display: none !important; }
+        @page { margin: 1.5cm; }
+    }
+</style>
+</head>
+<body>
+<div class="no-print" style="margin-bottom: 20px; text-align: right;">
+    <button onclick="window.print()" style="background: #4F46E5; color: white; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Print / Save as PDF</button>
+    <a href="{% url 'core:resume_detail' resume.uuid %}" style="margin-left: 8px; color: #4F46E5; text-decoration: none; font-weight: 600; font-size: 14px;">Back</a>
+</div>
+
+<h1>{{ resume.candidate_name|title }}</h1>
+<p class="meta">{{ resume.job.title }} · Applied {{ resume.created_at|date:"M j, Y" }} · Status: {{ resume.get_recruiter_status_display }}</p>
+
+<h2>Contact Information</h2>
+<div class="grid">
+    {% if resume.email %}<div class="field"><span class="field-label">Email</span><span class="field-value">{{ resume.email }}</span></div>{% endif %}
+    {% if resume.phone %}<div class="field"><span class="field-label">Phone</span><span class="field-value">{{ resume.phone }}</span></div>{% endif %}
+    <div class="field"><span class="field-label">Source</span><span class="field-value">{{ resume.get_source_display|default:"—" }}</span></div>
+</div>
+
+{% if resume.final_score is not None %}
+<h2>AI Screening Scores</h2>
+<div class="grid">
+    <div class="field">
+        <span class="field-label">Final Score</span>
+        <span class="field-value">{{ resume.final_score|floatformat:0 }}%
+            <span class="score-bar"><span class="score-fill" style="width: {{ resume.final_score }}%"></span></span>
+        </span>
+    </div>
+    {% if resume.tier %}
+    <div class="field">
+        <span class="field-label">Tier</span>
+        <span class="field-value">
+            <span class="badge {% if resume.tier == 'top' %}badge-green{% elif resume.tier == 'mid' %}badge-amber{% else %}badge-red{% endif %}">{{ resume.get_tier_display|upper }}</span>
+        </span>
+    </div>
+    {% endif %}
+    {% if resume.experience_score is not None %}
+    <div class="field"><span class="field-label">Experience</span><span class="field-value">{{ resume.experience_score }}%</span></div>
+    {% endif %}
+    {% if resume.education_score is not None %}
+    <div class="field"><span class="field-label">Education</span><span class="field-value">{{ resume.education_score }}%</span></div>
+    {% endif %}
+    {% if resume.skills_score is not None %}
+    <div class="field"><span class="field-label">Skills</span><span class="field-value">{{ resume.skills_score }}%</span></div>
+    {% endif %}
+    {% if resume.certification_score is not None %}
+    <div class="field"><span class="field-label">Certifications</span><span class="field-value">{{ resume.certification_score }}%</span></div>
+    {% endif %}
+    {% if resume.recommendation %}
+    <div class="field"><span class="field-label">Recommendation</span><span class="field-value">
+        <span class="badge {% if resume.recommendation == 'interview' %}badge-green{% elif resume.recommendation == 'talent_pool' %}badge-blue{% else %}badge-red{% endif %}">{{ resume.get_recommendation_display }}</span>
+    </span></div>
+    {% endif %}
+</div>
+{% endif %}
+
+<h2>Status History</h2>
+<table>
+    <thead><tr><th>From</th><th>To</th><th>Changed By</th><th>Date</th><th>Reason</th></tr></thead>
+    <tbody>
+    {% for sc in resume.status_changes.all %}
+    <tr>
+        <td>{{ sc.get_from_status_display }}</td>
+        <td>{{ sc.get_to_status_display }}</td>
+        <td>{{ sc.changed_by.get_full_name|default:"System" }}</td>
+        <td>{{ sc.created_at|date:"M j, Y g:i A" }}</td>
+        <td>{{ sc.reason|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" style="text-align: center; color: #a1a1aa;">No status changes recorded</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if resume.notes.exists %}
+<h2>Notes</h2>
+{% for note in resume.notes.all %}
+<div style="margin-bottom: 8px; padding: 8px 12px; background: #f4f4f5; border-radius: 6px;">
+    <div style="font-size: 11px; color: #71717a; margin-bottom: 4px;">{{ note.author.get_full_name|default:note.author.username }} · {{ note.created_at|date:"M j, Y g:i A" }}</div>
+    <div>{{ note.text }}</div>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="footer">
+    Generated {{ "now"|date:"M j, Y g:i A" }} · RecruitAI Candidate Report · Confidential
+</div>
+</body>
+</html>

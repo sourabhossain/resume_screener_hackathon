@@ -102,6 +102,9 @@ class Interview(SoftDeleteModel):
     candidate_reminded_at = models.DateTimeField(null=True, blank=True)
     candidate_email_error = models.CharField(max_length=500, blank=True)
 
+    scheduling_token = models.UUIDField(null=True, blank=True, unique=True)
+    self_schedule = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -318,3 +321,18 @@ class InterviewEvaluation(models.Model):
     @property
     def public_url_token(self):
         return str(self.token)
+
+
+class SchedulingSlot(models.Model):
+    interview = models.ForeignKey(Interview, on_delete=models.CASCADE, related_name='scheduling_slots')
+    date = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    is_selected = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['date', 'start_time']
+
+    def __str__(self):
+        return f'{self.date} {self.start_time}–{self.end_time}'

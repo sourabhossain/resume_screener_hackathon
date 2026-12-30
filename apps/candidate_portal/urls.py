@@ -15,5 +15,7 @@ urlpatterns = [
     path('application/<uuid:uuid>/eif/', views.eif_entry_view, name='eif_entry'),
     path('application/<uuid:uuid>/assessment/', views.assessment_entry_view, name='assessment_entry'),
     path('application/<uuid:uuid>/offer/<int:pk>/', views.offer_view, name='offer_view'),
+    path('application/<uuid:uuid>/withdraw/', views.withdraw_view, name='withdraw'),
+    path('application/<uuid:uuid>/update-resume/', views.update_resume_view, name='update_resume'),
     path('logout/', views.logout_view, name='logout'),
 ]

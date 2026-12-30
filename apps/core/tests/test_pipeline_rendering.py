@@ -50,8 +50,9 @@ def pending_resume(db, sample_job):
 
 
 def _rank_cell(row_html):
-    """Return just the first <td> (the Rank cell) from a rendered row."""
-    return row_html.split('</td>', 1)[0]
+    """Return the Rank <td> from a rendered row."""
+    start = row_html.find('data-label="Rank"')
+    return row_html[start:row_html.find('</td>', start)]
 
 
 @pytest.mark.django_db

@@ -592,9 +592,64 @@ def build(user, params):
         'recruiters': recruiter_table(resumes, ranks),
         'sources': source_table(resumes, ranks),
         'attention': attention_items(hr_view=hr_view),
+        'time_to_hire': time_to_hire(resumes),
+        'avg_stage_time': avg_time_in_stage(resumes),
         'pending_screening': status_counts['pending'],
         'processing_screening': status_counts['processing'],
     }
+
+
+def time_to_hire(resumes):
+    from .models import StatusChange
+    from statistics import median
+
+    hired_changes = StatusChange.objects.filter(
+        resume__in=resumes, to_status='hired',
+    ).select_related('resume').only('resume__created_at', 'created_at')
+
+    days_list = []
+    for sc in hired_changes:
+        delta = (sc.created_at - sc.resume.created_at).total_seconds() / 86400
+        if delta >= 0:
+            days_list.append(round(delta, 1))
+
+    if not days_list:
+        return {'avg_days': None, 'median_days': None, 'min_days': None,
+                'max_days': None, 'count': 0}
+    return {
+        'avg_days': round(sum(days_list) / len(days_list), 1),
+        'median_days': round(median(days_list), 1),
+        'min_days': round(min(days_list)),
+        'max_days': round(max(days_list)),
+        'count': len(days_list),
+    }
+
+
+def avg_time_in_stage(resumes):
+    from .models import StatusChange
+
+    changes = list(
+        StatusChange.objects.filter(resume__in=resumes)
+        .order_by('resume_id', 'created_at')
+        .values_list('resume_id', 'from_status', 'to_status', 'created_at')
+    )
+
+    stage_durations = {}
+    prev_by_resume = {}
+    for resume_id, from_status, to_status, created_at in changes:
+        if resume_id in prev_by_resume:
+            prev_status, prev_time = prev_by_resume[resume_id]
+            delta = (created_at - prev_time).total_seconds() / 86400
+            if delta >= 0 and prev_status:
+                stage_durations.setdefault(prev_status, []).append(delta)
+        prev_by_resume[resume_id] = (to_status, created_at)
+
+    result = []
+    for key, label in FUNNEL_STAGES:
+        durations = stage_durations.get(key, [])
+        avg = round(sum(durations) / len(durations), 1) if durations else None
+        result.append({'stage': key, 'label': label, 'avg_days': avg})
+    return result
 
 
 def _offer_stats(hr):

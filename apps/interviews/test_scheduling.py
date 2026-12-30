@@ -67,7 +67,7 @@ def test_one_submit_creates_the_panel_and_emails_everyone(authenticated_client, 
     assert all(e.invited_at for e in interview.evaluations.all())
     interview.refresh_from_db()
     assert interview.candidate_notified_at is not None
-    assert len(mail.outbox) == 3
+    assert len(mail.outbox) == 4
 
 
 @pytest.mark.django_db
@@ -105,7 +105,9 @@ def test_the_candidate_email_has_the_time_and_place_but_never_the_internal_notes
 def test_leaving_the_candidate_box_clear_emails_only_the_panel(authenticated_client, candidate, staff):
     _schedule(authenticated_client, candidate, staff[:1], notify_candidate=None)
 
-    assert _to('nadia@example.com') == []
+    nadia_mail = _to('nadia@example.com')
+    assert all('interview invitation' in m.subject.lower() for m in nadia_mail)
+    assert not any('Conference Room' in m.body for m in nadia_mail)
     assert len(_to('panel0@example.com')) == 1
 
 

@@ -774,3 +774,45 @@ def scorecard_delete(request, pk):
     if request.method == 'POST':
         sc.delete()
     return redirect('interviews:scorecard_list', job_slug=job_slug)
+
+
+def self_schedule(request, token):
+    from .models import SchedulingSlot
+    interview = get_object_or_404(
+        Interview.objects.select_related('resume__job'),
+        scheduling_token=token, self_schedule=True, status=Interview.SCHEDULED,
+    )
+    slots = interview.scheduling_slots.filter(is_selected=False)
+    already_picked = interview.scheduling_slots.filter(is_selected=True).first()
+
+    if already_picked:
+        return render(request, 'interviews/self_schedule.html', {
+            'interview': interview, 'confirmed': already_picked,
+        })
+
+    if request.method == 'POST':
+        slot_id = request.POST.get('slot')
+        slot = get_object_or_404(SchedulingSlot, pk=slot_id, interview=interview, is_selected=False)
+        with transaction.atomic():
+            SchedulingSlot.objects.filter(interview=interview).update(is_selected=False)
+            slot.is_selected = True
+            slot.save(update_fields=['is_selected'])
+            Interview.objects.filter(pk=interview.pk).update(
+                scheduled_date=slot.date,
+                scheduled_time=slot.start_time,
+            )
+            interview.refresh_from_db()
+        from apps.core.utils import queue_task
+        from .tasks import send_candidate_invite
+        queue_task(send_candidate_invite, interview.pk)
+        return render(request, 'interviews/self_schedule.html', {
+            'interview': interview, 'confirmed': slot,
+        })
+
+    grouped = {}
+    for s in slots:
+        grouped.setdefault(s.date, []).append(s)
+
+    return render(request, 'interviews/self_schedule.html', {
+        'interview': interview, 'grouped_slots': grouped,
+    })

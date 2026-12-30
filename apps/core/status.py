@@ -7,6 +7,7 @@ status sends (the assessment link, the information form) goes out once.
 import logging
 
 from django.db import transaction
+from django.db.models import Q as models_Q
 from django.utils import timezone
 
 from .models import Resume, StatusChange
@@ -42,7 +43,8 @@ def rank(status: str) -> int:
         return -1
 
 
-def change_status(resume, new_status, *, user=None, source=StatusChange.MANUAL, reason=''):
+def change_status(resume, new_status, *, user=None, source=StatusChange.MANUAL, reason='',
+                   notify_candidate=True):
     """Set the status, record it, and run what the new status sends.
 
     Returns a list of (level, text) notes for the recruiter. Raises StatusError
@@ -77,7 +79,29 @@ def change_status(resume, new_status, *, user=None, source=StatusChange.MANUAL, 
             changed_by=user, source=source, reason=reason[:200])
     logger.info('status.changed resume=%s %s->%s source=%s by=%s',
                 resume.pk, previous, new_status, source, getattr(user, 'pk', None))
-    return _run_entry_actions(resume, previous, new_status, user)
+    from apps.core.activity import log_activity
+    status_label = dict(Resume.RECRUITER_STATUS_CHOICES).get(new_status, new_status)
+    log_activity(
+        'status_change',
+        f'{resume.candidate_name} moved to {status_label}',
+        actor=user, resume=resume,
+        metadata={'from': previous, 'to': new_status},
+    )
+    from apps.core.utils import queue_task
+    if notify_candidate:
+        from apps.core.tasks import send_status_update_email
+        queue_task(send_status_update_email, resume.pk, new_status)
+    from apps.core.tasks import fire_webhooks
+    queue_task(fire_webhooks, 'status_change', {
+        'resume_id': resume.pk,
+        'job_id': resume.job_id,
+        'candidate_name': resume.candidate_name,
+        'from_status': previous,
+        'to_status': new_status,
+    })
+    notes = _run_entry_actions(resume, previous, new_status, user)
+    _run_workflow_rules(resume, new_status, user)
+    return notes
 
 
 def advance(resume, target, *, reason, user=None) -> bool:
@@ -202,4 +226,25 @@ def close_open_steps_for_job(job):
     closed += ReferenceCheck.objects.filter(resume__job=job, is_submitted=False).update(
         token_expires_at=now, otp_verified_at=None)
     logger.info('status.closed_open_steps_for_job job=%s links=%s', job.pk, closed)
+
+
+def _run_workflow_rules(resume, new_status, user):
+    from .models import WorkflowRule, ResumeNote
+    rules = WorkflowRule.objects.filter(
+        is_active=True, trigger='status_enter', trigger_value=new_status
+    ).filter(models_Q(job=resume.job) | models_Q(job__isnull=True))
+    for rule in rules:
+        try:
+            if rule.action == 'add_note' and rule.action_value:
+                ResumeNote.objects.create(
+                    resume=resume, text=f'[Auto] {rule.action_value}')
+            elif rule.action == 'send_email':
+                from apps.core.tasks import send_status_update_email
+                from apps.core.utils import queue_task
+                queue_task(send_status_update_email, resume.pk, new_status)
+            elif rule.action == 'set_status' and rule.action_value:
+                change_status(resume, rule.action_value, user=user,
+                              source=StatusChange.AUTO, reason=f'Workflow: {rule.name}')
+        except Exception:
+            logger.exception('workflow.rule_failed rule=%s resume=%s', rule.pk, resume.pk)
 

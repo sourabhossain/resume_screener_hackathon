@@ -1,4 +1,4 @@
-<div class="flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+<nav aria-label="Candidate portal" class="flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
     <div class="flex items-center gap-3">
         {% if back_url %}
         <a href="{{ back_url }}" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
@@ -13,9 +13,11 @@
         {% if total_pending is not None and total_pending > 0 %}
         <div class="relative">
             <button @click="notiOpen = !notiOpen; menuOpen = false"
+                    aria-label="Notifications — {{ total_pending }} pending"
+                    :aria-expanded="notiOpen"
                     class="relative rounded-lg border border-zinc-200/80 bg-white/70 p-2 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:hover:bg-zinc-900">
                 <svg class="h-5 w-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                <span class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white" style="font-size: 10px; line-height: 1">{{ total_pending }}</span>
+                <span class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white" aria-hidden="true" style="font-size: 10px; line-height: 1">{{ total_pending }}</span>
             </button>
             <div x-show="notiOpen" @click.outside="notiOpen = false"
                  x-transition:enter="transition ease-out duration-150"
@@ -57,6 +59,8 @@
 
         <div class="relative">
             <button @click="menuOpen = !menuOpen; notiOpen = false"
+                    aria-label="Account menu"
+                    :aria-expanded="menuOpen"
                     class="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/70 px-3 py-2 text-sm font-medium text-zinc-700 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:bg-zinc-900">
                 <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-brand-red text-xs font-bold text-white">
                     {{ profile.name|first|upper }}
@@ -95,6 +99,26 @@
                         <span x-text="darkMode ? 'Light Mode' : 'Dark Mode'"></span>
                     </button>
                 </div>
+                <div class="border-t border-zinc-100 dark:border-zinc-700" x-data="{ langOpen: false }">
+                    <button @click="langOpen = !langOpen"
+                            class="flex w-full items-center justify-between gap-2.5 px-4 py-2.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700/50">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                            <span x-text="document.cookie.match(/django_language=bn/) ? 'বাংলা' : 'English'"></span>
+                        </span>
+                        <svg class="h-3.5 w-3.5 text-zinc-400 transition-transform" :class="{ 'rotate-180': langOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div x-show="langOpen" x-cloak class="border-t border-zinc-100 dark:border-zinc-700">
+                        <button @click="document.cookie='django_language=en;path=/;max-age=31536000'; location.reload()"
+                                class="flex w-full items-center gap-2.5 px-4 py-2.5 pl-11 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-700/50">
+                            English
+                        </button>
+                        <button @click="document.cookie='django_language=bn;path=/;max-age=31536000'; location.reload()"
+                                class="flex w-full items-center gap-2.5 px-4 py-2.5 pl-11 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-700/50">
+                            বাংলা
+                        </button>
+                    </div>
+                </div>
                 <div class="border-t border-zinc-100 dark:border-zinc-700">
                     <a href="{% url 'candidate_portal:logout' %}"
                        class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30">
@@ -105,4 +129,4 @@
             </div>
         </div>
     </div>
-</div>
+</nav>

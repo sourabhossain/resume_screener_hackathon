@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f4f5">
+<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px">
+<tr><td align="center">
+<table width="480" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1)">
+<tr><td style="padding:32px 32px 0;text-align:center">
+<div style="display:inline-block;width:48px;height:48px;line-height:48px;border-radius:12px;background:#EEF2FF;color:#4F46E5;font-size:24px;font-weight:700;text-align:center">{% if to_status == 'hired' %}&#127881;{% elif to_status == 'selected' %}&#11088;{% elif to_status == 'offer_extended' %}&#128196;{% else %}&#128276;{% endif %}</div>
+</td></tr>
+<tr><td style="padding:16px 32px 8px;text-align:center">
+<h2 style="margin:0;font-size:20px;font-weight:700;color:#18181b">{{ heading }}</h2>
+</td></tr>
+<tr><td style="padding:0 32px 24px;text-align:center">
+<p style="margin:0 0 4px;font-size:14px;color:#71717a">Application for <strong style="color:#27272a">{{ job_title }}</strong></p>
+</td></tr>
+<tr><td style="padding:0 32px">
+<div style="background:#f9fafb;border-radius:12px;padding:20px 24px;text-align:center">
+<p style="margin:0;font-size:15px;line-height:1.6;color:#27272a">Dear {{ candidate_name }},</p>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:#3f3f46">{{ message }}</p>
+</div>
+</td></tr>
+<tr><td style="padding:24px 32px;text-align:center">
+<a href="{{ portal_url }}" style="display:inline-block;padding:12px 32px;background:#4F46E5;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:10px">View in Portal</a>
+</td></tr>
+<tr><td style="padding:0 32px 24px;text-align:center">
+<p style="margin:0;font-size:12px;color:#a1a1aa">Questions? Contact <a href="mailto:jobs@sslwireless.com" style="color:#4F46E5;text-decoration:none">jobs@sslwireless.com</a></p>
+</td></tr>
+<tr><td style="padding:16px 32px;border-top:1px solid #f4f4f5;text-align:center">
+<p style="margin:0;font-size:12px;color:#a1a1aa">RecruitAI</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>

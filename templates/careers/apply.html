@@ -6,6 +6,11 @@
 {% block og_title %}{{ job.title }} · RecruitAI{% endblock %}
 {% block og_description %}{% if applications_open %}Apply for {{ job.title }}{% if job.location %} in {{ job.location }}{% endif %}.{% else %}This position is no longer available.{% endif %}{% endblock %}
 
+{% block social_meta %}
+{{ block.super }}
+{% if jsonld %}<script type="application/ld+json">{{ jsonld }}</script>{% endif %}
+{% endblock %}
+
 {% block recruiter_nav %}{% endblock %}
 {% block recruiter_logout %}{% endblock %}
 {% block mobile_recruiter_nav %}{% endblock %}

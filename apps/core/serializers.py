@@ -6,7 +6,7 @@ from rest_framework import serializers
 
 from .forms import FileValidationMixin
 from . import sources
-from .models import Job, Resume
+from .models import Job, Resume, Webhook
 
 
 
@@ -126,3 +126,11 @@ class JobDetailSerializer(serializers.ModelSerializer):
         except dj_forms.ValidationError as exc:
             raise serializers.ValidationError(exc.messages)
 
+
+
+class WebhookSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Webhook
+        fields = ['id', 'name', 'url', 'secret', 'events', 'is_active', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at']
+        extra_kwargs = {'secret': {'write_only': True}}

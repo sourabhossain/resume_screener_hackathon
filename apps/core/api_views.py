@@ -11,8 +11,8 @@ from django.utils.decorators import method_decorator
 from django_ratelimit.decorators import ratelimit
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from .models import Job, Resume
-from .serializers import JobListSerializer, JobDetailSerializer, ResumeSerializer
+from .models import Job, Resume, Webhook
+from .serializers import JobListSerializer, JobDetailSerializer, ResumeSerializer, WebhookSerializer
 
 
 @extend_schema_view(
@@ -175,3 +175,22 @@ class ResumeViewSet(viewsets.ModelViewSet):
         from apps.core.status import _close_open_steps
         _close_open_steps(instance)
         instance.soft_delete()
+
+
+@extend_schema_view(
+    list=extend_schema(tags=['Webhooks'], summary='List webhooks'),
+    create=extend_schema(tags=['Webhooks'], summary='Create webhook'),
+    retrieve=extend_schema(tags=['Webhooks'], summary='Get webhook'),
+    update=extend_schema(tags=['Webhooks'], summary='Update webhook'),
+    partial_update=extend_schema(tags=['Webhooks'], summary='Patch webhook'),
+    destroy=extend_schema(tags=['Webhooks'], summary='Delete webhook'),
+)
+class WebhookViewSet(viewsets.ModelViewSet):
+    serializer_class = WebhookSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Webhook.objects.all()
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)

@@ -270,13 +270,13 @@ class Command(BaseCommand):
 
         # A recruiter may already have moved the candidate on; that stands.
         if (resume.recruiter_status or 'new') == 'new' and row['status'] != 'new':
-            change_status(resume, row['status'], user=user, reason='Set from the screening result')
+            change_status(resume, row['status'], user=user, reason='Set from the screening result', notify_candidate=False)
         # Completed interviews first: a move to Withdrawn or Rejected cancels
         # (and emails about) scheduled ones only.
         for item in row.get('interviews') or []:
             self._interview(resume, item, user)
         if row.get('status_after') and (resume.recruiter_status or 'new') in (row['status'], 'new'):
-            change_status(resume, row['status_after'], user=user, reason='Set from the interview result')
+            change_status(resume, row['status_after'], user=user, reason='Set from the interview result', notify_candidate=False)
         return created
 
     def _interview(self, resume, item, user):

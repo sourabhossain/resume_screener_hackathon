@@ -57,10 +57,13 @@ def test_every_status_has_a_tone_that_has_css_and_a_hint():
 
 # ── what each status sends ───────────────────────────────────────────────
 @pytest.mark.django_db
-def test_shortlisting_sends_nothing(authenticated_client, candidate):
+def test_shortlisting_sends_status_notification_only(authenticated_client, candidate):
     mail.outbox = []
     _move(authenticated_client, candidate, 'shortlisted')
-    assert mail.outbox == []
+    assert len(mail.outbox) == 1
+    assert 'application update' in mail.outbox[0].subject.lower()
+    assert not any('information form' in s for s in _subjects())
+    assert not any('assessment' in s for s in _subjects())
 
 
 @pytest.mark.django_db
