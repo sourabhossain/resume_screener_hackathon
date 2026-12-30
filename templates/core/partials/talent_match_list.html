@@ -81,13 +81,13 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
                 {% if m.added_resume %}
-                <a href="{% url 'core:resume_detail' m.added_resume.uuid %}" class="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white">Open in pipeline</a>
+                <a href="{% url 'core:resume_detail' m.added_resume.uuid %}" class="btn-brand inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white">Open in pipeline</a>
                 {% else %}
                 {% if m.status == 'completed' and job.status == 'active' and not m.dismissed_at %}
                 <form method="post" action="{% url 'core:talent_match_add' m.pk %}" hx-boost="false">
                     {% csrf_token %}
                     <input type="hidden" name="view" value="{{ view }}">
-                    <button type="submit" class="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white">
+                    <button type="submit" class="btn-brand inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Add to pipeline
                     </button>

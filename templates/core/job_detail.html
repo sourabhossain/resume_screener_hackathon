@@ -255,7 +255,7 @@
                     </svg>
                     Bulk upload
                 </a>
-                <a href="{% url 'core:resume_create' job.slug %}" class="btn-primary inline-flex items-center justify-center gap-2 self-stretch rounded-xl px-5 py-2.5 text-sm font-semibold text-white sm:self-auto">
+                <a href="{% url 'core:resume_create' job.slug %}" class="btn-brand inline-flex items-center justify-center gap-2 self-stretch rounded-xl px-5 py-2.5 text-sm font-semibold text-white sm:self-auto">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Add resume
                 </a>
@@ -576,7 +576,7 @@
             {% if job.status == 'active' %}
             <p class="mt-2 text-zinc-500 dark:text-zinc-400">Add the first resume to get started.</p>
             <div class="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                <a href="{% url 'core:resume_create' job.slug %}" class="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white">
+                <a href="{% url 'core:resume_create' job.slug %}" class="btn-brand inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Add resume
                 </a>
@@ -654,7 +654,7 @@
                 <div class="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
                     <svg class="h-12 w-12 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <p class="text-sm text-zinc-500 dark:text-zinc-400">Inline preview is available for PDF files only<template x-if="type"><span> (this is a <span class="font-semibold uppercase" x-text="type"></span> file)</span></template>.</p>
-                    <a :href="download" download class="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+                    <a :href="download" download class="btn-brand inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         Download resume
                     </a>

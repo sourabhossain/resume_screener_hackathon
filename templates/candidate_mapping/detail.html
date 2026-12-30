@@ -38,7 +38,7 @@
 
             {% if not mapping.is_submitted %}
             <a href="{% url 'candidate_mapping:step' uuid=resume.uuid step_key=mapping.next_unfinished_step %}"
-               class="btn-primary inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
+               class="btn-brand inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
                 Continue filling
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
@@ -86,7 +86,7 @@
               data-confirm-button="Sign off">
             {% csrf_token %}
             <button type="submit" {% if not mapping.can_submit %}disabled{% endif %}
-                    class="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                    class="btn-brand inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
                 Sign off
             </button>
         </form>

@@ -24,12 +24,35 @@
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-blue { background: #dbeafe; color: #1e40af; }
     .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e4e4e7; color: #a1a1aa; font-size: 11px; text-align: center; }
+    html.dark body { background: #18181b; color: #e4e4e7; }
+    html.dark h2 { border-bottom-color: #818CF8; color: #818CF8; }
+    html.dark .meta { color: #a1a1aa; }
+    html.dark .field-label { color: #a1a1aa; }
+    html.dark .field-value { color: #e4e4e7; }
+    html.dark .score-bar { background: #3f3f46; }
+    html.dark .score-fill { background: #818CF8; }
+    html.dark th { background: #27272a; color: #a1a1aa; }
+    html.dark th, html.dark td { border-bottom-color: #3f3f46; }
+    html.dark .badge-green { background: #052e16; color: #86efac; }
+    html.dark .badge-amber { background: #451a03; color: #fcd34d; }
+    html.dark .badge-red { background: #450a0a; color: #fca5a5; }
+    html.dark .badge-blue { background: #172554; color: #93c5fd; }
+    html.dark .footer { border-top-color: #3f3f46; color: #71717a; }
+    html.dark div[style*="background: #f4f4f5"] { background: #27272a !important; }
+    html.dark div[style*="color: #71717a"] { color: #a1a1aa !important; }
     @media print {
+        html.dark body { background: white; color: #18181b; }
+        html.dark h2 { color: #4F46E5; border-bottom-color: #4F46E5; }
+        html.dark .field-label { color: #52525b; }
+        html.dark .field-value { color: #18181b; }
+        html.dark th { background: #f4f4f5; color: #52525b; }
+        html.dark th, html.dark td { border-bottom-color: #e4e4e7; }
         body { padding: 16px; }
         .no-print { display: none !important; }
         @page { margin: 1.5cm; }
     }
 </style>
+<script>if(localStorage.getItem('darkMode')==='true')document.documentElement.classList.add('dark')</script>
 </head>
 <body>
 <div class="no-print" style="margin-bottom: 20px; text-align: right;">

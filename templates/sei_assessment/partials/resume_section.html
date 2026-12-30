@@ -109,7 +109,7 @@
               {% endif %}>
             {% csrf_token %}
             <button type="submit"
-                    class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white">
+                    class="btn-brand inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white">
                 {% if sei_needs_retake %}Ask to take it again{% elif assessment_invitation.invited_at %}Resend link{% else %}Send now{% endif %}
             </button>
         </form>

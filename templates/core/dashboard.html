@@ -235,12 +235,12 @@
                 <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-blue dark:bg-brand-blue-light" style="animation: pulseSoft 2.5s ease-in-out infinite"></span>
                 <span class="text-xs font-semibold tracking-wide text-brand-blue dark:text-brand-blue-light">Recruitment workspace</span>
             </div>
-            <h1 class="mb-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">Recruitment overview</h1>
+            <h1 class="mb-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Recruitment overview</h1>
             <p class="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                 {{ active_jobs }} active job{{ active_jobs|pluralize }} · {{ total_jobs }} in total · AI screening, assessments, verification and offers in one view.
             </p>
         </div>
-        <a href="{% url 'core:job_create' %}" class="btn-primary inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-6 py-3.5 text-sm font-semibold text-white lg:self-auto">
+        <a href="{% url 'core:job_create' %}" class="btn-brand inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-6 py-3 text-sm font-semibold text-white lg:self-auto">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             <span>New job</span>
         </a>

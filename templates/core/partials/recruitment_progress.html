@@ -71,7 +71,7 @@
                   data-confirm-button="Send email"
                   data-confirm-safe data-confirm-icon="question">
                 {% csrf_token %}
-                <button type="submit" class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white" {% if not resume.email %}disabled{% endif %}>
+                <button type="submit" class="btn-brand inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white" {% if not resume.email %}disabled{% endif %}>
                     Send rejection email
                 </button>
                 {% if not resume.email %}<p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">Add the candidate's email address (Edit) to send this.</p>{% endif %}

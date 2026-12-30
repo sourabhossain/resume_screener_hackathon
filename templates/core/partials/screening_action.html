@@ -1,7 +1,7 @@
 <div id="screening-action" class="w-full sm:w-auto"{% if oob %} hx-swap-oob="true"{% endif %}>
     {% if resume.screening_status == 'processing' or resume.screening_status == 'pending' %}
     <button type="button" disabled
-            class="btn-primary flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white opacity-60 sm:inline-flex sm:w-auto">
+            class="btn-brand flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white opacity-60 sm:inline-flex sm:w-auto">
         <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -17,7 +17,7 @@
         <button type="submit"
                 :disabled="submitting"
                 :class="{ 'opacity-60 cursor-not-allowed': submitting }"
-                class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:inline-flex sm:w-auto">
+                class="btn-brand flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:inline-flex sm:w-auto">
             <svg x-show="submitting" style="display:none" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>

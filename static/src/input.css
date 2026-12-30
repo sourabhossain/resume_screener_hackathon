@@ -837,6 +837,47 @@
         background: rgba(129, 140, 248, 0.12);
     }
 
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem;
+        border-radius: 0.625rem;
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: #52525b;
+        transition: all 0.15s ease;
+    }
+    .sidebar-link:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4F46E5;
+    }
+    .dark .sidebar-link {
+        color: #a1a1aa;
+    }
+    .dark .sidebar-link:hover {
+        background: rgba(129, 140, 248, 0.1);
+        color: #a5b4fc;
+    }
+    .sidebar-link[aria-current="page"] {
+        color: #4F46E5;
+        background: rgba(79, 70, 229, 0.08);
+        font-weight: 600;
+    }
+    .dark .sidebar-link[aria-current="page"] {
+        color: #a5b4fc;
+        background: rgba(129, 140, 248, 0.12);
+    }
+    .sidebar-link svg {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+    }
+    .sidebar-link:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
+    }
+
     /* Rendered job-description markdown (shared by careers/apply + core/job_detail) */
     .job-description {
         color: #52525b;
