@@ -62,7 +62,7 @@
                     aria-label="Account menu"
                     :aria-expanded="menuOpen"
                     class="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-white/70 px-3 py-2 text-sm font-medium text-zinc-700 backdrop-blur transition-all hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:bg-zinc-900">
-                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-brand-red text-xs font-bold text-white">
+                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
                     {{ profile.name|first|upper }}
                 </div>
                 <span class="hidden sm:inline">{{ profile.name|truncatewords:2 }}</span>

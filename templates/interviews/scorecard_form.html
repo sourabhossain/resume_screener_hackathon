@@ -39,7 +39,7 @@
             {% if editing %}
             <label class="mt-5 flex items-center gap-3">
                 <input type="checkbox" name="is_active" {% if sc.is_active %}checked{% endif %}
-                       class="h-5 w-5 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 dark:border-zinc-600 dark:bg-zinc-800">
+                       class="h-5 w-5 rounded border-zinc-300 text-accent focus:ring-accent dark:border-zinc-600 dark:bg-zinc-800">
                 <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Active</span>
             </label>
             {% endif %}
@@ -73,7 +73,7 @@
             </div>
 
             <button type="button" @click="criteria.push({label: '', desc: '', weight: 1})"
-                    class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-indigo-300 hover:text-indigo-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-indigo-600 dark:hover:text-indigo-400">
+                    class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-accent/30 hover:text-accent dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-accent dark:hover:text-accent-light">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Add Criterion
             </button>

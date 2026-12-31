@@ -15,7 +15,10 @@
     {% endblock %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=39">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=40">
     <script src="{% static 'js/status-picker.js' %}?v=13"></script>
     <script src="{% static 'js/cv-viewer.js' %}?v=9"></script>
     <script>try { localStorage.removeItem('htmx-history-cache'); } catch (e) {}</script>
@@ -533,11 +536,6 @@
       hx-swap="outerHTML show:window:top transition:true">
 
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-blue focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white/60">Skip to content</a>
-
-    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div class="absolute -top-40 left-1/2 h-[32rem] w-[min(140%,56rem)] -translate-x-1/2 rounded-[100%] bg-gradient-to-b from-brand-blue/[0.04] via-brand-blue/[0.02] to-transparent blur-3xl dark:from-brand-blue/[0.06] dark:via-brand-blue/[0.03] dark:to-transparent"></div>
-        <div class="absolute -top-20 right-0 h-[24rem] w-[20rem] rounded-[100%] bg-gradient-to-bl from-indigo-500/[0.03] to-transparent blur-3xl dark:from-indigo-400/[0.04] dark:to-transparent"></div>
-    </div>
 
     <div id="site-topbar" style="display: contents">
     {% block topbar %}

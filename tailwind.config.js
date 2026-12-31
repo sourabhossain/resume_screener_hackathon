@@ -1,9 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./templates/**/*.html', './static/js/**/*.js', './apps/**/*.py'],
-  // Runtime-assembled picker tone classes — safelist so they survive purge.
   safelist: [
-    // Added from JS (status-picker.js); the select picker cannot work without it.
     'select-picker__native',
     {
       pattern: /^status-picker__(dot|badge|trigger)--(zinc|sky|cyan|indigo|violet|emerald|rose|amber)$/,
@@ -14,18 +12,23 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        sans: ['Anek Bangla', 'system-ui', 'sans-serif'],
       },
       colors: {
         brand: {
-          blue: '#4F46E5',
-          'blue-dark': '#3730A3',
-          'blue-light': '#818CF8',
+          blue: '#0d5661',
+          'blue-dark': '#083f48',
+          'blue-light': '#82ccd6',
           red: '#EF4444',
         },
-        // Brand "ink" — a warm near-black scale (replaces the generic indigo).
+        accent: {
+          DEFAULT: '#0d5661',
+          hover: '#083f48',
+          ink: '#ffffff',
+          soft: '#deecee',
+          light: '#82ccd6',
+        },
         primary: {
-          // One step off white, so a primary-50 chip or tint reads on a white card.
           50: '#f4f3f1',
           100: '#efedeb',
           200: '#e7e5e4',
@@ -36,23 +39,33 @@ module.exports = {
           700: '#1c1917',
           800: '#171311',
           900: '#0c0a09',
-          // Templates already reference primary-950 (dark: chip/hover tints). Without
-          // it those dark variants generate nothing and fall back to the near-white
-          // primary-50, giving pale-on-pale chips in dark mode.
           950: '#050403',
         },
+        zinc: {
+          50: '#f3f5f5',
+          100: '#eaeeee',
+          200: '#dde3e3',
+          300: '#b9c3c3',
+          400: '#8b9896',
+          500: '#5f6d6b',
+          600: '#465452',
+          700: '#33403f',
+          800: '#2a3434',
+          900: '#161c1c',
+          950: '#0f1414',
+        },
         dark: {
-          50: '#fafafa',
-          100: '#f4f4f5',
-          200: '#e4e4e7',
-          300: '#d4d4d8',
-          400: '#a1a1aa',
-          500: '#71717a',
-          600: '#52525b',
-          700: '#3f3f46',
-          800: '#27272a',
-          900: '#18181b',
-          950: '#09090b',
+          50: '#f3f5f5',
+          100: '#eaeeee',
+          200: '#dde3e3',
+          300: '#b9c3c3',
+          400: '#8b9896',
+          500: '#5f6d6b',
+          600: '#465452',
+          700: '#33403f',
+          800: '#2a3434',
+          900: '#161c1c',
+          950: '#0f1414',
         },
       },
       boxShadow: {

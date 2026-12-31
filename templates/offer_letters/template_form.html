@@ -25,7 +25,7 @@
 
                 <div>
                     <label for="body" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Template Body <span class="text-red-500">*</span></label>
-                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Available placeholders: <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{candidate_name}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{job_title}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{salary}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{start_date}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{department}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{position}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-indigo-600 dark:bg-zinc-800 dark:text-indigo-400">{company_name}</code></p>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Available placeholders: <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{candidate_name}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{job_title}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{salary}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{start_date}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{department}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{position}</code> <code class="rounded bg-zinc-100 px-1 py-0.5 text-accent dark:bg-zinc-800 dark:text-accent-light">{company_name}</code></p>
                     <textarea name="body" id="body" rows="16" required
                               class="form-input mt-1.5 font-mono"
                               placeholder="Dear {candidate_name},&#10;&#10;We are pleased to offer you the position of {position}...">{{ tpl.body|default:'' }}</textarea>
@@ -33,7 +33,7 @@
 
                 <label class="flex items-center gap-3">
                     <input type="checkbox" name="is_default" {% if tpl.is_default %}checked{% endif %}
-                           class="h-5 w-5 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 dark:border-zinc-600 dark:bg-zinc-800">
+                           class="h-5 w-5 rounded border-zinc-300 text-accent focus:ring-accent dark:border-zinc-600 dark:bg-zinc-800">
                     <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Set as default template</span>
                 </label>
             </div>
