@@ -15,7 +15,7 @@
     {% endblock %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=37">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=38">
     <script src="{% static 'js/status-picker.js' %}?v=13"></script>
     <script src="{% static 'js/cv-viewer.js' %}?v=9"></script>
     <script>try { localStorage.removeItem('htmx-history-cache'); } catch (e) {}</script>
@@ -550,15 +550,15 @@
     {% block recruiter_nav %}{% endblock recruiter_nav %}
 
     {% if user.is_authenticated %}
-    <aside class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-zinc-200/60 bg-white dark:border-zinc-800/60 dark:bg-zinc-900 md:flex" aria-label="Sidebar navigation">
-        <div class="flex h-14 shrink-0 items-center border-b border-zinc-200/60 px-5 dark:border-zinc-800/60">
+    <aside class="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 md:flex" aria-label="Sidebar navigation">
+        <div class="flex h-14 shrink-0 items-center border-b border-zinc-200 px-4 dark:border-zinc-800">
             {% include 'partials/brand_logo.html' with href=brand_home_url variant='nav' show_product=True class='group shrink-0' %}
         </div>
 
-        <nav aria-label="Main" class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <nav aria-label="Main" class="flex-1 space-y-4 overflow-y-auto px-2.5 py-3">
             <div>
-                <div class="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Main</div>
-                <div class="space-y-0.5">
+                <div class="mb-1 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Main</div>
+                <div class="space-y-px">
                     <a href="{% url 'core:dashboard' %}" class="sidebar-link">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                         Dashboard
@@ -571,8 +571,8 @@
             </div>
 
             <div>
-                <div class="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Hiring</div>
-                <div class="space-y-0.5">
+                <div class="mb-1 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Hiring</div>
+                <div class="space-y-px">
                     <a href="{% url 'core:activity_feed' %}" class="sidebar-link">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         Activity
@@ -585,8 +585,8 @@
             </div>
 
             <div>
-                <div class="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Configure</div>
-                <div class="space-y-0.5">
+                <div class="mb-1 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Configure</div>
+                <div class="space-y-px">
                     <a href="{% url 'core:email_template_list' %}" class="sidebar-link">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         Templates
@@ -605,10 +605,10 @@
             </div>
         </nav>
 
-        <div class="shrink-0 space-y-2 border-t border-zinc-200/60 px-3 py-3 dark:border-zinc-800/60">
+        <div class="shrink-0 space-y-2 border-t border-zinc-200 px-2.5 py-2.5 dark:border-zinc-800">
             {% block nav_action %}
-            <a href="{% url 'core:job_create' %}" aria-label="Post a new job" class="btn-brand flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <a href="{% url 'core:job_create' %}" aria-label="Post a new job" class="btn-brand flex w-full items-center justify-center gap-2 px-3 py-2 text-sm text-white">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Post Job
             </a>
             {% endblock %}
@@ -620,19 +620,19 @@
         </div>
 
         {% block recruiter_logout %}
-        <div class="shrink-0 border-t border-zinc-200/60 px-3 py-3 dark:border-zinc-800/60" x-data="{ profileOpen: false }" @keydown.escape.window="profileOpen = false">
+        <div class="shrink-0 border-t border-zinc-200 px-2.5 py-2 dark:border-zinc-800" x-data="{ profileOpen: false }" @keydown.escape.window="profileOpen = false">
             <button @click="profileOpen = !profileOpen" :aria-expanded="profileOpen" aria-haspopup="true"
-                    class="flex w-full items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg gradient-bg text-xs font-bold text-white">
+                    class="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md gradient-bg text-xs font-semibold text-white">
                     {{ user.username|first|upper }}
                 </div>
                 <div class="min-w-0 flex-1 text-left">
-                    <p class="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ user.get_short_name|default:user.username }}</p>
-                    <p class="truncate text-[11px] text-zinc-400 dark:text-zinc-500">
+                    <p class="truncate text-[13px] font-medium text-zinc-900 dark:text-zinc-100">{{ user.get_short_name|default:user.username }}</p>
+                    <p class="truncate text-[10px] text-zinc-400 dark:text-zinc-500">
                         {% if user.is_superuser %}Superuser{% elif user.is_staff %}HR{% else %}Recruiter{% endif %}
                     </p>
                 </div>
-                <svg class="h-4 w-4 shrink-0 text-zinc-400 transition-transform" :class="{ 'rotate-180': profileOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform" :class="{ 'rotate-180': profileOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
 
             <div x-show="profileOpen"
@@ -644,7 +644,7 @@
                  x-transition:leave-end="opacity-0"
                  @click.outside="profileOpen = false"
                  style="display: none"
-                 class="absolute bottom-full left-3 right-3 z-50 mb-2 overflow-hidden rounded-xl border border-zinc-200/70 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-800"
+                 class="absolute bottom-full left-2.5 right-2.5 z-50 mb-2 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-elevated dark:border-zinc-700 dark:bg-zinc-800"
                  role="menu">
                 <div class="p-1.5">
                     <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode); applyThemeColor(darkMode)"
@@ -675,7 +675,7 @@
     </aside>
     {% endif %}
 
-    <nav aria-label="Mobile navigation" class="glass sticky top-0 z-50 border-b border-zinc-200/60 dark:border-zinc-800/60 md:hidden"{% block nav_attrs %}{% endblock %}>
+    <nav aria-label="Mobile navigation" class="glass sticky top-0 z-50 border-b border-zinc-200 dark:border-zinc-800 md:hidden"{% block nav_attrs %}{% endblock %}>
         <div class="flex min-h-[3.5rem] items-center justify-between px-4 py-2">
             {% block mobile_menu_button %}{% if user.is_authenticated %}
             <button @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Toggle navigation menu" :aria-expanded="mobileMenuOpen"
@@ -714,64 +714,64 @@
              x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full"
              class="fixed bottom-0 left-0 top-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto border-r border-zinc-200/80 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950 md:hidden">
 
-            <div class="border-b border-zinc-200 p-6 dark:border-zinc-800">
+            <div class="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
                 <div class="flex items-center justify-between">
                     {% include 'partials/brand_logo.html' with href=brand_home_url variant='nav' show_product=True %}
-                    <button type="button" @click="mobileMenuOpen = false" aria-label="Close menu" class="rounded-lg p-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                        <svg class="h-6 w-6 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button type="button" @click="mobileMenuOpen = false" aria-label="Close menu" class="rounded-lg p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                        <svg class="h-5 w-5 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
             </div>
 
-            <div class="p-4">
+            <div class="px-3 py-3">
                 <form method="get" action="{% url 'core:job_list' %}" @submit="mobileMenuOpen = false">
                     <div class="relative">
                         <input type="search" name="q" placeholder="Search jobs..." aria-label="Search jobs"
-                               class="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-3 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder-zinc-500">
-                        <svg class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                               class="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder-zinc-500">
+                        <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
                 </form>
             </div>
 
             {% block mobile_recruiter_nav %}
-            <div class="px-4 py-2">
-                <a href="{% url 'core:dashboard' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue/10"><svg class="h-5 w-5 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg></div>
-                    <div><p class="font-semibold">Dashboard</p><p class="text-xs text-zinc-500">Overview</p></div>
+            <div class="px-3 py-1 space-y-0.5">
+                <a href="{% url 'core:dashboard' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-brand-blue/10"><svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg></div>
+                    <div><p class="text-sm font-medium">Dashboard</p><p class="text-xs text-zinc-500">Overview</p></div>
                 </a>
-                <a href="{% url 'core:job_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800"><svg class="h-5 w-5 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
-                    <div><p class="font-semibold">Jobs</p><p class="text-xs text-zinc-500">Job postings</p></div>
+                <a href="{% url 'core:job_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 dark:bg-zinc-800"><svg class="h-4 w-4 text-zinc-600 dark:text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+                    <div><p class="text-sm font-medium">Jobs</p><p class="text-xs text-zinc-500">Job postings</p></div>
                 </a>
                 {% if user.is_superuser %}
-                <a href="{% url 'core:user_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-50 dark:bg-violet-950/40"><svg class="h-5 w-5 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
-                    <div><p class="font-semibold">Users</p><p class="text-xs text-zinc-500">Manage accounts</p></div>
+                <a href="{% url 'core:user_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-violet-50 dark:bg-violet-950/40"><svg class="h-4 w-4 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+                    <div><p class="text-sm font-medium">Users</p><p class="text-xs text-zinc-500">Manage accounts</p></div>
                 </a>
                 {% endif %}
-                <a href="{% url 'core:activity_feed' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue/10"><svg class="h-5 w-5 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-                    <div><p class="font-semibold">Activity</p><p class="text-xs text-zinc-500">Team activity feed</p></div>
+                <a href="{% url 'core:activity_feed' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-brand-blue/10"><svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                    <div><p class="text-sm font-medium">Activity</p><p class="text-xs text-zinc-500">Team activity feed</p></div>
                 </a>
-                <a href="{% url 'core:analytics' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/40"><svg class="h-5 w-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
-                    <div><p class="font-semibold">Analytics</p><p class="text-xs text-zinc-500">Recruitment metrics</p></div>
+                <a href="{% url 'core:analytics' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 dark:bg-emerald-950/40"><svg class="h-4 w-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+                    <div><p class="text-sm font-medium">Analytics</p><p class="text-xs text-zinc-500">Recruitment metrics</p></div>
                 </a>
-                <a href="{% url 'core:email_template_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40"><svg class="h-5 w-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
-                    <div><p class="font-semibold">Templates</p><p class="text-xs text-zinc-500">Email templates</p></div>
+                <a href="{% url 'core:email_template_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-amber-50 dark:bg-amber-950/40"><svg class="h-4 w-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+                    <div><p class="text-sm font-medium">Templates</p><p class="text-xs text-zinc-500">Email templates</p></div>
                 </a>
-                <a href="{% url 'core:workflow_rule_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/40"><svg class="h-5 w-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg></div>
-                    <div><p class="font-semibold">Workflows</p><p class="text-xs text-zinc-500">Automation rules</p></div>
+                <a href="{% url 'core:workflow_rule_list' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-purple-50 dark:bg-purple-950/40"><svg class="h-4 w-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg></div>
+                    <div><p class="text-sm font-medium">Workflows</p><p class="text-xs text-zinc-500">Automation rules</p></div>
                 </a>
-                <a href="{% url 'core:careers' %}" target="_blank" rel="noopener noreferrer" hx-boost="false" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950/40"><svg class="h-5 w-5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg></div>
-                    <div><p class="flex items-center gap-1 font-semibold">Careers page <svg class="h-3 w-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></p><p class="text-xs text-zinc-500">View the public listing</p></div>
+                <a href="{% url 'core:careers' %}" target="_blank" rel="noopener noreferrer" hx-boost="false" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-sky-50 dark:bg-sky-950/40"><svg class="h-4 w-4 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg></div>
+                    <div><p class="flex items-center gap-1 text-sm font-medium">Careers page <svg class="h-3 w-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></p><p class="text-xs text-zinc-500">View the public listing</p></div>
                 </a>
-                <a href="{% url 'core:job_create' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-xl px-4 py-3.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/40"><svg class="h-5 w-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></div>
-                    <div><p class="font-semibold">Post New Job</p><p class="text-xs text-zinc-500">New listing</p></div>
+                <a href="{% url 'core:job_create' %}" @click="mobileMenuOpen = false" class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 dark:bg-emerald-950/40"><svg class="h-4 w-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></div>
+                    <div><p class="text-sm font-medium">Post New Job</p><p class="text-xs text-zinc-500">New listing</p></div>
                 </a>
             </div>
             {% endblock mobile_recruiter_nav %}
@@ -798,7 +798,7 @@
     {% endblock topbar %}
     </div>
 
-    <main id="main-content" tabindex="-1" class="mx-auto min-w-0 w-full flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-12 lg:px-8 {% if user.is_authenticated %}md:ml-60{% endif %}" style="max-width: 96rem;">
+    <main id="main-content" tabindex="-1" class="mx-auto min-w-0 w-full flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-12 lg:px-8 {% if user.is_authenticated %}md:ml-56{% endif %}" style="max-width: 96rem;">
         {% if messages %}
 
         <script id="dj-messages" type="application/json">[{% for message in messages %}{"text": "{{ message|escapejs }}", "tags": "{{ message.tags|escapejs }}"}{% if not forloop.last %}, {% endif %}{% endfor %}]</script>
@@ -809,7 +809,7 @@
     </main>
 
     {% block site_footer %}
-    <footer class="mt-auto border-t border-zinc-200/60 bg-white/80 py-10 backdrop-blur-sm dark:border-zinc-800/60 dark:bg-zinc-950/80 {% if user.is_authenticated %}md:ml-60{% endif %}">
+    <footer class="mt-auto border-t border-zinc-200 bg-white py-10 dark:border-zinc-800 dark:bg-zinc-950 {% if user.is_authenticated %}md:ml-56{% endif %}">
         <div class="mx-auto px-4 sm:px-6 lg:px-8" style="max-width: 96rem;">
             <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
                 {% url 'core:careers' as brand_home_url %}
