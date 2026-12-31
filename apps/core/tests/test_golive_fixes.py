@@ -57,7 +57,8 @@ class TestStrictLlmParsing:
         discard.assert_called_once()
 
     def test_discard_removes_the_cached_answer(self):
-        key = llm_client._get_cache_key('min:sys:prompt')
+        effective_sys = llm_client._json_system_prompt('sys')
+        key = llm_client._get_cache_key(f'min:{effective_sys}:prompt')
         cache.set(key, {'x': 1})
         llm_client.discard_json('prompt', 'sys', fast=True)
         assert cache.get(key) is None

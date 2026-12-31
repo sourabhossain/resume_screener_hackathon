@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from django.contrib.messages import get_messages
 from django.core import mail
 from django.urls import reverse
@@ -97,7 +98,7 @@ def test_the_candidate_email_has_the_time_and_place_but_never_the_internal_notes
     assert '10:00 AM' in email.body and 'Conference Room 3' in email.body
     assert 'gap in 2024' not in email.body and 'gap in 2024' not in html
     assert str(InterviewEvaluation.objects.get().token) not in email.body
-    assert email.reply_to == ['careers@recruitai.app']
+    assert email.reply_to == [settings.CAREERS_REPLY_TO]
     assert _calendar(email)[0] == 'interview.ics'
 
 
@@ -676,7 +677,7 @@ def test_removing_an_evaluator_tells_them_and_completes_the_interview(authentica
 def test_the_calendar_file_names_the_organizer_and_only_the_recipient(authenticated_client, candidate, staff):
     _schedule(authenticated_client, candidate, staff[:2])
     interview = Interview.objects.get()
-    organizer = 'ORGANIZER;CN="RecruitAI HR":mailto:careers@recruitai.app'
+    organizer = f'ORGANIZER;CN="RecruitAI HR":mailto:{settings.CAREERS_REPLY_TO}'
     invite = _unfolded(_to('nadia@example.com')[0])
     assert organizer in invite and 'ATTENDEE' not in invite
     mail.outbox.clear()
