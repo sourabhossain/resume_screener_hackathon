@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from apps.rbac.permissions import perm_required
 from django.core.mail import EmailMultiAlternatives
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,13 +12,13 @@ from apps.core.models import Resume
 from .models import OfferLetter, OfferTemplate
 
 
-@login_required
+@perm_required("offer_letters.view")
 def template_list(request):
     templates = OfferTemplate.objects.all()
     return render(request, 'offer_letters/template_list.html', {'templates': templates})
 
 
-@login_required
+@perm_required("offer_letters.add")
 def template_create(request):
     if request.method == 'POST':
         tpl = OfferTemplate.objects.create(
@@ -30,7 +31,7 @@ def template_create(request):
     return render(request, 'offer_letters/template_form.html', {'editing': False})
 
 
-@login_required
+@perm_required("offer_letters.edit")
 def template_edit(request, pk):
     tpl = get_object_or_404(OfferTemplate, pk=pk)
     if request.method == 'POST':
@@ -42,7 +43,7 @@ def template_edit(request, pk):
     return render(request, 'offer_letters/template_form.html', {'tpl': tpl, 'editing': True})
 
 
-@login_required
+@perm_required("offer_letters.delete")
 def template_delete(request, pk):
     tpl = get_object_or_404(OfferTemplate, pk=pk)
     if request.method == 'POST':
@@ -50,7 +51,7 @@ def template_delete(request, pk):
     return redirect('offer_letters:template_list')
 
 
-@login_required
+@perm_required("offer_letters.add")
 def create(request, uuid):
     resume = get_object_or_404(Resume, uuid=uuid)
     templates = OfferTemplate.objects.all()
@@ -83,13 +84,13 @@ def create(request, uuid):
     return render(request, 'offer_letters/create.html', context)
 
 
-@login_required
+@perm_required("offer_letters.view")
 def detail(request, pk):
     offer = get_object_or_404(OfferLetter, pk=pk)
     return render(request, 'offer_letters/detail.html', {'offer': offer})
 
 
-@login_required
+@perm_required("offer_letters.edit")
 def send_offer(request, pk):
     offer = get_object_or_404(OfferLetter, pk=pk)
     if request.method != 'POST' or offer.status not in (OfferLetter.DRAFT, OfferLetter.COUNTER):
@@ -139,7 +140,7 @@ def send_offer(request, pk):
     return redirect('offer_letters:detail', pk=pk)
 
 
-@login_required
+@perm_required("offer_letters.edit")
 def withdraw(request, pk):
     offer = get_object_or_404(OfferLetter, pk=pk)
     if request.method == 'POST' and offer.status in (OfferLetter.DRAFT, OfferLetter.SENT, OfferLetter.COUNTER):
@@ -193,7 +194,7 @@ def respond(request, token):
     return render(request, 'offer_letters/respond.html', context)
 
 
-@login_required
+@perm_required("offer_letters.view")
 def list_for_resume(request, uuid):
     resume = get_object_or_404(Resume, uuid=uuid)
     offers = resume.offer_letters.all()

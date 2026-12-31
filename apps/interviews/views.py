@@ -1,5 +1,6 @@
 import uuid
 from django.contrib.auth.decorators import login_required
+from apps.rbac.permissions import perm_required
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -90,7 +91,7 @@ def _warn_cancellation_not_sent(request):
                               'Please tell the panel and the candidate yourself.')
 
 
-@login_required
+@perm_required("interviews.add")
 def interview_create(request, resume_uuid):
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=resume_uuid)
     from apps.core.status import OUTCOMES_THE_SYSTEM_NEVER_MOVES
@@ -162,7 +163,7 @@ def interview_create(request, resume_uuid):
     })
 
 
-@login_required
+@perm_required("interviews.view")
 def interview_detail(request, pk):
     interview = get_object_or_404(Interview.objects.select_related('resume__job__owner'), pk=pk)
     if not _can_access_interview(request.user, interview):
@@ -199,7 +200,7 @@ def _when_text(interview):
     return interview.scheduled_date.strftime('%A, %-d %B %Y')
 
 
-@login_required
+@perm_required("interviews.edit")
 def interview_reschedule(request, pk):
     """A new time or place, keeping the panel, their links and any evaluations."""
     interview = get_object_or_404(Interview.objects.select_related('resume', 'resume__job'), pk=pk)
@@ -312,7 +313,7 @@ def candidate_resend(request, pk):
     return redirect('interviews:detail', pk=interview.pk)
 
 
-@login_required
+@perm_required("interviews.delete")
 def interview_delete(request, pk):
     interview = get_object_or_404(Interview.objects.select_related('resume__job__owner'), pk=pk)
     if not _can_access_interview(request.user, interview):
@@ -582,7 +583,7 @@ def evaluate_done(request, token):
     return render(request, 'interviews/evaluate_done.html', {'ev': ev})
 
 
-@login_required
+@perm_required("interviews.view")
 def rank_report(request, job_slug):
     from apps.core.models import Job
     job = get_object_or_404(Job, slug=job_slug)
@@ -689,7 +690,7 @@ def rank_report(request, job_slug):
     })
 
 
-@login_required
+@perm_required("interviews.view")
 def scorecard_list(request, job_slug):
     from apps.core.models import Job
     job = get_object_or_404(Job, slug=job_slug)
@@ -697,7 +698,7 @@ def scorecard_list(request, job_slug):
     return render(request, 'interviews/scorecard_list.html', {'job': job, 'scorecards': scorecards})
 
 
-@login_required
+@perm_required("interviews.add")
 def scorecard_create(request, job_slug):
     from apps.core.models import Job
     import json
@@ -736,7 +737,7 @@ def scorecard_create(request, job_slug):
     })
 
 
-@login_required
+@perm_required("interviews.edit")
 def scorecard_edit(request, pk):
     import json
     sc = get_object_or_404(ScorecardTemplate, pk=pk)
@@ -773,7 +774,7 @@ def scorecard_edit(request, pk):
     })
 
 
-@login_required
+@perm_required("interviews.delete")
 def scorecard_delete(request, pk):
     sc = get_object_or_404(ScorecardTemplate, pk=pk)
     job_slug = sc.job.slug

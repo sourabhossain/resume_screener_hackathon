@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 
+from apps.rbac.permissions import perm_required
 from apps.core.form_logic import context_answers, page_rules
 from apps.core.form_utils import form_errors_to_messages
 from apps.core.models import Resume
@@ -510,7 +511,7 @@ def done(request, token):
 
 
 # ── Recruiter-facing (portal) ────────────────────────────────────────────
-@login_required
+@perm_required('employee_forms.view')
 def detail(request, uuid):
     """Full read-only view of a candidate's submitted form."""
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
@@ -546,7 +547,7 @@ def detail(request, uuid):
     })
 
 
-@login_required
+@perm_required('employee_forms.edit')
 @require_POST
 def send(request, uuid):
     """Recruiter-triggered send or re-send of the invitation."""

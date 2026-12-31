@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'apps.sei_assessment',
     'apps.candidate_portal',
     'apps.offer_letters',
+    'apps.rbac',
 ]
 
 MIDDLEWARE = [
@@ -57,6 +58,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.rbac.permissions.PermContextMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'

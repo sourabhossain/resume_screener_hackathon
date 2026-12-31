@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.template.loader import render_to_string
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from apps.rbac.permissions import perm_required
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm, SetPasswordForm
 from django.db.models import Case, Count, F, IntegerField, Q, Value, When
@@ -186,7 +187,7 @@ def health_check(request):
         return JsonResponse({'status': 'error'}, status=503)
 
 
-@login_required
+@perm_required("dashboard.view")
 def dashboard(request):
     # Single-company internal tool: every authenticated recruiter sees all data.
     from . import dashboard as metrics
@@ -207,7 +208,7 @@ def dashboard(request):
     return render(request, 'core/dashboard.html', context)
 
 
-@login_required
+@perm_required("activity.view")
 def activity_feed(request):
     from itertools import chain
     from .models import ResumeNote, StatusChange
@@ -249,7 +250,7 @@ def activity_feed(request):
     })
 
 
-@login_required
+@perm_required("analytics.view")
 def analytics_view(request):
     from django.db.models import Avg, Count, F, Q
     from django.db.models.functions import TruncDate
@@ -342,7 +343,7 @@ def analytics_view(request):
     })
 
 
-@login_required
+@perm_required("jobs.view")
 def job_list(request):
     from django.core.paginator import Paginator
 
@@ -397,7 +398,7 @@ def job_list(request):
     return render(request, 'core/job_list.html', context)
 
 
-@login_required
+@perm_required("jobs.add")
 def job_create(request):
     if request.method == 'POST':
         form = JobForm(request.POST, request.FILES)
@@ -418,7 +419,7 @@ def job_create(request):
     })
 
 
-@login_required
+@perm_required("jobs.view")
 def job_detail(request, slug):
     job = get_object_or_404(Job, slug=slug)
     resumes = _ordered_active_resumes_queryset(job.resumes).prefetch_related('interviews__evaluations')
@@ -509,7 +510,7 @@ def job_detail(request, slug):
     )
 
 
-@login_required
+@perm_required("jobs.edit")
 def job_edit(request, slug):
     job = get_object_or_404(Job, slug=slug)
     was_active = job.status == 'active'
@@ -530,7 +531,7 @@ def job_edit(request, slug):
     })
 
 
-@login_required
+@perm_required("jobs.delete")
 def job_delete(request, slug):
     job = get_object_or_404(Job, slug=slug)
     if request.method == 'POST':
@@ -623,7 +624,7 @@ def pipeline_suggestions(request, job_slug):
     })
 
 
-@login_required
+@perm_required("candidates.add")
 def resume_create(request, job_slug):
     job = get_object_or_404(Job, slug=job_slug)
 
@@ -885,7 +886,7 @@ def resume_rejection_send(request, uuid):
     return redirect('core:resume_detail', uuid=uuid)
 
 
-@login_required
+@perm_required("candidates.view")
 def resume_detail(request, uuid):
     resume = get_object_or_404(
         Resume.objects.select_related('job', 'job__owner')
@@ -925,7 +926,7 @@ def resume_forms(request, uuid):
                   _candidate_forms_context(request, resume))
 
 
-@login_required
+@perm_required("candidates.edit")
 def resume_edit(request, uuid):
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
     SCORE_FIELDS = {'experience_score', 'education_score', 'skills_score',
@@ -1005,7 +1006,7 @@ def resume_edit(request, uuid):
     return render(request, 'core/resume_edit_form.html', {'form': form, 'job': resume.job, 'title': 'Edit Resume', 'resume': resume})
 
 
-@login_required
+@perm_required("candidates.delete")
 def resume_delete(request, uuid):
     resume = get_object_or_404(Resume, uuid=uuid)
     job_slug = resume.job.slug
@@ -1135,7 +1136,7 @@ def resume_row_fragment(request, uuid):
     )
 
 
-@login_required
+@perm_required("candidates.add")
 def resume_bulk_create(request, job_slug):
     job = get_object_or_404(Job, slug=job_slug)
 
@@ -1231,7 +1232,7 @@ def resume_bulk_create(request, job_slug):
     return render(request, 'core/resume_bulk_form.html', {'job': job, 'source_choices': sources.RECRUITER_CHOICES})
 
 
-@login_required
+@perm_required("candidates.edit")
 def resume_rescreen(request, uuid):
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
 
@@ -1429,7 +1430,7 @@ def _superuser_required(view_fn):
     return wrapped
 
 
-@_superuser_required
+@perm_required('users.view')
 def user_list(request):
     from django.core.paginator import Paginator
 
@@ -1471,7 +1472,7 @@ def user_list(request):
     })
 
 
-@_superuser_required
+@perm_required('users.add')
 def user_create(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
@@ -1497,7 +1498,7 @@ def user_create(request):
     return render(request, 'users/user_form.html', {'form': form, 'action': 'Create'})
 
 
-@_superuser_required
+@perm_required('users.edit')
 def user_edit(request, pk):
     from .forms import UserEditForm
     target = get_object_or_404(User, pk=pk)
@@ -1520,7 +1521,7 @@ def user_edit(request, pk):
     return render(request, 'users/user_edit.html', {'form': form, 'target': target})
 
 
-@_superuser_required
+@perm_required('users.edit')
 def user_change_password(request, pk):
     target = get_object_or_404(User, pk=pk)
     if request.method == 'POST':
@@ -1540,7 +1541,7 @@ def user_change_password(request, pk):
     return render(request, 'users/user_password.html', {'form': form, 'target': target})
 
 
-@_superuser_required
+@perm_required('users.edit')
 def user_toggle_active(request, pk):
     if request.method == 'POST':
         target = get_object_or_404(User, pk=pk)
@@ -1693,7 +1694,7 @@ def resume_bulk_status_update(request, slug):
     return JsonResponse({'ok': True, 'message': ' '.join(parts), 'updated': ok_count, 'failed': len(errors)})
 
 
-@login_required
+@perm_required("talent_pool.view")
 def talent_pool(request):
     from django.core.paginator import Paginator
     resumes_qs = (
@@ -1741,7 +1742,7 @@ def _needs_review_resumes_queryset():
     )
 
 
-@login_required
+@perm_required("candidates.view")
 def needs_review_list(request):
     from django.core.paginator import Paginator
     resumes_qs = _needs_review_resumes_queryset()
@@ -1827,7 +1828,7 @@ def screening_rescreen_bulk(request):
     return redirect('core:screening_failed')
 
 
-@login_required
+@perm_required("candidates.export")
 def job_export_csv(request, slug):
     import csv
 
@@ -1898,7 +1899,7 @@ def job_export_csv(request, slug):
     return response
 
 
-@login_required
+@perm_required("candidates.export")
 def job_ranking_xlsx(request, slug):
     """The master ranking sheet for the job, as Excel."""
     from django.http import HttpResponse
@@ -1916,7 +1917,7 @@ def job_ranking_xlsx(request, slug):
     return response
 
 
-@login_required
+@perm_required("candidates.export")
 def download_resumes_zip(request, slug):
     """
     Stream all (or filtered) resume files for a job as a ZIP.
@@ -2019,7 +2020,7 @@ def download_resumes_zip(request, slug):
     return response
 
 
-@login_required
+@perm_required("candidates.export")
 def resume_pdf_report(request, uuid):
     import io
     from xml.sax.saxutils import escape as xml_escape
@@ -2099,14 +2100,14 @@ def resume_pdf_report(request, uuid):
     return response
 
 
-@login_required
+@perm_required("templates.view")
 def email_template_list(request):
     from .models import EmailTemplate
     templates = EmailTemplate.objects.all()
     return render(request, 'core/email_templates.html', {'templates': templates})
 
 
-@login_required
+@perm_required("templates.add")
 def email_template_create(request):
     from .models import EmailTemplate
     if request.method == 'POST':
@@ -2127,7 +2128,7 @@ def email_template_create(request):
     })
 
 
-@login_required
+@perm_required("templates.edit")
 def email_template_edit(request, pk):
     from .models import EmailTemplate
     tpl = get_object_or_404(EmailTemplate, pk=pk)
@@ -2146,7 +2147,7 @@ def email_template_edit(request, pk):
     })
 
 
-@login_required
+@perm_required('templates.delete')
 @require_POST
 def email_template_delete(request, pk):
     from .models import EmailTemplate
@@ -2154,7 +2155,7 @@ def email_template_delete(request, pk):
     return redirect('core:email_template_list')
 
 
-@login_required
+@perm_required("workflows.view")
 def workflow_rule_list(request):
     from .models import WorkflowRule
     rules = WorkflowRule.objects.select_related('job', 'created_by').all()
@@ -2167,7 +2168,7 @@ def workflow_rule_list(request):
     })
 
 
-@login_required
+@perm_required('workflows.add')
 @require_POST
 def workflow_rule_create(request):
     from .models import WorkflowRule
@@ -2200,7 +2201,7 @@ def workflow_rule_create(request):
     return redirect('core:workflow_rule_list')
 
 
-@login_required
+@perm_required('workflows.edit')
 @require_POST
 def workflow_rule_toggle(request, pk):
     from .models import WorkflowRule
@@ -2213,7 +2214,7 @@ def workflow_rule_toggle(request, pk):
     return redirect('core:workflow_rule_list')
 
 
-@login_required
+@perm_required('workflows.delete')
 @require_POST
 def workflow_rule_delete(request, pk):
     from .models import WorkflowRule
@@ -2367,7 +2368,7 @@ def _talent_match_redirect(job, view):
     return redirect(f"{reverse('core:talent_matches', args=[job.slug])}?view={_talent_match_view(view)}")
 
 
-@login_required
+@perm_required("jobs.view")
 def talent_matches(request, slug):
     job = get_object_or_404(Job, slug=slug)
     view = _talent_match_view(request.GET.get('view'))

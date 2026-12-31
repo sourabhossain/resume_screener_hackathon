@@ -6,6 +6,8 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+
+from apps.rbac.permissions import perm_required
 from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -499,16 +501,7 @@ def done(request, token):
 
 # ── HR side ──────────────────────────────────────────────────────────────
 def _hr_admin_required(view_fn):
-    """HR staff only: this report describes a candidate's inner life."""
-    @wraps(view_fn)
-    @login_required
-    def wrapper(request, *args, **kwargs):
-        if not (request.user.is_staff or request.user.is_superuser):
-            messages.error(
-                request, 'Assessment results are restricted to HR administrators.')
-            return redirect('core:dashboard')
-        return view_fn(request, *args, **kwargs)
-    return wrapper
+    return perm_required('assessments.view')(view_fn)
 
 
 def _instrument_or_404(key):

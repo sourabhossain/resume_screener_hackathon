@@ -10,6 +10,8 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+
+from apps.rbac.permissions import perm_required
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -36,16 +38,7 @@ from apps.core.status import POST_SELECTION as STATUSES_ALLOWING_SEND  # noqa: E
 
 # ── HR side ──────────────────────────────────────────────────────────────
 def _hr_admin_required(view_fn):
-    """HR staff only. These replies carry other people's disclosures."""
-    @wraps(view_fn)
-    @login_required
-    def wrapper(request, *args, **kwargs):
-        if not (request.user.is_staff or request.user.is_superuser):
-            messages.error(
-                request, 'Reference checks are restricted to HR administrators.')
-            return redirect('core:dashboard')
-        return view_fn(request, *args, **kwargs)
-    return wrapper
+    return perm_required('reference_checks.view')(view_fn)
 
 
 def _get_resume(uuid):
