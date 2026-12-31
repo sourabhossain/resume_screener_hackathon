@@ -545,7 +545,7 @@ def job_delete(request, slug):
     return render(request, 'core/confirm_delete.html', {'object': job, 'type': 'job'})
 
 
-@login_required
+@perm_required("candidates.view")
 def pipeline_search(request, job_slug):
     job = get_object_or_404(Job, slug=job_slug)
     search_q = request.GET.get('q', '').strip()
@@ -598,7 +598,7 @@ def pipeline_search(request, job_slug):
     })
 
 
-@login_required
+@perm_required("candidates.view")
 def pipeline_suggestions(request, job_slug):
     job = get_object_or_404(Job, slug=job_slug)
     search_q = request.GET.get('q', '').strip()
@@ -824,7 +824,7 @@ def _render_candidate_forms(request, resume, toast=None):
     return response
 
 
-@login_required
+@perm_required("candidates.edit")
 @require_POST
 def resume_onboarding_toggle(request, uuid):
     """Tick or untick one Pre-Onboarding checklist item, recording who and when."""
@@ -857,7 +857,7 @@ def resume_onboarding_toggle(request, uuid):
     return redirect('core:resume_detail', uuid=uuid)
 
 
-@login_required
+@perm_required("candidates.edit")
 @require_POST
 def resume_rejection_send(request, uuid):
     """Queue the rejection email for a candidate marked Rejected."""
@@ -910,7 +910,7 @@ def resume_detail(request, uuid):
     return render(request, 'core/resume_detail.html', ctx)
 
 
-@login_required
+@perm_required("candidates.view")
 def resume_forms(request, uuid):
     """The three form cards, re-rendered after a recruiter-status change.
 
@@ -1026,7 +1026,7 @@ def resume_delete(request, uuid):
 HR_ONLY_MEDIA_DIR = 'hr_verifications'
 
 
-@login_required
+@perm_required("candidates.view")
 @ratelimit(key='user', rate='60/m', block=True)
 def serve_protected_media(request, path):
     full_path = os.path.join(settings.MEDIA_ROOT, path)
@@ -1078,7 +1078,7 @@ def serve_protected_media(request, path):
     return response
 
 
-@login_required
+@perm_required("candidates.view")
 def resume_status_fragment(request, uuid):
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
     # oob=True so the response also OOB-refreshes the header action button as
@@ -1086,7 +1086,7 @@ def resume_status_fragment(request, uuid):
     return render(request, 'core/partials/resume_status.html', {'resume': resume, 'oob': True})
 
 
-@login_required
+@perm_required("candidates.view")
 def pipeline_poll(request, job_slug):
     """One request refreshes every row still being screened or verified.
 
@@ -1110,7 +1110,7 @@ def pipeline_poll(request, job_slug):
     })
 
 
-@login_required
+@perm_required("candidates.view")
 def resume_row_fragment(request, uuid):
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
     ordered = _ordered_active_resumes_queryset(resume.job.resumes)
@@ -1555,7 +1555,7 @@ def user_toggle_active(request, pk):
     return redirect('core:user_list')
 
 
-@login_required
+@perm_required("candidates.edit")
 def resume_note_add(request, uuid):
     resume = get_object_or_404(Resume, uuid=uuid)
     if request.method == 'POST':
@@ -1569,7 +1569,7 @@ def resume_note_add(request, uuid):
     return redirect('core:resume_detail', uuid=uuid)
 
 
-@login_required
+@perm_required("candidates.edit")
 def resume_note_delete(request, uuid, note_id):
     resume = get_object_or_404(Resume, uuid=uuid)
     from .models import ResumeNote
@@ -1583,7 +1583,7 @@ def resume_note_delete(request, uuid, note_id):
     return redirect('core:resume_detail', uuid=uuid)
 
 
-@login_required
+@perm_required("candidates.edit")
 @require_POST
 def resume_status_update(request, uuid):
     resume = get_object_or_404(Resume.objects.select_related('job'), uuid=uuid)
@@ -1649,7 +1649,7 @@ def resume_status_update(request, uuid):
     return redirect('core:resume_detail', uuid=uuid)
 
 
-@login_required
+@perm_required("candidates.edit")
 @require_POST
 def resume_bulk_status_update(request, slug):
     job = get_object_or_404(Job, slug=slug)
@@ -1761,7 +1761,7 @@ def needs_review_list(request):
     })
 
 
-@login_required
+@perm_required("candidates.view")
 def screening_failed_list(request):
     from django.core.paginator import Paginator
     resumes_qs = _failed_resumes_queryset()
@@ -1780,7 +1780,7 @@ def screening_failed_list(request):
     })
 
 
-@login_required
+@perm_required("candidates.edit")
 def screening_rescreen_bulk(request):
     """Re-queue AI screening for all failed resumes, or a selected subset."""
     if request.method != 'POST':
@@ -2258,7 +2258,7 @@ class ToastLoginView(auth_views.LoginView):
 
 
 # ── AI-drafted job descriptions ──────────────────────────────────────────
-@login_required
+@perm_required("jobs.edit")
 @require_POST
 @ratelimit(key='user', rate='20/h', method='POST', block=False)
 def job_description_draft(request):
@@ -2298,7 +2298,7 @@ def job_description_draft(request):
     return JsonResponse({'token': token}, status=202)
 
 
-@login_required
+@perm_required("jobs.view")
 def job_description_draft_status(request, token):
     """What the browser polls while the draft is being written."""
     from apps.core.services import job_description
@@ -2323,7 +2323,7 @@ def _mark_seen(resume):
         resume.save(update_fields=['seen_status', 'updated_at'])
 
 
-@login_required
+@perm_required("candidates.edit")
 @require_POST
 def resume_seen_update(request, uuid):
     """Mark a CV reviewed, or back to not reviewed. Also sent by the table's
@@ -2401,7 +2401,7 @@ def talent_matches(request, slug):
     return render(request, 'core/talent_matches.html', context)
 
 
-@login_required
+@perm_required("talent_pool.view")
 @require_POST
 @ratelimit(key='user', rate='10/h', method='POST', block=False)
 def talent_match_refresh(request, slug):
@@ -2415,7 +2415,7 @@ def talent_match_refresh(request, slug):
     return _talent_match_redirect(job, request.POST.get('view'))
 
 
-@login_required
+@perm_required("candidates.add")
 @require_POST
 def talent_match_add(request, pk):
     match = get_object_or_404(TalentMatch.objects.select_related('job'), pk=pk, job__is_deleted=False)
@@ -2428,7 +2428,7 @@ def talent_match_add(request, pk):
     return _talent_match_redirect(match.job, request.POST.get('view'))
 
 
-@login_required
+@perm_required("talent_pool.view")
 @require_POST
 def talent_match_dismiss(request, pk):
     match = get_object_or_404(TalentMatch.objects.select_related('job'), pk=pk, job__is_deleted=False)

@@ -254,7 +254,7 @@ def interview_reschedule(request, pk):
                                                           'previous': previous})
 
 
-@login_required
+@perm_required("interviews.view")
 def interview_delivery(request, pk):
     """The email lines of the interview page, polled while anything is sending."""
     interview = get_object_or_404(Interview.objects.select_related('resume'), pk=pk)
@@ -266,7 +266,7 @@ def interview_delivery(request, pk):
     })
 
 
-@login_required
+@perm_required("interviews.edit")
 @require_POST
 def evaluation_resend(request, token):
     """Email an evaluator their link again."""
@@ -291,7 +291,7 @@ def evaluation_resend(request, token):
     return redirect('interviews:detail', pk=ev.interview_id)
 
 
-@login_required
+@perm_required("interviews.edit")
 @require_POST
 def candidate_resend(request, pk):
     """Email the candidate the interview details again."""
@@ -348,7 +348,7 @@ def _has_passed(interview) -> bool:
     return interview.scheduled_date < timezone.localdate()
 
 
-@login_required
+@perm_required("interviews.edit")
 @require_POST
 def interview_status(request, pk):
     """Cancel, complete or reopen an interview."""
@@ -395,7 +395,7 @@ def interview_status(request, pk):
     return redirect('interviews:detail', pk=pk)
 
 
-@login_required
+@perm_required("interviews.delete")
 def evaluation_delete(request, token):
     ev = get_object_or_404(InterviewEvaluation.objects.select_related('interview__resume__job__owner'), token=token)
     if not _can_access_interview(request.user, ev.interview):
@@ -433,7 +433,7 @@ def evaluation_delete(request, token):
     return redirect('interviews:detail', pk=interview_pk)
 
 
-@login_required
+@perm_required("interviews.edit")
 def evaluation_renew(request, token):
     from apps.core.utils import claim_send
     ev = get_object_or_404(InterviewEvaluation.objects.select_related('interview__resume__job__owner'), token=token)

@@ -268,7 +268,8 @@ def _get_pending_count(email):
 def login_view(request):
     ps = _get_session(request)
     if ps:
-        return redirect('candidate_portal:dashboard')
+        next_url = _safe_next_url(request.GET.get('next', ''), request)
+        return redirect(next_url or 'candidate_portal:dashboard')
 
     next_url = _safe_next_url(request.GET.get('next', ''), request)
 

@@ -25,7 +25,6 @@ EVALUATION_CRITERIA = [
     ('other_job_experience',          'Other Job Experience'),
     ('managing_customers',            'Managing Customers'),
     ('preparedness',                  'Preparedness'),
-    ('dressed_appropriately',         'Dressed Appropriately'),
 ]
 
 CRITERIA_KEYS = [k for k, _ in EVALUATION_CRITERIA]
