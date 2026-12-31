@@ -825,7 +825,7 @@
     {% endblock topbar %}
     </div>
 
-    <main id="main-content" tabindex="-1" class="mx-auto min-w-0 w-full flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-12 lg:px-8 {% if user.is_authenticated %}md:ml-56{% endif %}" style="max-width: 96rem;">
+    <main id="main-content" tabindex="-1" class="mx-auto min-w-0 flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-12 lg:px-8 {% if user.is_authenticated %}md:ml-56{% endif %}" style="max-width: 96rem;">
         {% if messages %}
 
         <script id="dj-messages" type="application/json">[{% for message in messages %}{"text": "{{ message|escapejs }}", "tags": "{{ message.tags|escapejs }}"}{% if not forloop.last %}, {% endif %}{% endfor %}]</script>

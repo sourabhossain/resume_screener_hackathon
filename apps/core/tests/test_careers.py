@@ -221,3 +221,19 @@ class TestErrorPageStyling:
         # The dashboard CTA is login-gated; it must only appear for staff.
         assert "Go to Dashboard" not in body
         assert "Browse open positions" in body
+
+
+@pytest.mark.django_db
+class TestCareersDesktopHeader:
+    def test_job_list_has_desktop_visible_header(self, client):
+        Job.objects.create(title="A Role", status="active")
+        html = client.get(reverse("core:careers")).content.decode()
+        assert 'md:flex' in html and 'My Applications' in html
+
+    def test_apply_page_has_desktop_visible_header(self, client, sample_job):
+        sample_job.status = "closed"
+        sample_job.save()
+        html = client.get(
+            reverse("core:careers_apply", kwargs={"slug": sample_job.slug})
+        ).content.decode()
+        assert 'md:flex' in html and 'My Applications' in html

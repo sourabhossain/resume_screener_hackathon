@@ -63,6 +63,27 @@ def test_equal_scores_share_a_position(pool, sample_job):
 
 
 @pytest.mark.django_db
+def test_kde_curve_uses_real_score_data(pool):
+    from apps.core.standing import _kde_curve, _curve_y
+    scores = [r.final_score for r in pool]
+    curve = _kde_curve(scores)
+    assert curve is not None
+    assert curve.startswith('M0,')
+    fixed_bell = ' '.join(
+        f'{"M" if p == 0 else "L"}{p * 5},{_curve_y(p):.1f}'
+        for p in range(0, 101, 2)
+    )
+    assert curve != fixed_bell, 'KDE curve must differ from the fixed bell shape'
+
+
+@pytest.mark.django_db
+def test_kde_curve_falls_back_for_tiny_pool():
+    from apps.core.standing import _kde_curve
+    assert _kde_curve([50]) is None
+    assert _kde_curve([]) is None
+
+
+@pytest.mark.django_db
 def test_the_table_scores_column_is_unchanged(authenticated_client, pool, sample_job):
     html = authenticated_client.get(reverse('core:job_detail', kwargs={'slug': sample_job.slug}),
                                     {'recruiter_status': 'all'}).content.decode()

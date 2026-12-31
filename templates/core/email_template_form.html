@@ -44,6 +44,7 @@
                     <option value="{{ val }}" {% if tpl.category == val %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>
+                {% include 'core/partials/select_picker.html' %}
             </div>
         </div>
 

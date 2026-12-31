@@ -120,7 +120,7 @@
         <h2 class="mb-4 text-sm font-bold text-zinc-900 dark:text-white">Daily Applications</h2>
         <div class="flex items-end gap-px overflow-x-auto" style="height: 120px;">
             {% for entry in daily_apps %}
-            <div class="group relative flex flex-1 flex-col items-center justify-end" style="min-width: 8px;">
+            <div class="group relative flex flex-1 flex-col items-center justify-end" style="min-width: 8px; height: 100%;">
                 <div class="w-full rounded-t transition-colors" style="height: {% widthratio entry.count max_daily 100 %}%; min-height: 2px; background: #4F46E5;"></div>
                 <div class="pointer-events-none absolute -top-8 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-zinc-800 px-2 py-1 text-xs text-white shadow group-hover:block dark:bg-zinc-200 dark:text-zinc-900">{{ entry.day|date:"M j" }}: {{ entry.count }}</div>
             </div>

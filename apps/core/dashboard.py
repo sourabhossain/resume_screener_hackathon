@@ -648,7 +648,8 @@ def avg_time_in_stage(resumes):
     for key, label in FUNNEL_STAGES:
         durations = stage_durations.get(key, [])
         avg = round(sum(durations) / len(durations), 1) if durations else None
-        result.append({'stage': key, 'label': label, 'avg_days': avg})
+        if avg is not None:
+            result.append({'stage': key, 'label': label, 'avg_days': avg})
     return result
 
 

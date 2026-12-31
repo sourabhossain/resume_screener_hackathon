@@ -62,3 +62,17 @@ def test_the_department_select_keeps_its_id_for_the_role_fields_trigger(client, 
     html = client.get(reverse('employee_form:step', kwargs={'token': eif.token, 'step_key': 'department'})).content.decode()
     trigger = re.search(r'hx-trigger="change from:#(id_\w+)"', html).group(1)
     assert f'id="{trigger}"' in html and html.index(f'id="{trigger}"') > html.index('x-data="selectPicker()"')
+
+
+@pytest.mark.parametrize('template,expected_pickers', [
+    ('core/workflow_rules.html', 4),
+    ('core/email_template_form.html', 1),
+])
+def test_workflow_and_email_templates_include_select_picker_partial(template, expected_pickers):
+    text = (TEMPLATES / template).read_text()
+    pickers = text.count('selectPicker()')
+    includes = text.count("select_picker.html")
+    assert pickers >= expected_pickers, f'{template}: expected {expected_pickers} pickers, found {pickers}'
+    assert includes >= expected_pickers, (
+        f'{template}: {pickers} selectPicker() calls but only {includes} partial includes'
+    )

@@ -184,3 +184,14 @@ def test_distinct_location_still_shown(client):
     )
     html = client.get(reverse("core:careers")).content.decode()
     assert "Hybrid" in html and "Dhaka, Bangladesh" in html
+
+
+def test_main_element_has_no_w_full_when_sidebar_margin_present():
+    text = pathlib.Path('templates/base.html').read_text()
+    main_match = re.search(r'<main\b[^>]*>', text)
+    assert main_match, 'no <main> element found in base.html'
+    tag = main_match.group()
+    if 'md:ml-56' in tag:
+        assert 'w-full' not in tag, (
+            'w-full + md:ml-56 causes horizontal scroll — use flex-1 instead'
+        )
