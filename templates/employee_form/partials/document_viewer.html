@@ -51,8 +51,8 @@
         </template>
 
         <template x-if="current.kind === 'file'">
-            <div class="max-w-sm rounded-2xl bg-zinc-900 p-8 text-center ring-1 ring-white/10">
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-800">
+            <div class="max-w-sm rounded-xl bg-zinc-900 p-8 text-center ring-1 ring-white/10">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-zinc-800">
                     <svg class="h-7 w-7 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                 </div>
                 <p class="mt-4 text-sm font-semibold text-white" x-text="current.name"></p>
@@ -60,7 +60,7 @@
                     Word documents cannot be previewed in the browser. Download it to open.
                 </p>
                 <a :href="current.download"
-                   class="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-bold text-zinc-900 transition hover:bg-zinc-200">
+                   class="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200">
                     Download
                 </a>
             </div>
@@ -83,7 +83,7 @@
                         <img :src="doc.view" alt="" class="h-full w-full object-cover">
                     </template>
                     <template x-if="doc.kind !== 'image'">
-                        <span class="flex h-full w-full items-center justify-center text-[10px] font-bold uppercase text-zinc-400"
+                        <span class="flex h-full w-full items-center justify-center text-[10px] font-semibold uppercase text-zinc-400"
                               x-text="doc.ext"></span>
                     </template>
                 </button>

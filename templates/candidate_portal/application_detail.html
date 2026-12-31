@@ -13,14 +13,14 @@
 
     <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="flex items-start gap-4">
-            <div class="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue/10 to-brand-blue/5 text-brand-blue dark:from-brand-blue/20 dark:to-brand-blue/10 dark:text-brand-blue-light">
+            <div class="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-accent/10 to-accent/5 text-accent dark:from-accent/20 dark:to-accent/10 dark:text-accent-light">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             </div>
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">{{ job.title }}</h1>
+                <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{{ job.title }}</h1>
                 <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-zinc-500 dark:text-zinc-400">
                     {% if job.employment_type %}
-                    <span class="inline-flex items-center rounded-full bg-brand-blue/5 px-2.5 py-0.5 text-xs font-semibold text-brand-blue dark:bg-brand-blue/10 dark:text-brand-blue-light">{{ job.get_employment_type_display }}</span>
+                    <span class="inline-flex items-center rounded-full bg-accent/5 px-2.5 py-0.5 text-xs font-semibold text-accent dark:bg-accent/10 dark:text-accent-light">{{ job.get_employment_type_display }}</span>
                     {% endif %}
                     {% if job.location %}
                     <span class="inline-flex items-center gap-1.5">
@@ -37,10 +37,10 @@
         </div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-6">
             <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Application Status</h2>
+                <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Application status</h2>
                 {% if is_terminal and resume.recruiter_status == 'hired' %}
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/40 dark:text-green-400">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
@@ -51,8 +51,8 @@
                     {{ status_label }}
                 </span>
                 {% else %}
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/10 px-3 py-1 text-xs font-semibold text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light">
-                    <span class="h-1.5 w-1.5 rounded-full bg-brand-blue dark:bg-brand-blue-light"></span>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent dark:bg-accent/20 dark:text-accent-light">
+                    <span class="h-1.5 w-1.5 rounded-full bg-accent dark:bg-accent-light"></span>
                     {{ status_label }}
                 </span>
                 {% endif %}
@@ -65,20 +65,20 @@
                 <div class="flex flex-1 flex-col items-center">
                     <div class="flex w-full items-center">
                         {% if not forloop.first %}
-                        <div class="h-0.5 flex-1 transition-colors {% if step.state == 'done' or step.state == 'current' %}bg-brand-blue dark:bg-brand-blue-light{% else %}bg-zinc-200 dark:bg-zinc-700{% endif %}"></div>
+                        <div class="h-0.5 flex-1 transition-colors {% if step.state == 'done' or step.state == 'current' %}bg-accent dark:bg-accent-light{% else %}bg-zinc-200 dark:bg-zinc-700{% endif %}"></div>
                         {% endif %}
-                        <div class="flex h-7 w-7 flex-none items-center justify-center rounded-full transition-all {% if step.state == 'done' %}bg-brand-blue text-white dark:bg-brand-blue-light dark:text-zinc-900{% elif step.state == 'current' %}border-2 border-brand-blue bg-white shadow-sm shadow-brand-blue/20 dark:border-brand-blue-light dark:bg-zinc-900{% else %}border-2 border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900{% endif %}">
+                        <div class="flex h-7 w-7 flex-none items-center justify-center rounded-full transition-all {% if step.state == 'done' %}bg-accent text-white dark:bg-accent-light dark:text-zinc-900{% elif step.state == 'current' %}border-2 border-accent bg-white shadow-sm shadow-accent/20 dark:border-accent-light dark:bg-zinc-900{% else %}border-2 border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900{% endif %}">
                             {% if step.state == 'done' %}
                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                             {% elif step.state == 'current' %}
-                            <div class="h-2.5 w-2.5 rounded-full bg-brand-blue dark:bg-brand-blue-light"></div>
+                            <div class="h-2.5 w-2.5 rounded-full bg-accent dark:bg-accent-light"></div>
                             {% endif %}
                         </div>
                         {% if not forloop.last %}
-                        <div class="h-0.5 flex-1 transition-colors {% if step.state == 'done' %}bg-brand-blue dark:bg-brand-blue-light{% else %}bg-zinc-200 dark:bg-zinc-700{% endif %}"></div>
+                        <div class="h-0.5 flex-1 transition-colors {% if step.state == 'done' %}bg-accent dark:bg-accent-light{% else %}bg-zinc-200 dark:bg-zinc-700{% endif %}"></div>
                         {% endif %}
                     </div>
-                    <span class="mt-2 text-center font-medium leading-tight {% if step.state == 'current' %}text-brand-blue dark:text-brand-blue-light{% elif step.state == 'done' %}text-zinc-600 dark:text-zinc-400{% else %}text-zinc-400 dark:text-zinc-500{% endif %}" style="font-size: 10px">{{ step.label }}</span>
+                    <span class="mt-2 text-center font-medium leading-tight {% if step.state == 'current' %}text-accent dark:text-accent-light{% elif step.state == 'done' %}text-zinc-600 dark:text-zinc-400{% else %}text-zinc-400 dark:text-zinc-500{% endif %}" style="font-size: 10px">{{ step.label }}</span>
                 </div>
                 {% endfor %}
             </div>
@@ -90,9 +90,9 @@
         <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Your Tasks</h2>
         <div class="space-y-3">
             {% for task in tasks %}
-            <div class="overflow-hidden rounded-2xl border transition-all duration-200 {% if task.status == 'action' %}border-brand-blue/30 bg-brand-blue/5 hover:border-brand-blue/50 hover:shadow-md hover:shadow-brand-blue/5 dark:border-brand-blue/20 dark:bg-brand-blue/5 dark:hover:border-brand-blue/30{% elif task.status == 'completed' %}border-green-200/70 bg-green-50/50 dark:border-green-800/30 dark:bg-green-950/20{% elif task.status == 'expired' %}border-zinc-200/70 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900{% else %}border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900{% endif %}">
+            <div class="overflow-hidden rounded-xl border transition-all duration-200 {% if task.status == 'action' %}border-accent/30 bg-accent/5 hover:border-accent/50 hover:shadow-md hover:shadow-accent/5 dark:border-accent/20 dark:bg-accent/5 dark:hover:border-accent/30{% elif task.status == 'completed' %}border-green-200/70 bg-green-50/50 dark:border-green-800/30 dark:bg-green-950/20{% elif task.status == 'expired' %}border-zinc-200/70 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900{% else %}border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900{% endif %}">
                 <div class="flex items-start gap-4 p-5">
-                    <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl {% if task.status == 'action' %}bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light{% elif task.status == 'completed' %}bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400{% elif task.status == 'expired' %}bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500{% else %}bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400{% endif %}">
+                    <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl {% if task.status == 'action' %}bg-accent/10 text-accent dark:bg-accent/20 dark:text-accent-light{% elif task.status == 'completed' %}bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400{% elif task.status == 'expired' %}bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500{% else %}bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400{% endif %}">
                         {% if task.icon == 'clipboard' %}
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                         {% elif task.icon == 'clipboard-check' %}
@@ -109,15 +109,15 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <h3 class="text-sm font-bold {% if task.status == 'action' %}text-zinc-900 dark:text-white{% elif task.status == 'completed' %}text-green-800 dark:text-green-300{% else %}text-zinc-700 dark:text-zinc-300{% endif %}">{{ task.label }}</h3>
+                                <h3 class="text-sm font-semibold {% if task.status == 'action' %}text-zinc-900 dark:text-white{% elif task.status == 'completed' %}text-green-800 dark:text-green-300{% else %}text-zinc-700 dark:text-zinc-300{% endif %}">{{ task.label }}</h3>
                                 {% if task.detail %}
                                 <p class="mt-0.5 text-xs {% if task.status == 'completed' %}text-green-600 dark:text-green-400{% else %}text-zinc-500 dark:text-zinc-400{% endif %}">{{ task.detail }}</p>
                                 {% endif %}
                             </div>
 
                             {% if task.status == 'action' %}
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/10 px-2.5 py-0.5 text-xs font-semibold text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light">
-                                <span class="h-1.5 w-1.5 rounded-full bg-brand-blue dark:bg-brand-blue-light"></span>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent dark:bg-accent/20 dark:text-accent-light">
+                                <span class="h-1.5 w-1.5 rounded-full bg-accent dark:bg-accent-light"></span>
                                 {{ task.status_label }}
                             </span>
                             {% elif task.status == 'completed' %}
@@ -134,13 +134,13 @@
 
                         {% if task.progress is not None and task.status == 'action' %}
                         <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-                            <div class="h-full rounded-full bg-brand-blue transition-all dark:bg-brand-blue-light" style="width: {{ task.progress }}%"></div>
+                            <div class="h-full rounded-full bg-accent transition-all dark:bg-accent-light" style="width: {{ task.progress }}%"></div>
                         </div>
                         {% endif %}
 
                         {% if task.url and task.status == 'action' %}
                         <div class="mt-3">
-                            <a href="{{ task.url }}" class="btn-brand inline-flex items-center gap-2 px-4 py-2 text-sm">
+                            <a href="{{ task.url }}" class="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm">
                                 {% if task.progress and task.progress > 0 %}Continue{% else %}Start{% endif %}
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </a>
@@ -154,9 +154,9 @@
     </div>
     {% endif %}
 
-    <div class="mt-6 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-6">
-            <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Application Details</h2>
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Application details</h2>
         </div>
         <dl class="divide-y divide-zinc-100 dark:divide-zinc-800">
             <div class="flex justify-between px-5 py-3 sm:px-6">
@@ -182,7 +182,7 @@
                 <dt class="text-sm text-zinc-500 dark:text-zinc-400">Resume</dt>
                 <dd class="flex items-center gap-3">
                     <a href="{{ resume.file.url }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-blue hover:underline dark:text-brand-blue-light">
+                       class="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline dark:text-accent-light">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         Download
                     </a>
@@ -190,7 +190,7 @@
                     <form method="post" action="{% url 'candidate_portal:update_resume' uuid=resume.uuid %}" enctype="multipart/form-data"
                           x-data="{ file: null }" class="inline-flex items-center gap-2">
                         {% csrf_token %}
-                        <label class="cursor-pointer inline-flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-brand-blue dark:text-zinc-400 dark:hover:text-brand-blue-light transition-colors">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-accent dark:text-zinc-400 dark:hover:text-accent-light transition-colors">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                             Update
                             <input type="file" name="file" accept=".pdf,.docx" class="hidden"
@@ -205,15 +205,15 @@
     </div>
 
     {% if history %}
-    <div class="mt-6 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-6">
-            <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Status History</h2>
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Status history</h2>
         </div>
         <div class="px-5 py-4 sm:px-6">
             <ol class="relative border-l-2 border-zinc-200 dark:border-zinc-700 ml-3">
                 {% for entry in history %}
                 <li class="mb-4 ml-6 last:mb-0">
-                    <span class="absolute -left-1.5 flex h-3 w-3 items-center justify-center rounded-full {% if forloop.last %}bg-brand-blue ring-4 ring-brand-blue/10 dark:bg-brand-blue-light dark:ring-brand-blue-light/10{% else %}bg-zinc-300 dark:bg-zinc-600{% endif %}"></span>
+                    <span class="absolute -left-1.5 flex h-3 w-3 items-center justify-center rounded-full {% if forloop.last %}bg-accent ring-4 ring-accent/10 dark:bg-accent-light dark:ring-accent-light/10{% else %}bg-zinc-300 dark:bg-zinc-600{% endif %}"></span>
                     <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ entry.label }}</p>
                     <time class="text-xs text-zinc-500 dark:text-zinc-400">{{ entry.date|date:"M j, Y · g:i A" }}</time>
                 </li>
@@ -230,12 +230,12 @@
                     title: 'Withdraw Application?',
                     html: `<p class='text-sm text-zinc-500 mb-3'>This cannot be undone. Your feedback helps us improve.</p>
                         <div class='text-left space-y-2 mb-3'>
-                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Accepted another offer' class='text-brand-blue'> Accepted another offer</label>
-                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Salary/benefits not suitable' class='text-brand-blue'> Salary/benefits not suitable</label>
-                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Role not a good fit' class='text-brand-blue'> Role not a good fit</label>
-                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Personal/family reasons' class='text-brand-blue'> Personal/family reasons</label>
-                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Process too long' class='text-brand-blue'> Process too long</label>
-                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Other' class='text-brand-blue'> Other</label>
+                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Accepted another offer' class='text-accent'> Accepted another offer</label>
+                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Salary/benefits not suitable' class='text-accent'> Salary/benefits not suitable</label>
+                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Role not a good fit' class='text-accent'> Role not a good fit</label>
+                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Personal/family reasons' class='text-accent'> Personal/family reasons</label>
+                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Process too long' class='text-accent'> Process too long</label>
+                            <label class='flex items-center gap-2 text-sm cursor-pointer'><input type='radio' name='swal-feedback' value='Other' class='text-accent'> Other</label>
                         </div>
                         <textarea id='swal-reason' class='w-full rounded-lg border border-zinc-300 p-2 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white' rows='2' placeholder='Additional comments (optional)'></textarea>`,
                     icon: 'warning',
@@ -275,7 +275,7 @@
 
     <div class="mt-8 text-center">
         <p class="text-xs text-zinc-400 dark:text-zinc-500">
-            Questions? Contact us at <a href="mailto:jobs@sslwireless.com" class="font-medium text-brand-blue hover:underline dark:text-brand-blue-light">jobs@sslwireless.com</a>
+            Questions? Contact us at <a href="mailto:jobs@sslwireless.com" class="font-medium text-accent hover:underline dark:text-accent-light">jobs@sslwireless.com</a>
         </p>
     </div>
 </div>

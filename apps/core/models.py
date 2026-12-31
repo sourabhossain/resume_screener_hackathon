@@ -433,6 +433,20 @@ class Resume(SoftDeleteModel):
         ]
 
     @property
+    def pipeline_stages(self):
+        labels = dict(self.RECRUITER_STATUS_CHOICES)
+        current = self.recruiter_status or 'new'
+        try:
+            current_idx = self.PIPELINE_ORDER.index(current)
+        except ValueError:
+            current_idx = -1
+        return [
+            {'key': k, 'label': labels[k], 'current': k == current,
+             'done': self.PIPELINE_ORDER.index(k) < current_idx if current_idx >= 0 else False}
+            for k in self.PIPELINE_ORDER
+        ]
+
+    @property
     def recruiter_status_tone(self) -> str:
         return self.RECRUITER_STATUS_TONES.get(self.recruiter_status or 'new', 'zinc')
 

@@ -3,14 +3,9 @@
 {% block title %}Talent Pool{% endblock %}
 
 {% block content %}
-<div class="mb-8 flex items-start gap-4 sm:gap-5">
-    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-400 to-violet-600 text-white shadow-lg shadow-violet-500/30 sm:h-14 sm:w-14" aria-hidden="true">
-        <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    </div>
-    <div class="min-w-0 flex-1">
-        <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Talent Pool</h1>
-        <p class="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">Candidates flagged for future opportunities</p>
-    </div>
+<div class="mb-6">
+    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Talent pool</h1>
+    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Candidates flagged for future opportunities</p>
 </div>
 
 <div class="mb-6">
@@ -31,19 +26,19 @@
     <table class="w-full min-w-[44rem] text-sm">
         <thead>
             <tr class="border-b border-zinc-100 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/60">
-                <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Candidate</th>
-                <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Job</th>
-                <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">AI Score</th>
-                <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Status</th>
-                <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Added</th>
-                <th class="px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Actions</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400">Candidate</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400">Job</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400">AI score</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400">Status</th>
+                <th class="px-5 py-3.5 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-400">Added</th>
+                <th class="px-5 py-3.5 text-right text-xs font-semibold text-zinc-500 dark:text-zinc-400">Actions</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
             {% for resume in page_obj %}
             <tr class="group transition-colors hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
                 <td class="px-5 py-4">
-                    <p class="font-bold text-zinc-900 dark:text-zinc-100">{{ resume.candidate_name|title }}</p>
+                    <p class="font-semibold text-zinc-900 dark:text-zinc-100">{{ resume.candidate_name|title }}</p>
                     {% if resume.email %}
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ resume.email }}</p>
                     {% endif %}
@@ -51,7 +46,7 @@
                 <td class="px-5 py-4 text-zinc-600 dark:text-zinc-300">{{ resume.job.title }}</td>
                 <td class="px-5 py-4">
                     {% if resume.final_score is not None %}
-                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold
+                    <span class="inline-flex items-center rounded px-2.5 py-1 text-xs font-semibold tabular-nums
                         {% if resume.final_score >= 80 %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400
                         {% elif resume.final_score >= 60 %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
                         {% else %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400{% endif %}">
@@ -84,7 +79,7 @@
 {% include 'core/partials/list_pagination.html' with query=search_q %}
 
 {% else %}
-<div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
+<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
     <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500" aria-hidden="true">
         <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"

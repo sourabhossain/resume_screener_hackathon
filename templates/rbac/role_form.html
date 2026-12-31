@@ -6,13 +6,13 @@
 <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
     <a href="{% url 'rbac:role_list' %}" class="hover:text-zinc-700 dark:hover:text-zinc-200">Roles</a>
     <svg class="h-3.5 w-3.5 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-    <span class="font-medium text-zinc-800 dark:text-zinc-100">{% if editing %}Edit Role{% else %}New Role{% endif %}</span>
+    <span class="font-medium text-zinc-800 dark:text-zinc-100">{% if editing %}Edit role{% else %}New role{% endif %}</span>
 </nav>
 {% endblock %}
 
 {% block content %}
 <div class="mb-6">
-    <h1 class="text-xl font-bold text-zinc-900 dark:text-zinc-50">{% if editing %}Edit "{{ role.name }}"{% else %}Create Role{% endif %}</h1>
+    <h1 class="text-xl font-semibold text-zinc-900 dark:text-zinc-50">{% if editing %}Edit "{{ role.name }}"{% else %}Create role{% endif %}</h1>
     <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{% if editing %}Update role details and permissions{% else %}Define a new role with specific permissions{% endif %}</p>
 </div>
 
@@ -20,7 +20,7 @@
     {% csrf_token %}
 
     <div class="page-card p-5 space-y-4">
-        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Role Details</h2>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Role details</h2>
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="id_name" class="block mb-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">Name</label>
@@ -37,11 +37,11 @@
 
     <div class="page-card overflow-hidden">
         <div class="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5 dark:border-zinc-800">
-            <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Permission Matrix</h2>
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Permission matrix</h2>
             <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleAll(true)" class="text-xs font-medium text-brand-blue hover:text-brand-blue-dark dark:text-brand-blue-light">Select All</button>
+                <button type="button" onclick="toggleAll(true)" class="text-xs font-medium text-accent hover:text-accent-dark dark:text-accent-light">Select all</button>
                 <span class="text-zinc-300 dark:text-zinc-700">|</span>
-                <button type="button" onclick="toggleAll(false)" class="text-xs font-medium text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">Clear All</button>
+                <button type="button" onclick="toggleAll(false)" class="text-xs font-medium text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">Clear all</button>
             </div>
         </div>
 
@@ -61,13 +61,13 @@
                         <td class="px-5 py-2.5">
                             <div class="flex items-center justify-between">
                                 <span class="font-medium text-zinc-800 dark:text-zinc-200">{{ mod.label }}</span>
-                                <button type="button" onclick="toggleRow('{{ mod.module }}')" class="text-[10px] font-medium text-zinc-400 hover:text-brand-blue dark:hover:text-brand-blue-light">ALL</button>
+                                <button type="button" onclick="toggleRow('{{ mod.module }}')" class="text-[10px] font-medium text-zinc-400 hover:text-accent dark:hover:text-accent-light">ALL</button>
                             </div>
                         </td>
                         {% for cell in mod.cells %}
                         <td class="px-3 py-2.5 text-center">
                             {% if cell.applicable %}
-                            <input type="checkbox" name="perm_{{ cell.codename }}" data-module="{{ mod.module }}" class="perm-checkbox h-4 w-4 rounded border-zinc-300 text-brand-blue focus:ring-brand-blue dark:border-zinc-600 dark:bg-zinc-800"
+                            <input type="checkbox" name="perm_{{ cell.codename }}" data-module="{{ mod.module }}" class="perm-checkbox h-4 w-4 rounded border-zinc-300 text-accent focus:ring-accent dark:border-zinc-600 dark:bg-zinc-800"
                                 {% if cell.codename in selected_perms %}checked{% endif %}>
                             {% else %}
                             <span class="text-zinc-200 dark:text-zinc-700">&mdash;</span>
@@ -83,7 +83,7 @@
 
     <div class="flex items-center justify-end gap-3">
         <a href="{% url 'rbac:role_list' %}" class="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">Cancel</a>
-        <button type="submit" class="btn-brand">{% if editing %}Save Changes{% else %}Create Role{% endif %}</button>
+        <button type="submit" class="btn-primary">{% if editing %}Save changes{% else %}Create role{% endif %}</button>
     </div>
 </form>
 

@@ -1,16 +1,16 @@
 {% if groups %}
 {% if section %}
-<p class="px-1 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-blue dark:text-brand-blue-light">
+<p class="px-1 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent dark:text-accent-light">
     {{ section }}
 </p>
 {% endif %}
 
 {% for group in groups %}
-<fieldset data-logic-group class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+<fieldset data-logic-group class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
     {% if group.title %}
     <legend class="sr-only">{{ group.title }}</legend>
     <div class="border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
-        <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-zinc-500 dark:text-zinc-400">{{ group.title }}</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500 dark:text-zinc-400">{{ group.title }}</p>
     </div>
     {% endif %}
 

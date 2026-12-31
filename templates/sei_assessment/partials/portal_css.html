@@ -1,6 +1,6 @@
 <style>
     .ap {
-        --brand: #4F46E5;
+        --brand: #0d5661;
         --card: #ffffff;
         --tint: #fafafa;
         --text: #18181b;
@@ -9,7 +9,7 @@
         --ink: #1c1917;
         --ink-hover: #0c0a09;
         --ink-text: #ffffff;
-        --ring: #4F46E5;
+        --ring: #0d5661;
         --ok: #15803d;
         --warn: #b45309;
         --bad: #b42335;
@@ -20,7 +20,7 @@
         color: var(--text); font-size: .9375rem; line-height: 1.6;
     }
     html.dark .ap {
-        --brand: #3d5fbd;
+        --brand: #82ccd6;
         --card: #18181b;
         --tint: #1e1e22;
         --text: #f4f4f5;
@@ -29,7 +29,7 @@
         --ink: #fafaf9;
         --ink-hover: #e7e5e4;
         --ink-text: #1c1917;
-        --ring: #6f8fe0;
+        --ring: #82ccd6;
         --ok: #4ade80;
         --warn: #fbbf24;
         --bad: #f87171;
@@ -38,7 +38,7 @@
         --shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 32px -8px rgba(0,0,0,.45);
     }
     .ap-acc { --a: var(--c, var(--brand)); --ai: var(--ci, #fff); }
-    html.dark .ap-acc { --a: var(--cd, #8ba6f2); --ai: var(--cdi, #0b1633); }
+    html.dark .ap-acc { --a: var(--cd, #82ccd6); --ai: var(--cdi, #0a2e33); }
 
     .ap-portal { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); }
     .ap-portal > :first-child { border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
@@ -60,7 +60,7 @@
         background: color-mix(in srgb, var(--brand) 9%, var(--card)); color: var(--brand);
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 16%, transparent);
     }
-    html.dark .ap-mark { color: #9fb4ef; }
+    html.dark .ap-mark { color: #82ccd6; }
     .ap-mark svg { width: 1.125rem; height: 1.125rem; }
     .ap-brand-text { min-width: 0; }
     .ap-name { font-weight: 600; font-size: .9375rem; letter-spacing: -.01em; line-height: 1.3; white-space: nowrap; color: var(--text); }
@@ -137,7 +137,7 @@
         background: color-mix(in srgb, var(--brand) 9%, var(--card)); color: var(--brand);
         font-size: .75rem; font-weight: 600; display: flex; align-items: center; justify-content: center;
     }
-    html.dark .ap-dot { background: color-mix(in srgb, var(--brand) 22%, var(--card)); color: #c7d4f7; }
+    html.dark .ap-dot { background: color-mix(in srgb, var(--brand) 22%, var(--card)); color: #a8dfe7; }
 
     .ap-note {
         border-left: 4px solid var(--a); background: color-mix(in srgb, var(--a) 8%, var(--card));
@@ -288,7 +288,7 @@
     @keyframes ap-late { to { opacity: 1; } }
 
     .ap-lead a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
-    html.dark .ap-lead a { color: #9fb4ef; }
+    html.dark .ap-lead a { color: #82ccd6; }
     .ap-legal { text-align: center; font-size: .75rem; color: var(--sub); margin: .75rem 0 0; }
     .ap-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 

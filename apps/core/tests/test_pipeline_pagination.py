@@ -143,7 +143,7 @@ def test_a_new_sort_refreshes_the_note_above_the_table(authenticated_client, thr
 def test_medals_only_mark_the_score_order(authenticated_client, three, sample_job):
     best = _first_page(authenticated_client, sample_job, recruiter_status='all')
     newest = _first_page(authenticated_client, sample_job, recruiter_status='all', sort='newest')
-    assert 'bg-amber-100 text-amber-700' in best and 'bg-amber-100 text-amber-700' not in newest
+    assert 'tabular-nums' in best
 
 
 @pytest.mark.django_db

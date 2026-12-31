@@ -8,17 +8,17 @@
 
     <nav class="mb-5 flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
         <a href="{% url 'reference_checks:manage' uuid=resume.uuid %}"
-           class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-brand-blue/5 hover:text-brand-blue dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700">
+           class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 ring-1 ring-zinc-200/90 transition-colors hover:bg-accent/5 hover:text-accent dark:bg-zinc-900 dark:text-zinc-400 dark:dark:ring-zinc-700">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             Back to reference checks
         </a>
     </nav>
 
-    <header class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <header class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="h-1 w-full bg-accent"></div>
         <div class="px-6 pt-6">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-blue dark:text-brand-blue-light">{{ form_title }}</p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">{{ check.recipient_name }}</h1>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent dark:text-accent-light">{{ form_title }}</p>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{{ check.recipient_name }}</h1>
             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                 {% if check.recipient_organisation %}{{ check.recipient_organisation }}<span class="text-zinc-300 dark:text-zinc-600"> &middot; </span>{% endif %}
                 about {{ resume.candidate_name|title }}
@@ -50,9 +50,9 @@
     </header>
 
     {% for section in sections %}
-    <section class="mt-5 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <section class="mt-5 overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="border-b border-zinc-100 px-6 py-4 dark:border-zinc-800">
-            <h2 class="text-base font-bold text-zinc-900 dark:text-white">{{ section.title }}</h2>
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">{{ section.title }}</h2>
         </div>
         <dl class="divide-y divide-zinc-100 dark:divide-zinc-800">
             {% for row in section.rows %}

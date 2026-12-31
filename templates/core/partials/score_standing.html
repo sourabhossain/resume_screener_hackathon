@@ -1,5 +1,5 @@
 {% with s=resume.score_standing %}{% if s %}
-<div class="ss bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/70 p-5 shadow-soft dark:border-zinc-800 dark:shadow-soft-dark sm:p-8" x-data="{ explain: false }">
+<div class="ss page-card p-5 sm:p-6" x-data="{ explain: false }">
     <style>
         .ss .ss-grid{stroke:#e4e4e7;stroke-width:1}
         .dark .ss .ss-grid{stroke:#3f3f46}
@@ -19,8 +19,8 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold text-zinc-900 dark:text-white">AI Benchmark</h2>
-            <span class="rounded-full bg-brand-blue/5 px-2 py-0.5 text-xs font-semibold text-brand-blue dark:bg-brand-blue/10 dark:text-brand-blue-light">Weighted</span>
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">AI benchmark</h2>
+            <span class="rounded-full bg-accent/5 px-2 py-0.5 text-xs font-semibold text-accent dark:bg-accent/10 dark:text-accent-light">Weighted</span>
         </div>
         {% if s.enough %}
         <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
@@ -39,19 +39,19 @@
     {% if s.enough %}
     <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:items-center">
         <div>
-            <p class="text-3xl font-black leading-none tracking-tight text-zinc-900 dark:text-white">{{ s.percentile }}<sup class="text-base">{{ s.suffix }}</sup> percentile</p>
+            <p class="text-3xl font-semibold leading-none tracking-tight text-zinc-900 dark:text-white">{{ s.percentile }}<sup class="text-base">{{ s.suffix }}</sup> percentile</p>
             <dl class="mt-4 grid grid-cols-2 gap-3">
                 <div class="rounded-xl bg-zinc-50 px-3 py-2 dark:bg-zinc-800">
                     <dt class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Final score</dt>
-                    <dd class="text-lg font-bold tabular-nums text-zinc-900 dark:text-white">{{ s.raw }}%</dd>
+                    <dd class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-white">{{ s.raw }}%</dd>
                 </div>
                 <div class="rounded-xl bg-zinc-50 px-3 py-2 dark:bg-zinc-800">
                     <dt class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Position</dt>
-                    <dd class="text-lg font-bold tabular-nums text-zinc-900 dark:text-white">#{{ s.position }} <span class="text-sm font-medium text-zinc-400">of {{ s.pool }}</span></dd>
+                    <dd class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-white">#{{ s.position }} <span class="text-sm font-medium text-zinc-400">of {{ s.pool }}</span></dd>
                 </div>
             </dl>
             <button type="button" @click="explain = !explain" :aria-expanded="explain"
-                    class="mt-4 w-fit text-sm font-bold text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
+                    class="mt-4 w-fit text-sm font-semibold text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
                 How to interpret results
             </button>
         </div>

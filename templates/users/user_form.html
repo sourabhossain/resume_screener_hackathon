@@ -5,28 +5,16 @@
 {% block content %}
 <div class="mx-auto max-w-xl px-1 sm:px-0">
 
-    <nav aria-label="Breadcrumb" class="mb-8 flex items-center gap-2 text-sm">
-        <a href="{% url 'core:user_list' %}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-brand-blue/5 hover:text-brand-blue dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700 dark:hover:bg-brand-blue/10 dark:hover:text-brand-blue-light dark:hover:ring-brand-blue-dark">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            Users
-        </a>
-        <svg class="h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="font-bold text-zinc-900 dark:text-white">Create User</span>
+    <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm">
+        <a href="{% url 'core:user_list' %}" class="font-medium text-zinc-500 transition-colors hover:text-accent dark:text-zinc-400 dark:hover:text-accent-light">Users</a>
+        <span class="text-zinc-300 dark:text-zinc-600">/</span>
+        <span class="font-semibold text-zinc-900 dark:text-white">Create user</span>
     </nav>
 
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
-        <div class="border-b border-zinc-100 bg-zinc-50/80 px-6 py-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl gradient-bg shadow-sm">
-                    <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold text-zinc-900 dark:text-white">Create New User</h1>
-                    <p class="text-sm text-zinc-500 dark:text-zinc-400">Add a recruiter or admin account</p>
-                </div>
-            </div>
+    <div class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="border-b border-zinc-100 px-6 py-5 dark:border-zinc-800">
+            <h1 class="text-lg font-semibold text-zinc-900 dark:text-white">Create new user</h1>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Add a recruiter or admin account</p>
         </div>
 
         <form method="post" hx-boost="false" class="space-y-6 p-6" x-data="{ submitting: false }" @submit="submitting = true">
@@ -78,17 +66,17 @@
             </div>
 
             <div class="rounded-xl border border-zinc-200/80 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-800/40">
-                <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Permissions</p>
+                <p class="mb-3 text-xs font-medium text-zinc-500 dark:text-zinc-400">Permissions</p>
                 <div class="space-y-3">
                     <label class="flex cursor-pointer items-start gap-3">
-                        <input type="checkbox" name="is_staff" {% if form.data.is_staff %}checked{% endif %} class="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-brand-blue focus:ring-brand-blue/35 dark:border-zinc-600 dark:bg-zinc-900">
+                        <input type="checkbox" name="is_staff" {% if form.data.is_staff %}checked{% endif %} class="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-accent focus:ring-accent/35 dark:border-zinc-600 dark:bg-zinc-900">
                         <div>
                             <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">HR</span>
                             <p class="text-xs text-zinc-400">Can use the HR tools: background verification, candidate mapping, reference checks and assessment reports</p>
                         </div>
                     </label>
                     <label class="flex cursor-pointer items-start gap-3">
-                        <input type="checkbox" name="is_superuser" {% if form.data.is_superuser %}checked{% endif %} class="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-brand-blue focus:ring-brand-blue/35 dark:border-zinc-600 dark:bg-zinc-900">
+                        <input type="checkbox" name="is_superuser" {% if form.data.is_superuser %}checked{% endif %} class="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 text-accent focus:ring-accent/35 dark:border-zinc-600 dark:bg-zinc-900">
                         <div>
                             <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">Superuser</span>
                             <p class="text-xs text-zinc-400">Full access, including the HR tools and user management</p>
@@ -98,18 +86,18 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 border-t border-zinc-100 pt-6 dark:border-zinc-800 sm:flex-row sm:justify-end">
-                <a href="{% url 'core:user_list' %}" class="flex justify-center rounded-xl border border-zinc-200 px-6 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                <a href="{% url 'core:user_list' %}" class="btn-secondary flex justify-center px-6 py-2.5 text-sm">
                     Cancel
                 </a>
                 <button type="submit" :disabled="submitting"
-                        class="btn-brand inline-flex items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold text-white">
+                        class="btn-primary inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white">
                     <svg x-show="submitting" style="display:none" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
                     <span x-show="!submitting" class="flex items-center gap-2">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Create User
+                        Create user
                     </span>
                     <span x-show="submitting" style="display:none">Creating...</span>
                 </button>

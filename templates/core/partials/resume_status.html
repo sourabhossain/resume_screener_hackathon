@@ -11,7 +11,7 @@
 
     {% if resume.screening_status == 'needs_review' %}
     <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800/60 dark:bg-amber-950/30">
-        <p class="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
+        <p class="flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300">
             <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
             Needs review — not scored yet
         </p>
@@ -30,23 +30,23 @@
     {% endif %}
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/70 p-4 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark text-center sm:p-6">
-            <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-3">Final Score</p>
+        <div class="page-card p-4 text-center sm:p-5">
+            <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">Final score</p>
             {% if resume.final_score %}
-            <span class="inline-block px-5 py-2 text-2xl font-black rounded-full
-                {% if resume.final_score >= 80 %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400
-                {% elif resume.final_score >= 60 %}bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400
-                {% else %}bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400{% endif %}">
+            <span class="text-2xl font-semibold tabular-nums
+                {% if resume.final_score >= 80 %}text-emerald-700 dark:text-emerald-400
+                {% elif resume.final_score >= 60 %}text-amber-700 dark:text-amber-400
+                {% else %}text-red-700 dark:text-red-400{% endif %}">
                 {{ resume.final_score|floatformat:0 }}%
             </span>
             {% else %}
             <p class="text-2xl text-zinc-400">—</p>
             {% endif %}
         </div>
-        <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/70 p-4 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark text-center sm:p-6">
+        <div class="page-card p-4 text-center sm:p-5">
             <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">Tier</p>
             {% if resume.tier %}
-            <span class="inline-block px-4 py-2 text-sm font-bold rounded-full
+            <span class="inline-block px-3 py-1 text-sm font-semibold rounded
                 {% if resume.tier == 'top' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400
                 {% elif resume.tier == 'mid' %}bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400
                 {% else %}bg-zinc-100 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-400{% endif %}">
@@ -56,10 +56,10 @@
             <p class="text-zinc-400">Not assigned</p>
             {% endif %}
         </div>
-        <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/70 p-4 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark text-center sm:p-6">
-            <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">Decision</p>
+        <div class="page-card p-4 text-center sm:p-5">
+            <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">AI suggests</p>
             {% if resume.recommendation %}
-            <span class="inline-block px-4 py-2 text-sm font-bold rounded-full
+            <span class="inline-block px-3 py-1 text-sm font-semibold rounded
                 {% if resume.recommendation == 'interview' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400
                 {% elif resume.recommendation == 'talent_pool' %}bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400
                 {% else %}bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400{% endif %}">
@@ -74,13 +74,8 @@
     {% include 'core/partials/score_standing.html' %}
 
     {% if resume.screening_status == 'processing' or resume.screening_status == 'pending' or resume.experience_score is not None or resume.education_score is not None or resume.skills_score is not None or resume.certification_score is not None %}
-    <div class="bg-white dark:bg-zinc-900 rounded-xl p-5 border border-zinc-200/70 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark sm:p-8">
-        <h2 class="text-xl font-bold text-zinc-900 dark:text-white mb-6 flex items-center gap-2">
-            <svg class="w-5 h-5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-            </svg>
-            Score Breakdown
-        </h2>
+    <div class="page-card p-5 sm:p-6">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-white mb-5">Score breakdown</h2>
         {% if resume.screening_status == 'processing' or resume.screening_status == 'pending' %}
         <div class="space-y-6">
             {% for _ in "12345" %}
@@ -100,10 +95,10 @@
             <div>
                 <div class="flex justify-between text-sm mb-2">
                     <span class="font-medium text-zinc-700 dark:text-zinc-300">Experience</span>
-                    <span class="font-bold text-zinc-900 dark:text-white">{{ resume.experience_score|floatformat:0|default:"—" }}%</span>
+                    <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ resume.experience_score|floatformat:0|default:"—" }}%</span>
                 </div>
                 <div class="w-full rounded-full h-2 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <div class="h-full w-0 rounded-full bg-brand-blue transition-all duration-500 dark:bg-brand-blue-light"
+                    <div class="h-full w-0 rounded-full bg-accent transition-all duration-500 dark:bg-accent-light"
                          data-score="{{ resume.experience_score|default:0 }}"
                          x-init="$el.style.width = Math.min(100, Math.max(0, parseFloat($el.dataset.score) || 0)) + '%'"></div>
                 </div>
@@ -111,7 +106,7 @@
             <div>
                 <div class="flex justify-between text-sm mb-2">
                     <span class="font-medium text-zinc-700 dark:text-zinc-300">Education</span>
-                    <span class="font-bold text-zinc-900 dark:text-white">{{ resume.education_score|floatformat:0|default:"—" }}%</span>
+                    <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ resume.education_score|floatformat:0|default:"—" }}%</span>
                 </div>
                 <div class="w-full rounded-full h-2 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                     <div class="h-full w-0 rounded-full bg-violet-400 transition-all duration-500"
@@ -122,7 +117,7 @@
             <div>
                 <div class="flex justify-between text-sm mb-2">
                     <span class="font-medium text-zinc-700 dark:text-zinc-300">Skills</span>
-                    <span class="font-bold text-zinc-900 dark:text-white">{{ resume.skills_score|floatformat:0|default:"—" }}%</span>
+                    <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ resume.skills_score|floatformat:0|default:"—" }}%</span>
                 </div>
                 <div class="w-full rounded-full h-2 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                     <div class="h-full w-0 rounded-full bg-emerald-600 transition-all duration-500"
@@ -133,7 +128,7 @@
             <div>
                 <div class="flex justify-between text-sm mb-2">
                     <span class="font-medium text-zinc-700 dark:text-zinc-300">Certifications</span>
-                    <span class="font-bold text-zinc-900 dark:text-white">{% if resume.certification_score is not None %}{{ resume.certification_score|floatformat:0 }}%{% else %}—{% endif %}</span>
+                    <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">{% if resume.certification_score is not None %}{{ resume.certification_score|floatformat:0 }}%{% else %}—{% endif %}</span>
                 </div>
                 <div class="w-full rounded-full h-2 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                     <div class="h-full w-0 rounded-full bg-amber-500 transition-all duration-500"
@@ -145,7 +140,7 @@
             <div>
                 <div class="flex justify-between text-sm mb-2">
                     <span class="font-medium text-zinc-700 dark:text-zinc-300">Achievements</span>
-                    <span class="font-bold text-zinc-900 dark:text-white">{{ resume.achievement_score|floatformat:0 }}%</span>
+                    <span class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ resume.achievement_score|floatformat:0 }}%</span>
                 </div>
                 <div class="w-full rounded-full h-2 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                     <div class="h-full w-0 rounded-full bg-rose-500 transition-all duration-500"
@@ -160,13 +155,8 @@
     {% endif %}
 
     {% if resume.achievements %}
-    <div class="bg-white dark:bg-zinc-900 rounded-xl p-5 border border-zinc-200/70 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark sm:p-8">
-        <h2 class="text-xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center gap-2">
-            <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
-            </svg>
-            Highlighted achievements
-        </h2>
+    <div class="page-card p-5 sm:p-6">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-white mb-4">Highlighted achievements</h2>
         <ul class="list-disc list-inside space-y-2 text-zinc-600 dark:text-zinc-300">
             {% for item in resume.achievements %}
             <li>{{ item }}</li>
@@ -176,55 +166,45 @@
     {% endif %}
 
     {% if resume.reasoning %}
-    <div class="bg-white dark:bg-zinc-900 rounded-xl p-5 border border-zinc-200/70 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark sm:p-8">
-        <h2 class="text-xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center gap-2">
-            <svg class="h-5 w-5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-            </svg>
-            AI Analysis
-        </h2>
+    <div class="page-card p-5 sm:p-6">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-white mb-4">AI analysis</h2>
         <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">{{ resume.reasoning }}</p>
     </div>
     {% endif %}
 
     {% if resume.screening_status == 'processing' or resume.screening_status == 'pending' %}
-    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-6 border border-blue-200 dark:border-blue-800 flex items-center gap-4">
+    <div class="rounded-xl bg-blue-50 p-5 border border-blue-200 dark:border-blue-800 dark:bg-blue-900/20 flex items-center gap-4">
         <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 shrink-0"></div>
         <div>
-            <p class="font-semibold text-blue-800 dark:text-blue-300">AI Screening in Progress</p>
+            <p class="font-semibold text-blue-800 dark:text-blue-300">AI screening in progress</p>
             <p class="text-sm text-blue-600 dark:text-blue-400">This page updates automatically, no need to refresh.</p>
         </div>
     </div>
     {% elif resume.screening_status == 'failed' %}
-    <div class="bg-red-50 dark:bg-red-900/20 rounded-2xl p-6 border border-red-200 dark:border-red-800" role="alert">
-        <p class="font-semibold text-red-800 dark:text-red-300">AI Screening Failed</p>
+    <div class="rounded-xl bg-red-50 p-5 border border-red-200 dark:border-red-800 dark:bg-red-900/20" role="alert">
+        <p class="font-semibold text-red-800 dark:text-red-300">AI screening failed</p>
         <p class="text-sm text-red-600 dark:text-red-400">Please try again or contact support.</p>
     </div>
     {% endif %}
 
     {% if resume.screening_status == 'completed' and resume.verification_status == 'pending' or resume.screening_status == 'completed' and resume.verification_status == 'processing' %}
-    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-5 border border-blue-200 dark:border-blue-800 flex items-center gap-3">
+    <div class="rounded-xl bg-blue-50 p-4 border border-blue-200 dark:border-blue-800 dark:bg-blue-900/20 flex items-center gap-3">
         <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500 shrink-0"></div>
         <p class="text-sm font-medium text-blue-700 dark:text-blue-300">Verifying links...</p>
     </div>
     {% elif resume.verification_status == 'skipped' %}
-    <div class="bg-zinc-50 dark:bg-zinc-800 rounded-2xl p-5 border border-zinc-200 dark:border-zinc-700 flex items-center gap-3">
+    <div class="rounded-xl bg-zinc-50 p-4 border border-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 flex items-center gap-3">
         <svg class="w-5 h-5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
         <p class="text-sm text-zinc-500 dark:text-zinc-400">{% if resume.verification_results.deferred %}Links are checked once the candidate is shortlisted{% else %}No verifiable links found in CV{% endif %}</p>
     </div>
     {% elif resume.verification_status == 'completed' %}
-    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/70 p-5 shadow-soft dark:border-zinc-800 dark:shadow-soft-dark sm:p-8" x-data="{ showDetails: false }">
-        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <h2 class="flex items-center gap-2 text-xl font-bold text-zinc-900 dark:text-white">
-            <svg class="h-5 w-5 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-            </svg>
-            Link Verification
-            </h2>
+    <div class="page-card p-5 sm:p-6" x-data="{ showDetails: false }">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Link verification</h2>
             {% if resume.verification_score is not None %}
-            <span class="w-fit shrink-0 px-3 py-1 text-sm font-bold rounded-full sm:ml-auto
+            <span class="shrink-0 px-2.5 py-0.5 text-sm font-semibold tabular-nums rounded
                 {% if resume.verification_score >= 70 %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400
                 {% elif resume.verification_score >= 40 %}bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400
                 {% else %}bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400{% endif %}">
@@ -271,7 +251,7 @@
         {% endif %}
 
         {% if vr.details %}
-        <button @click="showDetails = !showDetails" class="flex items-center gap-1 text-sm font-medium text-brand-blue dark:text-brand-blue-light hover:underline mt-2">
+        <button @click="showDetails = !showDetails" class="flex items-center gap-1 text-sm font-medium text-accent dark:text-accent-light hover:underline mt-2">
             <svg class="w-4 h-4 transition-transform" :class="showDetails ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
             </svg>
@@ -281,7 +261,7 @@
             {% for detail in vr.details %}
             <div class="p-4 rounded-xl border border-zinc-100 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <a href="{{ detail.url }}" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1 break-all text-sm text-brand-blue dark:text-brand-blue-light hover:underline sm:max-w-md sm:truncate sm:break-normal">{{ detail.url }}</a>
+                    <a href="{{ detail.url }}" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1 break-all text-sm text-accent dark:text-accent-light hover:underline sm:max-w-md sm:truncate sm:break-normal">{{ detail.url }}</a>
                     <span class="px-2 py-0.5 rounded-full text-xs font-semibold
                         {% if detail.status == 'verified' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400
                         {% elif detail.status == 'unreachable' %}bg-zinc-100 dark:bg-zinc-700 text-zinc-500
@@ -302,7 +282,7 @@
         {% endwith %}
     </div>
     {% elif resume.verification_status == 'failed' %}
-    <div class="bg-red-50 dark:bg-red-900/20 rounded-2xl p-5 border border-red-200 dark:border-red-800 flex items-center gap-3">
+    <div class="rounded-xl bg-red-50 p-4 border border-red-200 dark:border-red-800 dark:bg-red-900/20 flex items-center gap-3">
         <svg class="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
@@ -311,12 +291,11 @@
     {% endif %}
 
     {% if resume.raw_text %}
-    <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/70 shadow-soft dark:border-zinc-800/80 dark:shadow-soft-dark"
-         x-data="{ open: false }">
+    <div class="page-card" x-data="{ open: false }">
         <button type="button"
                 @click="open = !open"
-                class="flex w-full items-center justify-between px-5 py-4 text-left sm:px-8">
-            <h2 class="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-white">
+                class="flex w-full items-center justify-between px-5 py-4 text-left">
+            <h2 class="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-white">
                 <svg class="h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>

@@ -134,7 +134,7 @@ def test_cancelling_closes_the_unused_evaluation_links(authenticated_client, cli
     interview.refresh_from_db()
     assert interview.status == 'cancelled'
     html = client.get(reverse('interviews:evaluate', kwargs={'token': ev.token})).content.decode()
-    assert 'This Interview Was Cancelled' in html
+    assert 'This interview was cancelled' in html
 
 
 @pytest.mark.django_db
@@ -147,7 +147,7 @@ def test_a_reopened_interview_takes_evaluations_again(authenticated_client, clie
     interview.refresh_from_db()
     assert interview.status == 'scheduled'
     html = client.get(reverse('interviews:evaluate', kwargs={'token': ev.token})).content.decode()
-    assert 'This Interview Was Cancelled' not in html
+    assert 'This interview was cancelled' not in html
 
 
 @pytest.mark.django_db

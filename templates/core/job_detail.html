@@ -7,7 +7,7 @@
 
 <div class="mb-6 sm:mb-8">
     <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400 sm:mb-6">
-        <a href="{% url 'core:job_list' %}" class="flex items-center gap-1 transition hover:text-brand-blue dark:hover:text-brand-blue-light">
+        <a href="{% url 'core:job_list' %}" class="flex items-center gap-1 transition hover:text-accent dark:hover:text-accent-light">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
             </svg>
@@ -19,24 +19,19 @@
         <span class="font-medium text-zinc-900 dark:text-white">{{ job.title|truncatechars:48 }}</span>
     </nav>
 
-    <div class="flex flex-col gap-5">
-        <div class="flex min-w-0 items-start gap-4">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl gradient-bg shadow-md sm:h-14 sm:w-14">
-                <svg class="h-6 w-6 text-white sm:h-7 sm:w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                </svg>
-            </div>
+    <div class="flex flex-col gap-4">
+        <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-2xl lg:text-3xl">{{ job.title }}</h1>
-                    <span class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold ring-1 ring-inset sm:px-3 sm:py-1.5 sm:text-sm
-                        {% if job.status == 'active' %}bg-emerald-100 text-emerald-800 ring-emerald-200/50 dark:bg-emerald-900/35 dark:text-emerald-400 dark:ring-emerald-700/50
-                        {% elif job.status == 'draft' %}bg-amber-100 text-amber-800 ring-amber-200/50 dark:bg-amber-900/30 dark:text-amber-400 dark:ring-amber-700/50
-                        {% else %}bg-zinc-100 text-zinc-600 ring-zinc-200/50 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700/50{% endif %}">
+                    <h1 class="text-xl font-semibold text-zinc-900 dark:text-white sm:text-2xl">{{ job.title }}</h1>
+                    <span class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold
+                        {% if job.status == 'active' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/35 dark:text-emerald-400
+                        {% elif job.status == 'draft' %}bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400
+                        {% else %}bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400{% endif %}">
                         {{ job.get_status_display }}
                     </span>
                 </div>
-                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
                     {% if job.posted_date %}<span class="tabular-nums">Posted {{ job.posted_date|date:"M j, Y" }}</span>{% endif %}
                     {% if job.posted_date and job.closing_date %}<span class="text-zinc-300 dark:text-zinc-600">·</span>{% endif %}
                     {% if job.closing_date %}<span class="tabular-nums">Closes {{ job.closing_date|date:"M j, Y" }}</span>{% endif %}
@@ -54,10 +49,9 @@
                     {% endif %}
                 </div>
             </div>
-        </div>
-        <div class="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
             <a href="{% url 'interviews:rank_report' job.slug %}"
-               class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-blue-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/50 dark:hover:bg-brand-blue-light">
+               class="btn-primary px-4 py-2 text-sm">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
@@ -72,7 +66,7 @@
             <div class="relative" x-data="{ open: false }">
                 <button @click="open = !open" hx-boost="false"
                         class="btn-secondary w-full justify-center">
-                    <svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="h-4 w-4 text-accent dark:text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                     Download CVs
@@ -117,7 +111,7 @@
             <div class="relative" x-data="{ open: false, copied: '' }">
                 <button type="button" @click="open = !open" hx-boost="false" :aria-expanded="open"
                         class="btn-secondary w-full justify-center">
-                    <svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                    <svg class="h-4 w-4 text-accent dark:text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                     Share links
                     <svg class="h-4 w-4 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
@@ -134,7 +128,7 @@
                                 <span class="block font-semibold">{{ link.label }}</span>
                                 <span class="block truncate text-xs text-zinc-400">{{ link.url }}</span>
                             </span>
-                            <span class="shrink-0 text-xs font-semibold text-brand-blue dark:text-brand-blue-light" x-text="copied === '{{ link.key }}' ? 'Copied' : 'Copy'">Copy</span>
+                            <span class="shrink-0 text-xs font-semibold text-accent dark:text-accent-light" x-text="copied === '{{ link.key }}' ? 'Copied' : 'Copy'">Copy</span>
                         </button>
                         {% endfor %}
                     </div>
@@ -153,7 +147,7 @@
                      style="display: none;">
                     <a href="{% url 'core:job_export_csv' job.slug %}" hx-boost="false" @click="open = false"
                        class="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                        <svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <svg class="h-4 w-4 text-accent dark:text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         Export CSV
                     </a>
                     <a href="{% url 'core:job_ranking_xlsx' job.slug %}" hx-boost="false" @click="open = false"
@@ -189,14 +183,14 @@
 {% if job.description %}
 <div
     x-data="{ expanded: false }"
-    class="mb-6 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark"
+    class="page-card mb-6 overflow-hidden"
 >
     <div class="flex items-center justify-between border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-6">
-        <h2 class="text-base font-bold text-zinc-900 dark:text-white">Job Description</h2>
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Job description</h2>
         <button
             type="button"
             @click="expanded = !expanded"
-            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-blue transition hover:bg-brand-blue/5 dark:text-brand-blue-light dark:hover:bg-brand-blue/10"
+            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent/5 dark:text-accent-light dark:hover:bg-accent/10"
             :aria-expanded="expanded"
         >
             <span x-text="expanded ? 'Hide' : 'Show full'"></span>
@@ -213,7 +207,7 @@
         <button
             type="button"
             @click="expanded = !expanded"
-            class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:text-brand-blue-dark dark:text-brand-blue-light dark:hover:text-accent-light"
+            class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-dark dark:text-accent-light dark:hover:text-accent-light"
         >
             <span x-text="expanded ? 'Hide description' : 'Show full description'"></span>
             <svg class="h-4 w-4 transition-transform duration-200" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -226,13 +220,13 @@
 
 {% if job.status == 'active' or talent_matches.any %}
 <a href="{% url 'core:talent_matches' job.slug %}"
-   class="mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/70 bg-white px-5 py-4 shadow-soft transition hover:border-brand-blue/30 dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark dark:hover:border-brand-blue/40 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+   class="page-card mb-6 flex flex-col gap-3 px-5 py-4 transition hover:border-accent/30 dark:hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between sm:px-6">
     <span class="flex min-w-0 items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-blue/10 dark:bg-brand-blue/20">
-            <svg class="h-5 w-5 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 dark:bg-accent/20">
+            <svg class="h-5 w-5 text-accent dark:text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </span>
         <span class="min-w-0">
-            <span class="block text-base font-bold text-zinc-900 dark:text-white">Past candidates who may fit</span>
+            <span class="block text-base font-semibold text-zinc-900 dark:text-white">Past candidates who may fit</span>
             <span class="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">
                 {% if talent_matches.running %}AI is scoring {{ talent_matches.running }} candidate{{ talent_matches.running|pluralize }} from earlier jobs against this one.
                 {% elif talent_matches.suggested %}{{ talent_matches.suggested }} candidate{{ talent_matches.suggested|pluralize }} from earlier jobs scored {{ talent_matches.threshold }} or more for this role.
@@ -241,8 +235,8 @@
             </span>
         </span>
     </span>
-    <span class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-brand-blue dark:text-brand-blue-light">
-        {% if talent_matches.suggested %}<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">{{ talent_matches.suggested }}</span>{% endif %}
+    <span class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-accent dark:text-accent-light">
+        {% if talent_matches.suggested %}<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">{{ talent_matches.suggested }}</span>{% endif %}
         View matches
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
     </span>
@@ -254,11 +248,11 @@
 
     {% include 'core/partials/pipeline_badge.html' %}
 
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <div class="page-card overflow-hidden">
         <div class="flex flex-col gap-4 border-b border-zinc-100 px-5 py-5 dark:border-zinc-800 sm:px-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 class="text-lg font-bold text-zinc-900 dark:text-white sm:text-xl">Applicant pipeline</h2>
+                    <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Candidates</h2>
                     {% include 'core/partials/pipeline_queue_summary.html' %}
                 </div>
             {% if job.status == 'active' %}
@@ -271,7 +265,7 @@
                     </svg>
                     Bulk upload
                 </a>
-                <a href="{% url 'core:resume_create' job.slug %}" class="btn-brand inline-flex items-center justify-center gap-2 self-stretch rounded-xl px-5 py-2.5 text-sm font-semibold text-white sm:self-auto">
+                <a href="{% url 'core:resume_create' job.slug %}" class="btn-primary inline-flex items-center justify-center gap-2 self-stretch rounded-xl px-5 py-2.5 text-sm font-semibold text-white sm:self-auto">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Add resume
                 </a>
@@ -319,11 +313,11 @@
                                hx-include="#pipeline-status-filter, #pipeline-seen-filter, #pipeline-sort"
                                @input="hasValue = $event.target.value.length > 0"
                                @blur="setTimeout(() => { document.getElementById('pipeline-suggestions').innerHTML = ''; }, 200)"
-                               class="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-4 text-sm text-zinc-900 placeholder-zinc-400 transition focus:border-brand-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-brand-blue dark:focus:bg-zinc-900">
+                               class="form-input pl-9 pr-4">
                     </div>
                     <button type="button" x-show="hasValue" @click="clear()"
                             aria-label="Clear search"
-                            class="inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-zinc-500 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                            class="btn-secondary px-3 py-2.5">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                     <div class="relative shrink-0"
@@ -349,7 +343,7 @@
                                 :aria-expanded="open"
                                 aria-haspopup="listbox"
                                 aria-label="Filter by recruiter status"
-                                class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white py-2.5 pl-3 pr-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:border-brand-blue">
+                                class="btn-secondary py-2.5 pl-3 pr-3">
                             <svg class="h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                             </svg>
@@ -363,7 +357,7 @@
                              x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
                              x-on:click.outside="open = false"
                              :style="`top:${my}px; left:${mx}px; max-height:${mh}px;${up ? ' transform: translateY(-100%);' : ''}`"
-                             class="fixed z-50 w-64 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-700 dark:bg-zinc-900 dark:ring-white/10"
+                             class="fixed z-50 w-64 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-700 dark:bg-zinc-900 dark:ring-white/10"
                              role="listbox" style="display: none;">
                             <p class="status-picker__group-label">Filter by status</p>
                             <button type="button" role="option" :aria-selected="value === 'all'"
@@ -420,7 +414,7 @@
                                 :aria-expanded="open"
                                 aria-haspopup="listbox"
                                 aria-label="Sort candidates"
-                                class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white py-2.5 pl-3 pr-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:border-brand-blue">
+                                class="btn-secondary py-2.5 pl-3 pr-3">
                             <svg class="h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
                             </svg>
@@ -434,7 +428,7 @@
                              x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
                              x-on:click.outside="open = false"
                              :style="`top:${my}px; left:${mx}px;${up ? ' transform: translateY(-100%);' : ''}`"
-                             class="fixed z-50 w-56 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-700 dark:bg-zinc-900 dark:ring-white/10"
+                             class="fixed z-50 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-700 dark:bg-zinc-900 dark:ring-white/10"
                              role="listbox" style="display: none;">
                             <p class="status-picker__group-label">Sort by</p>
                             {% for opt in sort_options %}
@@ -453,15 +447,15 @@
                     </div>
                     <div class="relative shrink-0" x-data="savedFilters('{{ job.slug|escapejs }}')">
                         <button type="button" @click="open = !open" :aria-expanded="open" aria-label="Saved filters"
-                                class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white py-2.5 pl-3 pr-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                                class="btn-secondary py-2.5 pl-3 pr-3">
                             <svg class="h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
                             Filters
                         </button>
                         <div x-show="open" x-cloak @click.outside="open = false" x-transition
                              class="absolute right-0 top-full z-50 mt-1 w-64 rounded-xl border border-zinc-200 bg-white p-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-800" style="display:none;">
                             <div class="mb-2 flex items-center justify-between">
-                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Saved Filters</span>
-                                <button type="button" @click="saveCurrentFilter()" class="text-xs font-semibold text-brand-blue hover:text-brand-blue-dark dark:text-brand-blue-light">+ Save current</button>
+                                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Saved filters</span>
+                                <button type="button" @click="saveCurrentFilter()" class="text-xs font-semibold text-accent hover:text-accent-dark dark:text-accent-light">+ Save current</button>
                             </div>
                             <template x-if="filters.length === 0">
                                 <p class="py-3 text-center text-xs text-zinc-400">No saved filters yet</p>
@@ -507,7 +501,7 @@
                 <button type="button" x-on:click="pick('unseen')"
                         :class="value === 'unseen' ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'"
                         class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition">
-                    <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-blue"></span>
+                    <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent"></span>
                     Not seen
                     {% include 'core/partials/pipeline_seen_count.html' with kind='unseen' count=unseen_count %}
                 </button>
@@ -523,10 +517,10 @@
         {% if pipeline_stats.total %}
         <div class="relative overflow-x-auto" x-data="bulkActions('{% url 'core:resume_bulk_status_update' job.slug %}')">
             <div x-show="selected.size > 0" x-cloak x-transition
-                 class="sticky top-0 z-30 flex items-center gap-3 border-b border-brand-blue/20 bg-brand-blue/5 px-5 py-3 dark:border-brand-blue/30 dark:bg-brand-blue/10">
-                <span class="text-sm font-semibold text-brand-blue dark:text-brand-blue-light" x-text="selected.size + ' selected'"></span>
+                 class="sticky top-0 z-30 flex items-center gap-3 border-b border-accent/20 bg-accent/5 px-5 py-3 dark:border-accent/30 dark:bg-accent/10">
+                <span class="text-sm font-semibold text-accent dark:text-accent-light" x-text="selected.size + ' selected'"></span>
                 <div class="relative" x-data="{ open: false }">
-                    <button type="button" @click="open = !open" class="inline-flex items-center gap-1.5 rounded-lg border border-brand-blue/30 bg-white px-3 py-1.5 text-xs font-semibold text-brand-blue shadow-sm transition hover:bg-brand-blue/5 dark:border-brand-blue/40 dark:bg-zinc-800 dark:text-brand-blue-light dark:hover:bg-brand-blue/10">
+                    <button type="button" @click="open = !open" class="inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-white px-3 py-1.5 text-xs font-semibold text-accent shadow-sm transition hover:bg-accent/5 dark:border-accent/40 dark:bg-zinc-800 dark:text-accent-light dark:hover:bg-accent/10">
                         Change status
                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
@@ -554,19 +548,19 @@
                     <tr>
                         <th scope="col" class="w-10 px-3 py-3.5 text-center">
                             <input type="checkbox" @change="toggleAll($event)" :checked="allChecked" :indeterminate.prop="someChecked"
-                                   class="h-4 w-4 rounded border-zinc-300 text-brand-blue focus:ring-brand-blue dark:border-zinc-600 dark:bg-zinc-800" aria-label="Select all candidates">
+                                   class="h-4 w-4 rounded border-zinc-300 text-accent focus:ring-accent dark:border-zinc-600 dark:bg-zinc-800" aria-label="Select all candidates">
                         </th>
-                        <th scope="col" class="w-12 px-4 py-3.5 text-center text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">#</th>
-                        <th scope="col" class="w-64 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Candidate</th>
-                        <th scope="col" class="w-40 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Recruiter Status</th>
-                        <th scope="col" class="w-32 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Reviewed</th>
-                        <th scope="col" class="w-24 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Tier</th>
-                        <th scope="col" class="w-32 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Decision</th>
-                        <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Scores</th>
-                        <th scope="col" class="w-24 px-4 py-3.5 text-center text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Verified</th>
-                        <th scope="col" class="w-24 px-4 py-3.5 text-center text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Final</th>
-                        <th scope="col" class="w-32 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Applied</th>
-                        <th scope="col" class="w-16 px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"><span class="sr-only">Actions</span></th>
+                        <th scope="col" class="w-12 px-4 py-3 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">#</th>
+                        <th scope="col" class="w-64 px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">Candidate</th>
+                        <th scope="col" class="w-40 px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">Recruiter status</th>
+                        <th scope="col" class="w-32 px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">Reviewed</th>
+                        <th scope="col" class="w-24 px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">Tier</th>
+                        <th scope="col" class="w-32 px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">AI suggests</th>
+                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">Scores</th>
+                        <th scope="col" class="w-24 px-4 py-3 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">Verified</th>
+                        <th scope="col" class="w-24 px-4 py-3 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">Score</th>
+                        <th scope="col" class="w-32 px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">Applied</th>
+                        <th scope="col" class="w-16 px-4 py-3 text-right text-xs font-medium text-zinc-500 dark:text-zinc-400"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody id="pipeline-tbody" aria-live="polite" hx-disinherit="hx-target hx-select hx-swap hx-push-url" class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -583,16 +577,16 @@
         </div>
         {% else %}
         <div class="px-6 py-16 text-center sm:py-20">
-            <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+            <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
                 <svg class="h-8 w-8 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
                 </svg>
             </div>
-            <h3 class="text-lg font-bold text-zinc-900 dark:text-white">No applicants yet</h3>
+            <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">No applicants yet</h3>
             {% if job.status == 'active' %}
             <p class="mt-2 text-zinc-500 dark:text-zinc-400">Add the first resume to get started.</p>
             <div class="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                <a href="{% url 'core:resume_create' job.slug %}" class="btn-brand inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white">
+                <a href="{% url 'core:resume_create' job.slug %}" class="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Add resume
                 </a>
@@ -623,7 +617,7 @@
     <div x-show="open" x-transition
          style="height: 94vh; max-height: 94vh;"
          role="dialog" aria-modal="true" aria-labelledby="cv-viewer-title" tabindex="-1" x-ref="panel"
-         class="relative flex w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none dark:bg-zinc-900">
+         class="relative flex w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl outline-none dark:bg-zinc-900">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-zinc-100 px-3 py-2.5 dark:border-zinc-800 sm:px-5">
             <div class="flex min-w-0 items-center gap-2">
                 <div class="flex shrink-0 items-center rounded-lg border border-zinc-200 dark:border-zinc-700">
@@ -637,7 +631,7 @@
                     </button>
                 </div>
                 <div class="min-w-0">
-                    <a :href="profile" id="cv-viewer-title" hx-boost="false" class="block truncate text-sm font-bold text-zinc-900 hover:text-brand-blue dark:text-white dark:hover:text-brand-blue-light" x-text="name" title="Open the candidate's page"></a>
+                    <a :href="profile" id="cv-viewer-title" hx-boost="false" class="block truncate text-sm font-semibold text-zinc-900 hover:text-accent dark:text-white dark:hover:text-accent-light" x-text="name" title="Open the candidate's page"></a>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
                         <span x-text="position + ' of ' + total"></span><template x-if="score"><span> &middot; <span class="font-semibold text-zinc-700 dark:text-zinc-200" x-text="score + '%'"></span></span></template><template x-if="busy"><span> &middot; loading…</span></template>
                     </p>
@@ -670,7 +664,7 @@
                 <div class="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
                     <svg class="h-12 w-12 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <p class="text-sm text-zinc-500 dark:text-zinc-400">Inline preview is available for PDF files only<template x-if="type"><span> (this is a <span class="font-semibold uppercase" x-text="type"></span> file)</span></template>.</p>
-                    <a :href="download" download class="btn-brand inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+                    <a :href="download" download class="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         Download resume
                     </a>
@@ -735,7 +729,7 @@ function bulkActions(url) {
                 icon: status === 'rejected' ? 'warning' : 'question',
                 showCancelButton: true,
                 confirmButtonText: 'Yes, proceed',
-                confirmButtonColor: status === 'rejected' ? '#EF4444' : '#4F46E5',
+                confirmButtonColor: status === 'rejected' ? '#EF4444' : '#0d5661',
             }).then(function(result) {
                 if (!result.isConfirmed) return;
                 var fd = new FormData();
@@ -784,7 +778,7 @@ function savedFilters(jobSlug) {
                 input: 'text',
                 inputValue: name,
                 showCancelButton: true,
-                confirmButtonColor: '#4F46E5',
+                confirmButtonColor: '#0d5661',
                 inputValidator: function(v) { return !v && 'Enter a name'; }
             }).then(function(result) {
                 if (!result.isConfirmed) return;

@@ -9,7 +9,7 @@
         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
             <svg class="h-8 w-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
-        <h1 class="mt-6 text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+        <h1 class="mt-6 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
             {% if offer.status == 'expired' %}Offer Expired
             {% elif offer.status == 'accepted' %}Already Accepted
             {% elif offer.status == 'declined' %}Already Declined

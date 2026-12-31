@@ -91,8 +91,8 @@ class TestCareersApplyGet:
         assert resp.status_code == 200
         assert resp.context["applications_open"] is False
         body = resp.content.decode()
-        assert "This Job Is No Longer Available" in body
-        assert "View Current Job Openings" in body
+        assert "This job is no longer available" in body
+        assert "View current openings" in body
         # The submission form must be gone, not merely hidden.
         assert 'enctype="multipart/form-data"' not in body
 
@@ -165,7 +165,7 @@ class TestCareersApplyExpired:
         )
         assert resp.status_code == 200
         body = resp.content.decode()
-        assert "This Job Is No Longer Available" in body
+        assert "This job is no longer available" in body
         # The job title stays on the page so the candidate knows which role closed.
         assert sample_job.title in body
 

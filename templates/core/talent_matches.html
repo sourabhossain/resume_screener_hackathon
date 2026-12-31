@@ -5,16 +5,16 @@
 {% block content %}
 <div class="mb-6 sm:mb-8">
     <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400 sm:mb-6">
-        <a href="{% url 'core:job_list' %}" class="transition hover:text-brand-blue dark:hover:text-brand-blue-light">Jobs</a>
+        <a href="{% url 'core:job_list' %}" class="transition hover:text-accent dark:hover:text-accent-light">Jobs</a>
         <svg class="h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-        <a href="{% url 'core:job_detail' job.slug %}" class="transition hover:text-brand-blue dark:hover:text-brand-blue-light">{{ job.title|truncatechars:40 }}</a>
+        <a href="{% url 'core:job_detail' job.slug %}" class="transition hover:text-accent dark:hover:text-accent-light">{{ job.title|truncatechars:40 }}</a>
         <svg class="h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         <span class="font-medium text-zinc-900 dark:text-white">Talent matches</span>
     </nav>
 
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-            <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Past candidates who may fit</h1>
+            <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Past candidates who may fit</h1>
             <p class="mt-2 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
                 Candidates from other jobs in the last {{ max_age_days }} days whose AI recommendation was Interview or Talent pool,
                 re-scored by AI against this job's description. Up to {{ max_candidates }} new candidates are scored per run.
@@ -25,7 +25,7 @@
             {% csrf_token %}
             <input type="hidden" name="view" value="{{ view }}">
             <button type="submit" class="btn-secondary w-full justify-center">
-                <svg class="h-4 w-4 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <svg class="h-4 w-4 text-accent dark:text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 {% if any_matches %}Find more matches{% else %}Find matches{% endif %}
             </button>
         </form>

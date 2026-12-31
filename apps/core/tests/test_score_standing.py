@@ -44,7 +44,7 @@ def test_a_small_pool_says_when_the_percentile_will_appear(sample_job):
 @pytest.mark.django_db
 def test_the_candidate_page_shows_the_card(authenticated_client, pool):
     html = authenticated_client.get(reverse('core:resume_detail', kwargs={'uuid': pool[3].uuid})).content.decode()
-    assert 'AI Benchmark' in html and '60<sup class="text-base">th</sup> percentile' in html
+    assert 'AI benchmark' in html and '60<sup class="text-base">th</sup> percentile' in html
     assert '#3 of 6</strong>' in html and 'scoring higher than 3 of the other 5 candidates (60%)' in html
     assert 'Score Breakdown' not in html
 
@@ -87,4 +87,4 @@ def test_kde_curve_falls_back_for_tiny_pool():
 def test_the_table_scores_column_is_unchanged(authenticated_client, pool, sample_job):
     html = authenticated_client.get(reverse('core:job_detail', kwargs={'slug': sample_job.slug}),
                                     {'recruiter_status': 'all'}).content.decode()
-    assert '>Experience<' in html and '>Position<' not in html
+    assert '>Exp.<' in html and '>Position<' not in html

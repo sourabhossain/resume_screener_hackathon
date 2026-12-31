@@ -4,19 +4,14 @@
 
 {% block content %}
 
-<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex items-start gap-4">
-        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white shadow-lg shadow-brand-blue/30 sm:h-14 sm:w-14" aria-hidden="true">
-            <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-        </div>
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Jobs</h1>
-            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Manage postings and track applicant volume</p>
-        </div>
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Jobs</h1>
+        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Manage postings and track applicant volume</p>
     </div>
-    <a href="{% url 'core:job_create' %}" class="btn-brand inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+    <a href="{% url 'core:job_create' %}" class="btn-primary inline-flex shrink-0 items-center gap-2 self-start px-4 py-2 text-sm font-semibold text-white">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-        New Job
+        New job
     </a>
 </div>
 
@@ -78,7 +73,7 @@
 <div class="skel-placeholder" aria-hidden="true">
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {% for _ in "123456" %}
-        <div class="rounded-2xl border border-zinc-200/70 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200/70 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex items-start justify-between gap-4">
                 <div class="skel h-6 w-3/5"></div>
                 <div class="skel skel-round h-6 w-16"></div>
@@ -103,31 +98,31 @@
 <div class="mb-6 flex flex-wrap items-center gap-2 gap-y-2 text-sm text-zinc-500 dark:text-zinc-400">
     <span>Showing {{ jobs|length }} result{{ jobs|length|pluralize }}</span>
     {% if search_query %}
-    <span class="px-2 py-1 bg-brand-blue/10 dark:bg-brand-blue/10 text-brand-blue dark:text-brand-blue-light rounded-lg font-medium">
+    <span class="px-2 py-1 bg-accent/10 dark:bg-accent/10 text-accent dark:text-accent-light rounded font-medium">
         "{{ search_query }}"
     </span>
     {% endif %}
     {% if has_active_filter and status_filter %}
-    <span class="px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-lg font-medium capitalize">
+    <span class="px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded font-medium capitalize">
         {{ status_filter }}
     </span>
     {% endif %}
-    <a href="{% url 'core:job_list' %}" class="text-brand-blue dark:text-brand-blue-light hover:underline font-medium">Clear filters</a>
+    <a href="{% url 'core:job_list' %}" class="text-accent dark:text-accent-light hover:underline font-medium">Clear filters</a>
 </div>
 {% endif %}
 
 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
     {% for job in jobs %}
-    <div class="card-hover group relative overflow-hidden rounded-2xl border border-zinc-200/70 bg-white p-6 shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <div class="group relative overflow-hidden page-card p-6">
         <div class="relative">
 
             <div class="flex justify-between items-start mb-4">
                 <div class="flex-1 min-w-0 pr-4">
-                    <h2 class="line-clamp-2 text-lg font-bold text-zinc-900 transition-colors group-hover:text-brand-blue dark:text-white dark:group-hover:text-brand-blue-light">
+                    <h2 class="line-clamp-2 text-lg font-semibold text-zinc-900 transition-colors group-hover:text-accent dark:text-white dark:group-hover:text-accent-light">
                         {{ job.title }}
                     </h2>
                 </div>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg shrink-0
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded shrink-0
                     {% if job.status == 'active' %}bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400 dark:ring-emerald-800/40
                     {% elif job.status == 'draft' %}bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200/60 dark:bg-amber-950/40 dark:text-amber-400 dark:ring-amber-800/40
                     {% else %}bg-zinc-50 text-zinc-600 ring-1 ring-inset ring-zinc-200/60 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700/40{% endif %}">
@@ -179,7 +174,7 @@
                     </div>
                     <span class="text-sm font-semibold">{{ job.resume_count }} Candidate{{ job.resume_count|pluralize }}</span>
                 </div>
-                <a href="{% url 'core:job_detail' job.slug %}" class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-brand-blue transition-all hover:bg-brand-blue/5 dark:text-brand-blue-light dark:hover:bg-brand-blue-light/10">
+                <a href="{% url 'core:job_detail' job.slug %}" class="inline-flex items-center gap-1 rounded px-3 py-1.5 text-sm font-medium text-accent transition-all hover:bg-accent/5 dark:text-accent-light dark:hover:bg-accent-light/10">
                     View
                     <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -190,26 +185,26 @@
     </div>
     {% empty %}
     <div class="col-span-full">
-        <div class="rounded-2xl border border-zinc-200/70 bg-white p-14 text-center shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
-            <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-zinc-50 to-zinc-100 ring-1 ring-zinc-200/50 dark:from-zinc-800 dark:to-zinc-800/80 dark:ring-zinc-700/40">
+        <div class="page-card p-14 text-center">
+            <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
                 <svg class="h-8 w-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                 </svg>
             </div>
             {% if search_query or status_filter != 'active' %}
-            <h2 class="mb-3 text-xl font-bold text-zinc-900 dark:text-white">No jobs match your search</h2>
+            <h2 class="mb-3 text-xl font-semibold text-zinc-900 dark:text-white">No jobs match your search</h2>
             <p class="mx-auto mb-8 max-w-md text-zinc-500 dark:text-zinc-500">Try adjusting your search terms or filters</p>
-            <a href="{% url 'core:job_list' %}" class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 px-6 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                Clear Filters
+            <a href="{% url 'core:job_list' %}" class="btn-secondary inline-flex items-center gap-2 px-6 py-3 text-sm">
+                Clear filters
             </a>
             {% else %}
-            <h2 class="mb-3 text-xl font-bold text-zinc-900 dark:text-white">No jobs posted yet</h2>
+            <h2 class="mb-3 text-xl font-semibold text-zinc-900 dark:text-white">No jobs posted yet</h2>
             <p class="mx-auto mb-8 max-w-md text-zinc-500 dark:text-zinc-500">Create a job to start collecting and screening resumes.</p>
-            <a href="{% url 'core:job_create' %}" class="btn-brand inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white">
+            <a href="{% url 'core:job_create' %}" class="btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
-                Post Your First Job
+                Post your first job
             </a>
             {% endif %}
         </div>
@@ -223,7 +218,7 @@
     {% if page_obj.has_previous %}
     <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
        hx-get="{% url 'core:job_list' %}?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
-       class="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-600 transition-all hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
+       class="flex items-center gap-1 rounded border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-600 transition-all hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
         </svg>
@@ -234,11 +229,11 @@
     <div class="relative flex max-w-full flex-wrap items-center justify-center gap-1 overflow-x-auto pb-1">
         {% for num in page_obj.paginator.page_range %}
             {% if page_obj.number == num %}
-            <span aria-current="page" class="rounded-xl bg-brand-blue px-4 py-2 text-sm font-semibold text-white">{{ num }}</span>
+            <span aria-current="page" class="rounded bg-accent px-4 py-2 text-sm font-semibold text-white">{{ num }}</span>
             {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
             <a href="?page={{ num }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
                hx-get="{% url 'core:job_list' %}?page={{ num }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
-               class="rounded-xl border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-600 transition-all hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
+               class="rounded border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-600 transition-all hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 {{ num }}
             </a>
             {% endif %}
@@ -248,7 +243,7 @@
     {% if page_obj.has_next %}
     <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
        hx-get="{% url 'core:job_list' %}?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
-       class="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-600 transition-all hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
+       class="flex items-center gap-1 rounded border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-600 transition-all hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
         Next
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>

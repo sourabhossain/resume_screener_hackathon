@@ -5,37 +5,32 @@
 {% block content %}
 <div class="mx-auto px-1 sm:px-0">
 
-    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-start gap-4">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 sm:h-14 sm:w-14" aria-hidden="true">
-                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">User Management</h1>
-                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Manage recruiter accounts and access.</p>
-            </div>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">User management</h1>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Manage recruiter accounts and access.</p>
         </div>
         <a href="{% url 'core:user_create' %}"
-           class="btn-brand inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+           class="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
-            New User
+            New user
         </a>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800/80 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <div class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800/80 dark:bg-zinc-900">
         <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-zinc-100 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/60">
-                    {% with th_cls="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider" %}
+                    {% with th_cls="px-5 py-3.5 text-left text-xs font-semibold" %}
                     <th class="{{ th_cls }} text-zinc-500 dark:text-zinc-400">
                         <a href="?sort=username&dir={% if current_sort == 'username' and current_dir == 'asc' %}desc{% else %}asc{% endif %}{% if per_page != 10 %}&per_page={{ per_page }}{% endif %}"
                            class="group inline-flex items-center gap-1 transition hover:text-zinc-900 dark:hover:text-zinc-200">
                             User
                             {% if current_sort == 'username' %}
-                            <svg class="h-3.5 w-3.5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {% if current_dir == 'asc' %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
                                 {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>{% endif %}
                             </svg>
@@ -49,7 +44,7 @@
                            class="group inline-flex items-center gap-1 transition hover:text-zinc-900 dark:hover:text-zinc-200">
                             Email
                             {% if current_sort == 'email' %}
-                            <svg class="h-3.5 w-3.5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {% if current_dir == 'asc' %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
                                 {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>{% endif %}
                             </svg>
@@ -63,7 +58,7 @@
                            class="group inline-flex items-center gap-1 transition hover:text-zinc-900 dark:hover:text-zinc-200">
                             Role
                             {% if current_sort == 'role' %}
-                            <svg class="h-3.5 w-3.5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {% if current_dir == 'asc' %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
                                 {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>{% endif %}
                             </svg>
@@ -77,7 +72,7 @@
                            class="group inline-flex items-center gap-1 transition hover:text-zinc-900 dark:hover:text-zinc-200">
                             Status
                             {% if current_sort == 'status' %}
-                            <svg class="h-3.5 w-3.5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {% if current_dir == 'asc' %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
                                 {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>{% endif %}
                             </svg>
@@ -91,7 +86,7 @@
                            class="group inline-flex items-center gap-1 transition hover:text-zinc-900 dark:hover:text-zinc-200">
                             Last login
                             {% if current_sort == 'last_login' %}
-                            <svg class="h-3.5 w-3.5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {% if current_dir == 'asc' %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
                                 {% else %}<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>{% endif %}
                             </svg>
@@ -101,7 +96,7 @@
                         </a>
                     </th>
                     {% endwith %}
-                    <th class="px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Actions</th>
+                    <th class="px-5 py-3.5 text-right text-xs font-semibold text-zinc-500 dark:text-zinc-400">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -109,13 +104,13 @@
                 <tr class="group transition-colors hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40{% if not u.is_active %} bg-zinc-50/70 dark:bg-zinc-900/60{% endif %}">
                     <td class="px-5 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white
-                                        {% if u.is_superuser %}gradient-bg{% elif u.is_staff %}bg-violet-500{% else %}bg-zinc-400 dark:bg-zinc-600{% endif %}">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white
+                                        {% if u.is_superuser %}bg-accent{% elif u.is_staff %}bg-violet-500{% else %}bg-zinc-400 dark:bg-zinc-600{% endif %}">
                                 {{ u.username|first|upper }}
                             </div>
                             <div>
-                                <p class="font-bold text-zinc-900 dark:text-zinc-100">{{ u.username }}
-                                    {% if u == request.user %}<span class="ml-1.5 rounded-full bg-brand-blue/10 px-2 py-0.5 text-[11px] font-semibold text-brand-blue dark:bg-brand-blue/20 dark:text-brand-blue-light">You</span>{% endif %}
+                                <p class="font-semibold text-zinc-900 dark:text-zinc-100">{{ u.username }}
+                                    {% if u == request.user %}<span class="ml-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent dark:bg-accent/20 dark:text-accent-light">You</span>{% endif %}
                                 </p>
                                 {% if u.get_full_name %}<p class="text-xs text-zinc-400">{{ u.get_full_name }}</p>{% endif %}
                             </div>
@@ -180,9 +175,9 @@
             <div class="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
                 <span>Show</span>
                 <div class="inline-flex overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700">
-                    {% if per_page == 10 %}<span class="bg-brand-blue px-2.5 py-1 text-xs font-semibold text-white">10</span>{% else %}<a href="?per_page=10{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}" class="bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">10</a>{% endif %}
-                    {% if per_page == 25 %}<span class="bg-brand-blue px-2.5 py-1 text-xs font-semibold text-white">25</span>{% else %}<a href="?per_page=25{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}" class="bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">25</a>{% endif %}
-                    {% if per_page == 50 %}<span class="bg-brand-blue px-2.5 py-1 text-xs font-semibold text-white">50</span>{% else %}<a href="?per_page=50{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}" class="bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">50</a>{% endif %}
+                    {% if per_page == 10 %}<span class="bg-accent px-2.5 py-1 text-xs font-semibold text-white">10</span>{% else %}<a href="?per_page=10{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}" class="bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">10</a>{% endif %}
+                    {% if per_page == 25 %}<span class="bg-accent px-2.5 py-1 text-xs font-semibold text-white">25</span>{% else %}<a href="?per_page=25{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}" class="bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">25</a>{% endif %}
+                    {% if per_page == 50 %}<span class="bg-accent px-2.5 py-1 text-xs font-semibold text-white">50</span>{% else %}<a href="?per_page=50{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}" class="bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">50</a>{% endif %}
                 </div>
                 <span>per page · {{ page_obj.paginator.count }} total</span>
             </div>
@@ -191,7 +186,7 @@
             <nav class="flex items-center gap-2" aria-label="Pagination">
                 {% if page_obj.has_previous %}
                 <a href="?page={{ page_obj.previous_page_number }}&per_page={{ per_page }}{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}"
-                   class="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">
+                   class="flex items-center gap-1 rounded border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     Prev
                 </a>
@@ -200,7 +195,7 @@
                 <div class="flex items-center gap-1">
                 {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
-                    <span aria-current="page" class="rounded-xl bg-brand-blue px-3 py-1.5 text-sm font-semibold text-white">{{ num }}</span>
+                    <span aria-current="page" class="rounded bg-accent px-3 py-1.5 text-sm font-semibold text-white">{{ num }}</span>
                     {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
                     <a href="?page={{ num }}&per_page={{ per_page }}{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}"
                        class="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">
@@ -212,7 +207,7 @@
 
                 {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}&per_page={{ per_page }}{% if current_sort %}&sort={{ current_sort }}&dir={{ current_dir }}{% endif %}"
-                   class="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">
+                   class="flex items-center gap-1 rounded border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">
                     Next
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
@@ -228,12 +223,12 @@
      class="fixed z-50 hidden w-48 rounded-xl border border-zinc-200 bg-white py-1 shadow-lg ring-1 ring-black/5 dark:border-zinc-700 dark:bg-zinc-800 dark:ring-white/10"
      role="menu">
     <a id="user-row-menu-edit" href="#" role="menuitem" hx-boost="false"
-       class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium text-zinc-700 transition hover:bg-brand-blue/5 hover:text-brand-blue dark:text-zinc-200 dark:hover:bg-brand-blue/10 dark:hover:text-brand-blue-light">
+       class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium text-zinc-700 transition hover:bg-accent/5 hover:text-accent dark:text-zinc-200 dark:hover:bg-accent/10 dark:hover:text-accent-light">
         <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
         Edit details
     </a>
     <a id="user-row-menu-password" href="#" role="menuitem" hx-boost="false"
-       class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium text-zinc-700 transition hover:bg-brand-blue/5 hover:text-brand-blue dark:text-zinc-200 dark:hover:bg-brand-blue/10 dark:hover:text-brand-blue-light">
+       class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium text-zinc-700 transition hover:bg-accent/5 hover:text-accent dark:text-zinc-200 dark:hover:bg-accent/10 dark:hover:text-accent-light">
         <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
         Change password
     </a>

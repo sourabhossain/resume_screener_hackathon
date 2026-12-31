@@ -5,19 +5,14 @@
 
 {% block content %}
 <div>
-    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-start gap-4">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 text-white shadow-lg shadow-cyan-500/30 sm:h-14 sm:w-14" aria-hidden="true">
-                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            </div>
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Activity Feed</h1>
-                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Recent team activity across all jobs</p>
-            </div>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Activity feed</h1>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Recent team activity across all jobs</p>
         </div>
         <div class="flex gap-2">
             {% for d in days_options %}
-            <a href="?days={{ d }}" class="rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors {% if days == d %}bg-brand-blue text-white{% else %}bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700{% endif %}">{{ d }}d</a>
+            <a href="?days={{ d }}" class="rounded px-3.5 py-1.5 text-sm font-semibold transition-colors {% if days == d %}bg-accent text-white{% else %}bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700{% endif %}">{{ d }}d</a>
             {% endfor %}
         </div>
     </div>
@@ -29,14 +24,14 @@
             {% for event in events %}
             <div class="relative flex gap-4 py-3 pl-14 sm:pl-16">
                 {% if event.type == 'status' %}
-                <div class="absolute left-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue/10 ring-4 ring-white dark:ring-zinc-950 sm:left-6">
-                    <div class="h-2 w-2 rounded-full bg-brand-blue dark:bg-brand-blue-light"></div>
+                <div class="absolute left-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-accent/10 ring-4 ring-white dark:ring-zinc-950 sm:left-6">
+                    <div class="h-2 w-2 rounded-full bg-accent dark:bg-accent-light"></div>
                 </div>
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ event.obj.changed_by.get_short_name|default:"System" }}</span>
                         <span class="text-sm text-zinc-500 dark:text-zinc-400">moved</span>
-                        <a href="{% url 'core:resume_detail' event.obj.resume.uuid %}" class="text-sm font-medium text-brand-blue hover:underline dark:text-brand-blue-light">{{ event.obj.resume.candidate_name|title }}</a>
+                        <a href="{% url 'core:resume_detail' event.obj.resume.uuid %}" class="text-sm font-medium text-accent hover:underline dark:text-accent-light">{{ event.obj.resume.candidate_name|title }}</a>
                         <span class="text-sm text-zinc-500 dark:text-zinc-400">to</span>
                         <span class="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ event.obj.to_label }}</span>
                     </div>
@@ -54,7 +49,7 @@
                     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ event.obj.author.get_short_name|default:"Unknown" }}</span>
                         <span class="text-sm text-zinc-500 dark:text-zinc-400">noted on</span>
-                        <a href="{% url 'core:resume_detail' event.obj.resume.uuid %}" class="text-sm font-medium text-brand-blue hover:underline dark:text-brand-blue-light">{{ event.obj.resume.candidate_name|title }}</a>
+                        <a href="{% url 'core:resume_detail' event.obj.resume.uuid %}" class="text-sm font-medium text-accent hover:underline dark:text-accent-light">{{ event.obj.resume.candidate_name|title }}</a>
                     </div>
                     <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300 line-clamp-2">{{ event.obj.text|truncatechars:200 }}</p>
                     <div class="mt-1 flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
@@ -69,7 +64,7 @@
         </div>
     </div>
     {% else %}
-    <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
+    <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
         <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500" aria-hidden="true">
             <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>

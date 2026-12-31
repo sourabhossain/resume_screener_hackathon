@@ -4,13 +4,42 @@
 
 @layer base {
     :root {
+        --bg: #f3f5f5;
+        --surface: #ffffff;
+        --sunken: #eaeeee;
+        --line: #dde3e3;
+        --line-strong: #b9c3c3;
+        --ink: #14201f;
+        --ink-2: #465452;
+        --ink-3: #5f6d6b;
         --accent: #0d5661;
         --accent-hover: #083f48;
         --accent-ink: #ffffff;
         --accent-soft: #deecee;
         --accent-light: #82ccd6;
+        --good: #2a6b3f;
+        --warn: #855200;
+        --bad: #a83222;
         --radius-control: 5px;
         --radius-panel: 7px;
+    }
+    .dark {
+        --bg: #0f1414;
+        --surface: #161c1c;
+        --sunken: #1f2727;
+        --line: #2a3434;
+        --line-strong: #465353;
+        --ink: #e6ebea;
+        --ink-2: #acb7b5;
+        --ink-3: #8b9896;
+        --accent: #6bbcc8;
+        --accent-hover: #8ccdd7;
+        --accent-ink: #0a1719;
+        --accent-soft: rgba(13, 86, 97, 0.15);
+        --accent-light: #82ccd6;
+        --good: #7fc093;
+        --warn: #dba85a;
+        --bad: #ec8a79;
     }
 
     html {
@@ -20,6 +49,7 @@
 
     body {
         font-family: 'Anek Bangla', system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
@@ -217,15 +247,13 @@
         box-shadow: 0 2px 8px -2px rgba(0,0,0,.2), 0 6px 20px -4px rgba(0,0,0,.3);
     }
     .page-card {
-        background: #ffffff;
-        border: 1px solid #dde3e3;
+        background: var(--surface);
+        border: 1px solid var(--line);
         border-radius: var(--radius-panel);
-        box-shadow: 0 1px 3px rgba(0,0,0,.03), 0 1px 2px rgba(0,0,0,.02);
     }
     .dark .page-card {
-        background: #161c1c;
-        border-color: #2a3434;
-        box-shadow: 0 1px 3px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.1);
+        background: var(--surface);
+        border-color: var(--line);
     }
 
     /* ───── Buttons ───── */
@@ -238,37 +266,33 @@
         color: var(--accent-ink);
         background: var(--accent);
         border-radius: var(--radius-control);
-        box-shadow: 0 1px 2px rgba(13,86,97,.15);
-        transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        transition: background-color 140ms ease;
     }
     .btn-primary:hover,
     .btn-brand:hover {
         background: var(--accent-hover);
-        box-shadow: 0 1px 3px rgba(13,86,97,.2);
     }
     .btn-primary:focus-visible,
     .btn-brand:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+        box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
     }
     .btn-primary:active,
     .btn-brand:active {
         background: var(--accent-hover);
-        box-shadow: inset 0 1px 3px rgba(0,0,0,.15);
     }
     .dark .btn-primary,
     .dark .btn-brand {
-        background: var(--accent-light);
-        color: #0f1414;
-        box-shadow: 0 1px 2px rgba(0,0,0,.15);
+        background: var(--accent);
+        color: var(--accent-ink);
     }
     .dark .btn-primary:hover,
     .dark .btn-brand:hover {
-        background: #6bbcc7;
+        background: var(--accent-hover);
     }
     .dark .btn-primary:focus-visible,
     .dark .btn-brand:focus-visible {
-        box-shadow: 0 0 0 2px #0f1414, 0 0 0 4px var(--accent-light);
+        box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
     }
 
     .btn-secondary {
@@ -278,26 +302,24 @@
         padding: 0.5rem 1rem;
         font-size: 0.875rem;
         font-weight: 500;
-        color: #465452;
-        background: #ffffff;
-        border: 1px solid #dde3e3;
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px solid var(--line);
         border-radius: var(--radius-control);
-        box-shadow: 0 1px 2px rgba(0,0,0,.03);
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 140ms ease, border-color 140ms ease;
     }
     .btn-secondary:hover {
-        background: #f3f5f5;
-        border-color: #b9c3c3;
+        background: var(--sunken);
+        border-color: var(--line-strong);
     }
     .dark .btn-secondary {
-        color: #b9c3c3;
-        background: #2a3434;
-        border-color: #33403f;
-        box-shadow: 0 1px 2px rgba(0,0,0,.12);
+        color: var(--ink-2);
+        background: var(--surface);
+        border-color: var(--line);
     }
     .dark .btn-secondary:hover {
-        background: #33403f;
-        border-color: #465452;
+        background: var(--sunken);
+        border-color: var(--line-strong);
     }
 
     .btn-danger {

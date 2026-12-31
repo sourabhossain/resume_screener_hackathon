@@ -11,23 +11,23 @@
     </div>
     <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Interview Scorecards</h1>
+            <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Interview scorecards</h1>
             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Custom evaluation criteria for <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ job.title }}</span></p>
         </div>
-        <a href="{% url 'interviews:scorecard_create' job.slug %}" class="btn-brand inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+        <a href="{% url 'interviews:scorecard_create' job.slug %}" class="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            New Scorecard
+            New scorecard
         </a>
     </div>
 
     {% if scorecards %}
     <div class="mt-8 grid gap-4">
         {% for sc in scorecards %}
-        <div class="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+        <div class="rounded-xl border border-zinc-200/80 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900 ">
             <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-3">
-                        <h3 class="text-lg font-bold text-zinc-900 dark:text-zinc-100">{{ sc.name }}</h3>
+                        <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{{ sc.name }}</h3>
                         {% if sc.is_active %}
                         <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">Active</span>
                         {% else %}
@@ -53,13 +53,13 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="mt-12 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-200 py-16 dark:border-zinc-800">
+    <div class="mt-12 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-200 py-16 dark:border-zinc-800">
         <svg class="h-12 w-12 text-zinc-300 dark:text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
         <h3 class="mt-4 text-lg font-semibold text-zinc-700 dark:text-zinc-300">No custom scorecards</h3>
         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Interviewers will use the default 20-criteria evaluation form.</p>
-        <a href="{% url 'interviews:scorecard_create' job.slug %}" class="btn-brand mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white">
+        <a href="{% url 'interviews:scorecard_create' job.slug %}" class="btn-primary mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Create Scorecard
+            Create scorecard
         </a>
     </div>
     {% endif %}

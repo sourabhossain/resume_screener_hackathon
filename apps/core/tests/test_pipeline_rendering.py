@@ -57,9 +57,7 @@ def _rank_cell(row_html):
 
 @pytest.mark.django_db
 class TestRankDisplay:
-    # 'h-7 w-7' is the class unique to the numeric rank badge; its absence means
-    # the cell fell through to the "—" dash branch.
-    RANK_BADGE = 'h-7 w-7'
+    RANK_BADGE = 'tabular-nums'
 
     def test_scored_resume_shows_rank_number(self, scored_resume):
         cell = _rank_cell(render_to_string(
@@ -119,8 +117,8 @@ class TestPollingRowFragment:
         # A completed row polled once must keep its rank badge, not fall back to "—".
         url = reverse('core:resume_row_fragment', args=[scored_resume.uuid])
         cell = _rank_cell(authenticated_client.get(url).content.decode())
-        assert 'h-7 w-7' in cell  # numeric rank badge present (not the "—" dash)
-        assert '>1<' in cell  # sole scored resume → rank 1
+        assert 'tabular-nums' in cell
+        assert '>1<' in cell
 
 
 @pytest.mark.django_db

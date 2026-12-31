@@ -9,15 +9,15 @@
 
 {% block content %}
 <div class="mx-auto max-w-md">
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
+    <div class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="h-1 w-full bg-accent"></div>
 
         <div class="p-8">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-blue/5 dark:bg-brand-blue/10">
-                <svg class="h-7 w-7 text-brand-blue dark:text-brand-blue-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-5.5 8.28"></path></svg>
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-accent/5 dark:bg-accent/10">
+                <svg class="h-7 w-7 text-accent dark:text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-5.5 8.28"></path></svg>
             </div>
 
-            <h1 class="mt-5 text-center text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
+            <h1 class="mt-5 text-center text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                 Enter your verification code
             </h1>
             <p class="mt-2 text-center text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
@@ -55,7 +55,7 @@
                            placeholder="000000"
                            autofocus
                            {% if form_obj.otp_is_locked %}disabled{% endif %}
-                           class="w-full rounded-xl border border-zinc-300 bg-white px-4 py-4 text-center text-3xl font-bold tracking-[0.35em] text-zinc-900 placeholder-zinc-300 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 disabled:cursor-not-allowed disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-700 dark:disabled:bg-zinc-900">
+                           class="w-full rounded-xl border border-zinc-300 bg-white px-4 py-4 text-center text-3xl font-semibold tracking-[0.35em] text-zinc-900 placeholder-zinc-300 focus:border-accent focus:outline-none focus:ring-2 focus:ring-[#0d5661]/25 disabled:cursor-not-allowed disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-700 dark:disabled:bg-zinc-900">
                     {% if not form_obj.otp_is_locked and not form_obj.otp_is_expired and form_obj.otp_attempts %}
                     <p class="mt-2 text-center text-xs font-medium text-amber-600 dark:text-amber-400">
                         {{ form_obj.otp_attempts_left }} attempt{{ form_obj.otp_attempts_left|pluralize }} left
@@ -65,7 +65,7 @@
 
                 <button type="submit"
                         {% if form_obj.otp_is_locked %}disabled{% endif %}
-                        class="btn-brand w-full rounded-xl px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                        class="btn-primary w-full rounded-xl px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
                     Continue
                 </button>
             </form>

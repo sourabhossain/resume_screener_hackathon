@@ -2,17 +2,17 @@
   <p>Dear {{ candidate_name }},</p>
   {% if cancelled %}
   <p>We are sorry to let you know that your interview for the <strong>{{ job_title }}</strong> position at RecruitAI, scheduled for <strong>{% if starts_at %}{{ starts_at|date:"l, j F Y, g:i A" }}{% else %}{{ interview.scheduled_date|date:"l, j F Y" }}{% endif %}</strong>, has been cancelled. We will contact you if it is rescheduled.</p>
-  <p style="color:#52525b;font-size:14px">A calendar update is attached so the appointment can be removed from your calendar. If you have any questions, reply to this email or write to <a href="mailto:{{ support_email }}" style="color:#4F46E5">{{ support_email }}</a>.</p>
+  <p style="color:#52525b;font-size:14px">A calendar update is attached so the appointment can be removed from your calendar. If you have any questions, reply to this email or write to <a href="mailto:{{ support_email }}" style="color:#0d5661">{{ support_email }}</a>.</p>
   {% else %}
   <p>{% if previous %}Your interview for the <strong>{{ job_title }}</strong> position at RecruitAI has been <strong>moved to a new time</strong>. It was {{ previous }}; the new details are below.{% elif reminder %}This is a friendly reminder of your interview <strong>tomorrow</strong> for the <strong>{{ job_title }}</strong> position at RecruitAI.{% else %}Thank you for your interest in the <strong>{{ job_title }}</strong> position at RecruitAI. We are pleased to invite you to an interview.{% endif %}</p>
   <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:18px 0;font-size:14px">
     <tr><td style="width:96px;padding:8px 0;color:#71717a;border-top:1px solid #e4e4e7">When</td><td style="padding:8px 0;border-top:1px solid #e4e4e7"><strong>{% if starts_at %}{{ starts_at|date:"l, j F Y" }}<br>{{ starts_at|date:"g:i A" }}</strong> <span style="color:#71717a">(Bangladesh time)</span>{% else %}{{ interview.scheduled_date|date:"l, j F Y" }}</strong>{% endif %}</td></tr>
-    <tr><td style="padding:8px 0;color:#71717a;border-top:1px solid #e4e4e7">Where</td><td style="padding:8px 0;border-top:1px solid #e4e4e7">{% if interview.is_online %}Online{% if interview.location %}<br><a href="{{ interview.location }}" style="color:#4F46E5">{{ interview.location }}</a>{% endif %}{% else %}In person{% if interview.location %}<br>{{ interview.location }}{% endif %}{% endif %}</td></tr>
+    <tr><td style="padding:8px 0;color:#71717a;border-top:1px solid #e4e4e7">Where</td><td style="padding:8px 0;border-top:1px solid #e4e4e7">{% if interview.is_online %}Online{% if interview.location %}<br><a href="{{ interview.location }}" style="color:#0d5661">{{ interview.location }}</a>{% endif %}{% else %}In person{% if interview.location %}<br>{{ interview.location }}{% endif %}{% endif %}</td></tr>
     <tr><td style="padding:8px 0;color:#71717a;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7">Duration</td><td style="padding:8px 0;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7">About {{ interview.get_duration_minutes_display }}</td></tr>
   </table>
   <p>{% if interview.is_online %}Please join a few minutes early from a quiet place with a stable connection.{% else %}Please arrive about 10 minutes early and bring a copy of your CV and a photo ID.{% endif %}</p>
-  <p style="color:#52525b;font-size:14px">If you cannot attend at this time, reply to this email or write to <a href="mailto:{{ support_email }}" style="color:#4F46E5">{{ support_email }}</a> as soon as possible. A calendar invitation is attached.</p>
+  <p style="color:#52525b;font-size:14px">If you cannot attend at this time, reply to this email or write to <a href="mailto:{{ support_email }}" style="color:#0d5661">{{ support_email }}</a> as soon as possible. A calendar invitation is attached.</p>
   <p>We look forward to meeting you.</p>
   {% endif %}
-  <p>Kind regards,<br>RecruitAI Team<br><a href="mailto:{{ support_email }}" style="color:#4F46E5">{{ support_email }}</a></p>
+  <p>Kind regards,<br>RecruitAI Team<br><a href="mailto:{{ support_email }}" style="color:#0d5661">{{ support_email }}</a></p>
 </div>

@@ -3,19 +3,14 @@
 {% block title %}Needs Review{% endblock %}
 
 {% block content %}
-<div class="mb-8 flex items-start gap-4 sm:gap-5">
-    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-white shadow-lg shadow-amber-500/30 sm:h-14 sm:w-14" aria-hidden="true">
-        <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a1.5 1.5 0 0 0 1.29 2.25h17.78A1.5 1.5 0 0 0 22.18 18L13.71 3.86a1.5 1.5 0 0 0-2.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+<div class="mb-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Needs review</h1>
+        {% if total %}
+        <span class="inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-amber-100 px-2.5 text-sm font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{{ total }}</span>
+        {% endif %}
     </div>
-    <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">Needs Review</h1>
-            {% if total %}
-            <span class="inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-amber-100 px-2.5 text-sm font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{{ total }}</span>
-            {% endif %}
-        </div>
-        <p class="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">Each candidate is paused on one fixable issue. Sharpen the job description and AI screening picks up automatically.</p>
-    </div>
+    <p class="mt-2 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">Each candidate is paused on one fixable issue. Sharpen the job description and AI screening picks up automatically.</p>
 </div>
 
 {% if page_obj.object_list or search_q %}
@@ -29,12 +24,12 @@
 {% if page_obj.object_list %}
 <div class="space-y-4">
     {% for resume in page_obj %}
-    <article class="flex flex-col overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 md:flex-row">
+    <article class="flex flex-col overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900 md:flex-row">
         <div class="min-w-0 flex-1 space-y-4 p-5 sm:p-6">
             <div class="flex items-center gap-3.5">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-base font-bold text-white dark:bg-zinc-700" aria-hidden="true">{{ resume.candidate_name|slice:":1"|upper }}</div>
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-base font-semibold text-white dark:bg-zinc-700" aria-hidden="true">{{ resume.candidate_name|slice:":1"|upper }}</div>
                 <div class="min-w-0">
-                    <h2 class="truncate text-lg font-bold tracking-tight text-zinc-900 dark:text-white">{{ resume.candidate_name|title }}</h2>
+                    <h2 class="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">{{ resume.candidate_name|title }}</h2>
                     {% if resume.email %}
                     <p class="truncate text-sm text-zinc-500 dark:text-zinc-400">{{ resume.email }}</p>
                     {% endif %}
@@ -42,7 +37,7 @@
             </div>
 
             <p class="text-sm text-zinc-600 dark:text-zinc-300">
-                Applied for <a href="{% url 'core:job_detail' resume.job.slug %}" class="font-bold text-zinc-900 hover:underline dark:text-white">{{ resume.job.title }}</a>
+                Applied for <a href="{% url 'core:job_detail' resume.job.slug %}" class="font-semibold text-zinc-900 hover:underline dark:text-white">{{ resume.job.title }}</a>
             </p>
 
             {% if resume.reasoning %}
@@ -56,7 +51,7 @@
         <div class="flex shrink-0 flex-col justify-center gap-3 border-t border-zinc-100 bg-zinc-50/60 p-5 dark:border-zinc-800 dark:bg-zinc-900/60 sm:p-6 md:w-56 md:border-l md:border-t-0 md:bg-transparent md:dark:bg-transparent">
             <p class="text-xs text-zinc-500 dark:text-zinc-400 md:text-right">Added {{ resume.created_at|date:"M j, Y" }}</p>
             <div class="grid grid-cols-2 gap-2.5 md:grid-cols-1">
-                <a href="{% url 'core:job_edit' resume.job.slug %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900">
+                <a href="{% url 'core:job_edit' resume.job.slug %}" class="inline-flex items-center justify-center gap-2 rounded bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
                     Edit job
                 </a>
@@ -73,7 +68,7 @@
 {% include 'core/partials/list_pagination.html' with query=search_q %}
 
 {% else %}
-<div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
+<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
     <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400" aria-hidden="true">
         <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
     </div>

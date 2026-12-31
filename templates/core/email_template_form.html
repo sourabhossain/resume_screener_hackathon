@@ -4,42 +4,32 @@
 
 {% block content %}
 <div class="mx-auto max-w-2xl">
-    <nav aria-label="Breadcrumb" class="mb-8 flex items-center gap-2 text-sm">
-        <a href="{% url 'core:email_template_list' %}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-medium text-zinc-600 shadow-soft ring-1 ring-zinc-200/90 transition-colors hover:bg-brand-blue/5 hover:text-brand-blue dark:bg-zinc-900 dark:text-zinc-400 dark:shadow-soft-dark dark:ring-zinc-700 dark:hover:bg-brand-blue/10 dark:hover:text-brand-blue-light dark:hover:ring-brand-blue-dark">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            Templates
-        </a>
-        <svg class="h-4 w-4 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="font-bold text-zinc-900 dark:text-white">{% if tpl %}Edit Template{% else %}New Template{% endif %}</span>
+    <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm">
+        <a href="{% url 'core:email_template_list' %}" class="font-medium text-zinc-500 transition-colors hover:text-accent dark:text-zinc-400 dark:hover:text-accent-light">Templates</a>
+        <span class="text-zinc-300 dark:text-zinc-600">/</span>
+        <span class="font-semibold text-zinc-900 dark:text-white">{% if tpl %}Edit template{% else %}New template{% endif %}</span>
     </nav>
 
-    <div class="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white shadow-soft dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark">
-        <div class="border-b border-zinc-100 bg-zinc-50/80 px-6 py-5 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl gradient-bg shadow-sm">
-                    <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold text-zinc-900 dark:text-white">{% if tpl %}Edit Template{% else %}New Email Template{% endif %}</h1>
-                    <p class="text-sm text-zinc-500 dark:text-zinc-400">{% if tpl %}Update template details{% else %}Create a reusable email template{% endif %}</p>
-                </div>
-            </div>
+    <div class="overflow-hidden rounded-xl border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-900 ">
+        <div class="border-b border-zinc-100 px-6 py-5 dark:border-zinc-800">
+            <h1 class="text-lg font-semibold text-zinc-900 dark:text-white">{% if tpl %}Edit template{% else %}New email template{% endif %}</h1>
+            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{% if tpl %}Update template details{% else %}Create a reusable email template{% endif %}</p>
         </div>
 
     <form method="post" class="space-y-5 p-6">
         {% csrf_token %}
 
         <div>
-            <label for="id_name" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Template Name</label>
+            <label for="id_name" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Template name</label>
             <input type="text" name="name" id="id_name" required maxlength="100"
                    value="{{ tpl.name|default:'' }}"
-                   class="form-input w-full rounded-xl">
+                   class="form-input w-full">
         </div>
 
         <div>
             <label for="id_category" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Category</label>
             <div class="select-picker" x-data="selectPicker()">
-                <select name="category" id="id_category" class="form-select w-full rounded-xl">
+                <select name="category" id="id_category" class="form-select w-full">
                     {% for val, label in categories %}
                     <option value="{{ val }}" {% if tpl.category == val %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
@@ -49,27 +39,27 @@
         </div>
 
         <div>
-            <label for="id_subject" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Subject Line</label>
+            <label for="id_subject" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Subject line</label>
             <input type="text" name="subject" id="id_subject" required maxlength="255"
                    value="{{ tpl.subject|default:'' }}"
-                   class="form-input w-full rounded-xl">
+                   class="form-input w-full">
         </div>
 
         <div>
-            <label for="id_body_html" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">HTML Body</label>
+            <label for="id_body_html" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">HTML body</label>
             <textarea name="body_html" id="id_body_html" rows="10"
-                      class="form-input w-full rounded-xl font-mono text-sm">{{ tpl.body_html|default:'' }}</textarea>
+                      class="form-input w-full font-mono text-sm">{{ tpl.body_html|default:'' }}</textarea>
             <p class="mt-1 text-xs text-zinc-400">Use {% templatetag openvariable %}candidate_name{% templatetag closevariable %}, {% templatetag openvariable %}job_title{% templatetag closevariable %}, {% templatetag openvariable %}status{% templatetag closevariable %} as placeholders.</p>
         </div>
 
         <div>
-            <label for="id_body_text" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Plain Text Body <span class="font-normal text-zinc-400">(optional)</span></label>
+            <label for="id_body_text" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Plain text body <span class="font-normal text-zinc-400">(optional)</span></label>
             <textarea name="body_text" id="id_body_text" rows="5"
-                      class="form-input w-full rounded-xl font-mono text-sm">{{ tpl.body_text|default:'' }}</textarea>
+                      class="form-input w-full font-mono text-sm">{{ tpl.body_text|default:'' }}</textarea>
         </div>
 
         <div class="flex items-center gap-3 pt-2">
-            <button type="submit" class="btn-brand rounded-xl px-5 py-2.5 text-sm">{% if tpl %}Save Changes{% else %}Create Template{% endif %}</button>
+            <button type="submit" class="btn-primary px-5 py-2.5 text-sm">{% if tpl %}Save changes{% else %}Create template{% endif %}</button>
             <a href="{% url 'core:email_template_list' %}" class="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">Cancel</a>
         </div>
     </form>
